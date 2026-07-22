@@ -230,16 +230,27 @@ main,.footer{position:relative;z-index:3}
 
 .bg-grid{
   position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--grid-op);
-  background-image:linear-gradient(currentColor 1px,transparent 1px),
-                   linear-gradient(90deg,currentColor 1px,transparent 1px);
-  background-size:64px 64px;
+  overflow:hidden;
   color:rgba(255,255,255,.05);
   -webkit-mask-image:radial-gradient(ellipse 85% 65% at 50% 0%,#000 15%,transparent 78%);
           mask-image:radial-gradient(ellipse 85% 65% at 50% 0%,#000 15%,transparent 78%);
-  animation:gridShift 30s linear infinite;
 }
 :root[data-theme="light"] .bg-grid{color:rgba(15,32,66,.07)}
-@keyframes gridShift{to{background-position:64px 64px}}
+
+/* O "deslizar" do grid roda em transform, não em background-position:
+   background-position força repintura a cada frame (30s em loop, mas
+   contínua), o que competia com o compositor durante a rolagem e
+   travava o scroll. -64px de folga em cada lado esconde a costura
+   enquanto o padrão desliza um quadro (64px) via GPU. */
+.bg-grid__pattern{
+  position:absolute;inset:-64px;
+  background-image:linear-gradient(currentColor 1px,transparent 1px),
+                   linear-gradient(90deg,currentColor 1px,transparent 1px);
+  background-size:64px 64px;
+  animation:gridShift 30s linear infinite;
+  will-change:transform;
+}
+@keyframes gridShift{to{transform:translate3d(64px,64px,0)}}
 
 /* --- Feixes laterais (aurora) --- */
 .beams{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -285,17 +296,20 @@ main,.footer{position:relative;z-index:3}
 .rail--left{left:max(14px,2.2vw)}
 .rail--right{right:max(14px,2.2vw)}
 .rail span{
-  position:absolute;left:-1px;width:3px;height:130px;border-radius:3px;
+  position:absolute;top:0;left:-1px;width:3px;height:130px;border-radius:3px;
   background:linear-gradient(180deg,transparent,var(--blue-neon),transparent);
   box-shadow:0 0 18px 3px rgba(34,211,238,.55);
   animation:railRun 6.5s linear infinite;
+  will-change:transform;
 }
 .rail--right span{animation-delay:3.2s;background:linear-gradient(180deg,transparent,var(--blue-royal),transparent);box-shadow:0 0 18px 3px rgba(37,99,235,.55)}
+/* transform em vez de "top": animar "top" recalcula layout a cada
+   frame; translateY é resolvido só pelo compositor. */
 @keyframes railRun{
-  0%  {top:-140px;opacity:0}
+  0%  {transform:translateY(-140px);opacity:0}
   12% {opacity:1}
   88% {opacity:1}
-  100%{top:100%;opacity:0}
+  100%{transform:translateY(100vh);opacity:0}
 }
 /* Só aparecem em telas largas — no mobile roubariam espaço */
 @media (max-width:1023px){ .rail{display:none} }
@@ -314,7 +328,12 @@ main,.footer{position:relative;z-index:3}
   border-top-color:var(--blue-neon);border-right-color:var(--blue-royal);
   animation:spin 1s linear infinite;
 }
-.preloader__text{font-weight:800;letter-spacing:.22em;font-size:1.1rem;background:var(--grad-blue);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.preloader__text{
+  display:flex;flex-direction:column;align-items:center;line-height:1;
+  font-weight:800;letter-spacing:.1em;font-size:1.5rem;
+  background:var(--grad-blue);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.preloader__text small{margin-top:4px;font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* Progresso de rolagem */
@@ -497,24 +516,71 @@ main,.footer{position:relative;z-index:3}
 /* ---------------------------------------------------------------- 9. SOBRE */
 .about{display:grid;gap:48px;align-items:center}
 
-.about__photo-wrap{position:relative;max-width:400px;margin-inline:auto}
-.about__photo-wrap::before{
+.about__code-wrap{
+  position:relative;max-width:440px;margin-inline:auto;
+  animation:photoFloat 6s ease-in-out infinite;
+}
+.about__code-wrap::before{
   content:'';position:absolute;inset:-2px;border-radius:calc(var(--radius) + 6px);
   background:var(--grad-blue);opacity:.55;filter:blur(22px);z-index:0;
 }
-.about__photo,.about__photo-fallback{
-  position:relative;z-index:1;width:100%;aspect-ratio:4/5;border-radius:var(--radius);
-  border:1px solid var(--stroke);object-fit:cover;background:var(--bg-700);
+/* Flutuação contínua e sutil no wrapper; o tilt 3D ao mouse (JS) fica
+   no painel em si — em elementos separados para não brigar pelo transform. */
+@keyframes photoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* "Editor" de código — sempre escuro nos dois temas, como um terminal/IDE. */
+.about__code{
+  position:relative;z-index:1;width:100%;border-radius:var(--radius);
+  border:1px solid var(--stroke);overflow:hidden;background:#0a0e1a;
+  box-shadow:0 30px 70px -30px rgba(0,20,70,.65);
+  transition:transform .3s var(--ease);
 }
-/* Fallback exibido quando a foto ainda não foi adicionada */
-.about__photo-fallback{
-  display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-  color:var(--text-mute);
+.about__code-bar{
+  display:flex;align-items:center;gap:7px;padding:13px 16px;
+  background:#0d1322;border-bottom:1px solid rgba(255,255,255,.07);
 }
-.about__photo-fallback i{font-size:3.4rem;color:var(--blue-royal)}
-.about__photo-fallback small{font-size:.75rem;font-family:monospace}
-.about__photo.is-missing{display:none}
-.about__photo.is-missing + .about__photo-fallback{display:flex}
+.about__code-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.about__code-dot--r{background:#ff5f57}
+.about__code-dot--y{background:#febc2e}
+.about__code-dot--g{background:#28c840}
+.about__code-file{margin-left:6px;font-size:.72rem;color:#64748b;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+
+.about__code-body{
+  position:relative;padding:22px 22px 28px;overflow-x:auto;
+  font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  font-size:.82rem;line-height:1.9;white-space:pre;
+}
+/* Feixe de luz que "varre" o painel de cima a baixo — reforça o clima
+   de terminal ativo. transform, não top/background-position, então
+   roda só no compositor (ver bug de travamento na rolagem já corrigido
+   em outro lugar do site por essa mesma razão). */
+.about__code-body::after{
+  content:'';position:absolute;inset:-40% 0 auto 0;height:40%;
+  background:linear-gradient(180deg,transparent,rgba(34,211,238,.09),transparent);
+  animation:codeScan 5s ease-in-out infinite;pointer-events:none;
+}
+@keyframes codeScan{
+  0%   {transform:translateY(0)}
+  100% {transform:translateY(325%)}
+}
+.about__code-line{
+  padding-left:calc(var(--i,0) * 1.3em);color:#cbd5e1;
+  opacity:0;transform:translateX(-14px);
+  transition:opacity .45s var(--ease),transform .45s var(--ease);
+}
+
+.tok-kw{color:#22d3ee}                 /* palavras-chave */
+.tok-fn{color:#60a5fa;font-weight:600} /* nomes de função */
+.tok-str{color:#4ade80}                /* strings */
+.tok-num{color:#f59e0b}                /* números */
+.tok-var{color:#e2e8f0}                /* variáveis/parâmetros */
+
+.about__code-cursor{
+  display:inline-block;width:7px;height:1em;margin-left:2px;
+  background:#22d3ee;vertical-align:text-bottom;
+  animation:blink 1s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 
 .about__badge{
   position:absolute;z-index:2;right:-10px;bottom:24px;
@@ -631,6 +697,17 @@ main,.footer{position:relative;z-index:3}
   border-radius:14px;font-size:1.6rem;color:#fff;
   background:linear-gradient(135deg,var(--blue-cobalt),var(--blue-neon));
   box-shadow:0 10px 26px -12px rgba(0,71,255,.9);
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease);
+  animation:iconPulse 3.4s ease-in-out infinite;
+}
+/* O ícone gira e "salta" para fora do plano ao passar o mouse no card */
+.service:hover .service__icon{
+  transform:perspective(600px) rotateY(18deg) translateZ(10px) scale(1.08);
+  box-shadow:0 16px 34px -14px rgba(0,71,255,1);
+}
+@keyframes iconPulse{
+  0%,100%{box-shadow:0 10px 26px -12px rgba(0,71,255,.9)}
+  50%    {box-shadow:0 10px 30px -8px rgba(34,211,238,.85)}
 }
 .service h3{position:relative;z-index:1;font-size:1.12rem;font-weight:700;margin-bottom:10px}
 .service p{position:relative;z-index:1;color:var(--text-dim);font-size:.93rem}
@@ -791,6 +868,7 @@ body.is-editing .project__admin{display:flex}
 .contact-card{
   display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:var(--radius-sm);
   border:1px solid var(--stroke);background:var(--surface);
+  perspective:700px;   /* dá profundidade ao rotateX/rotateY do tilt 3D (JS) */
   transition:transform var(--t) var(--ease),border-color var(--t) var(--ease),box-shadow var(--t) var(--ease),background var(--t) var(--ease);
 }
 .contact-card:hover{transform:translateY(-4px);border-color:var(--blue);background:rgba(37,99,235,.1);box-shadow:var(--glow-blue)}
@@ -1029,7 +1107,13 @@ body.is-editing .admin-only{display:flex}
   .bg-glow--3{display:none}
   .beam{filter:blur(34px);animation:none;opacity:calc(var(--beam-op) * .55)}
   .beam--l2,.beam--r2{display:none}
-  .bg-grid{animation:none;background-size:44px 44px}
+  .bg-grid__pattern{animation:none;background-size:44px 44px}
+  .service__icon{animation:none}
+
+  /* Painel de código: fonte e entrelinha menores para caber sem rolagem
+     horizontal nas linhas mais longas, e o painel não ficar gigante. */
+  .about__code-body{font-size:.68rem;line-height:1.65;padding:16px 16px 20px}
+  .about__code-line{padding-left:calc(var(--i,0) * 1.05em)}
 
   .hero{padding:calc(var(--nav-h) + 34px) 0 64px;min-height:92svh}
   .hero__actions{gap:10px;margin-bottom:44px}
@@ -1063,7 +1147,7 @@ body.is-editing .admin-only{display:flex}
 
   .about{gap:34px}
   .about__badge{right:auto;left:50%;transform:translateX(-50%);bottom:-18px;white-space:nowrap}
-  .about__photo-wrap{margin-bottom:26px}
+  .about__code-wrap{margin-bottom:26px}
 
   .cta-band{padding-bottom:68px}
   .cta-band__inner{padding:34px 22px}
@@ -1108,7 +1192,7 @@ body.is-editing .admin-only{display:flex}
   .navbar__cta{display:inline-flex}
   .navbar__burger{display:none}
   .about{grid-template-columns:.85fr 1fr;gap:64px}
-  .about__photo-wrap{margin-inline:0}
+  .about__code-wrap{margin-inline:0}
   .footer__top{grid-template-columns:1fr 1.4fr;align-items:center}
   .footer__contacts{grid-template-columns:repeat(3,1fr)}
   .cta-band__inner{flex-direction:row;justify-content:space-between;text-align:left;padding:52px 56px}

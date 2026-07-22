@@ -18,8 +18,8 @@
   <meta property="og:image" content="assets/og-cover.jpg" />
   <meta property="og:locale" content="pt_BR" />
 
-  <!-- Favicon (troque por assets/favicon.png se tiver) -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <!-- Favicon: monograma "G" azul, no mesmo degradê da marca (troque por assets/favicon.png se tiver) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%230047ff'/><stop offset='1' stop-color='%2322d3ee'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='70' font-family='Arial,Helvetica,sans-serif' font-size='62' font-weight='800' fill='%23fff' text-anchor='middle'>G</text></svg>" />
 
   <!-- ===== Fontes ===== -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,7 +56,7 @@
   <div class="preloader" id="preloader" aria-hidden="true">
     <div class="preloader__inner">
       <div class="preloader__ring"></div>
-      <span class="preloader__text">GAG</span>
+      <span class="preloader__text">GG<small>Sistemas</small></span>
     </div>
   </div>
 
@@ -76,7 +76,7 @@
   <div class="bg-glow bg-glow--1" aria-hidden="true"></div>
   <div class="bg-glow bg-glow--2" aria-hidden="true"></div>
   <div class="bg-glow bg-glow--3" aria-hidden="true"></div>
-  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"><div class="bg-grid__pattern"></div></div>
 
   <!-- Feixes laterais animados (aurora) -->
   <div class="beams" aria-hidden="true">
@@ -196,12 +196,27 @@
       <div class="container about">
 
         <div class="about__media reveal" data-reveal="left">
-          <div class="about__photo-wrap">
-            <!-- Troque por assets/perfil.jpg -->
-            <img src="assets/perfil.jpg" alt="Foto de Guilherme Apolinário Gonçalves"
-                 class="about__photo" data-edit-img="fotoPerfil"
-                 onerror="this.classList.add('is-missing')" />
-            <div class="about__photo-fallback"><i class="bx bx-user"></i><small>assets/perfil.jpg</small></div>
+          <div class="about__code-wrap">
+            <div class="about__code" aria-hidden="true">
+              <div class="about__code-bar">
+                <span class="about__code-dot about__code-dot--r"></span>
+                <span class="about__code-dot about__code-dot--y"></span>
+                <span class="about__code-dot about__code-dot--g"></span>
+                <span class="about__code-file">solucao.js</span>
+              </div>
+              <div class="about__code-body">
+                <div class="about__code-line"><span class="tok-kw">function</span> <span class="tok-fn">criarSolucao</span>(<span class="tok-var">ideia</span>) {</div>
+                <div class="about__code-line" style="--i:1"><span class="tok-kw">const</span> stack = [<span class="tok-str">'JavaScript'</span>, <span class="tok-str">'Node.js'</span>, <span class="tok-str">'Python'</span>];</div>
+                <div class="about__code-line" style="--i:1"><span class="tok-kw">const</span> foco = { performance: <span class="tok-num">100</span>, bugs: <span class="tok-num">0</span> };</div>
+                <div class="about__code-line" style="--i:0">&nbsp;</div>
+                <div class="about__code-line" style="--i:1"><span class="tok-kw">while</span> (ideia.pendente) {</div>
+                <div class="about__code-line" style="--i:2">ideia.codificar({ limpo: <span class="tok-kw">true</span>, testado: <span class="tok-kw">true</span> });</div>
+                <div class="about__code-line" style="--i:1">}</div>
+                <div class="about__code-line" style="--i:0">&nbsp;</div>
+                <div class="about__code-line" style="--i:1"><span class="tok-kw">return</span> <span class="tok-kw">new</span> <span class="tok-fn">Resultado</span>(<span class="tok-str">'cliente satisfeito'</span>);</div>
+                <div class="about__code-line">}<span class="about__code-cursor"></span></div>
+              </div>
+            </div>
             <div class="about__badge">
               <i class="bx bx-code-alt"></i>
               <div><strong>Full-Stack</strong><span>Web • Sistemas • Automação</span></div>
@@ -373,19 +388,19 @@
 
         <ul class="footer__contacts">
           <li class="reveal" data-reveal="up" data-delay="0">
-            <a href="https://wa.me/5515997365401" target="_blank" rel="noopener" class="contact-card" data-magnetic>
+            <a href="https://wa.me/5515997365401" target="_blank" rel="noopener" class="contact-card" data-magnetic data-tilt>
               <i class="bx bxl-whatsapp"></i>
               <div><span>WhatsApp</span><strong data-edit="phone">(15) 99736-5401</strong></div>
             </a>
           </li>
           <li class="reveal" data-reveal="up" data-delay=".1">
-            <a href="mailto:guilhermeapolinario1001@gmail.com" class="contact-card" data-magnetic>
+            <a href="mailto:guilhermeapolinario1001@gmail.com" class="contact-card" data-magnetic data-tilt>
               <i class="bx bx-envelope"></i>
               <div><span>E-mail</span><strong data-edit="email">guilhermeapolinario1001@gmail.com</strong></div>
             </a>
           </li>
           <li class="reveal" data-reveal="up" data-delay=".2">
-            <a href="https://github.com/GuiApolinario" target="_blank" rel="noopener" class="contact-card" data-magnetic>
+            <a href="https://github.com/GuiApolinario" target="_blank" rel="noopener" class="contact-card" data-magnetic data-tilt>
               <i class="bx bxl-github"></i>
               <div><span>GitHub</span><strong data-edit="github">/GuiApolinario</strong></div>
             </a>

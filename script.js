@@ -514,6 +514,8 @@ function renderServices() {
       <p data-edit="svc_${i}_text">${escapeHtml(s.text)}</p>
     </article>
   `).join('');
+
+  attachCardTilt('.service', 7);
 }
 
 function renderProjects(filter = 'all') {
@@ -584,11 +586,11 @@ function renderFilters() {
   });
 }
 
-/** Leve efeito 3D de inclinação nos cards de projeto (desktop apenas). */
-function attachCardTilt() {
+/** Leve efeito 3D de inclinação nos cards (desktop apenas). */
+function attachCardTilt(selector = '.project', lift = 8) {
   if (REDUCED || window.matchMedia('(pointer: coarse)').matches) return;
 
-  $$('.project').forEach(card => {
+  $$(selector).forEach(card => {
     card.addEventListener('pointermove', e => {
       // No modo edição o transform pertence ao Layout (posição arrastada);
       // sobrescrevê-lo aqui faria a caixa "pular" de volta ao passar o mouse.
@@ -597,7 +599,7 @@ function attachCardTilt() {
       const px = (e.clientX - r.left) / r.width  - 0.5;
       const py = (e.clientY - r.top)  / r.height - 0.5;
       card.style.transform =
-        `translateY(-8px) perspective(900px) rotateX(${-py * 5}deg) rotateY(${px * 5}deg)`;
+        `translateY(-${lift}px) perspective(900px) rotateX(${-py * 5}deg) rotateY(${px * 5}deg)`;
     });
     card.addEventListener('pointerleave', () => {
       if (document.body.classList.contains('is-editing')) return;
@@ -677,9 +679,17 @@ const HScroll = {
   init() {
     $$('[data-hscroll]').forEach(section => this.build(section));
 
-    // Recria tudo ao virar o dispositivo / redimensionar
+    // Recria tudo ao virar o dispositivo / redimensionar a LARGURA.
+    // No celular, a barra de endereço some/aparece ao rolar e dispara
+    // 'resize' só de altura — reconstruir os pins nesse momento recalcula
+    // (e corrompe) o ScrollTrigger do fade do hero, que fica preso num
+    // valor errado até recarregar a página. Ignorando resize de altura
+    // pura, isso nunca chega a acontecer.
     let t;
+    let lastWidth = window.innerWidth;
     window.addEventListener('resize', () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
       clearTimeout(t);
       t = setTimeout(() => $$('[data-hscroll]').forEach(s => this.build(s)), 250);
     });
@@ -1429,11 +1439,21 @@ async function initScene() {
 
 const Anim = {
   init() {
-    if (window.gsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+    if (window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      // Por padrão o ScrollTrigger recalcula TODOS os triggers a cada
+      // 'resize'. No celular, a barra de endereço soma/some ao rolar e
+      // dispara 'resize' o tempo todo — refazer o cálculo no meio da
+      // rolagem confunde o trigger do fade do hero (fica preso num
+      // valor errado até recarregar a página). Sem 'resize' na lista,
+      // só recalcula em mudanças reais de contexto.
+      ScrollTrigger.config({ autoRefreshEvents: 'visibilitychange,DOMContentLoaded,load' });
+    }
     this.heroIntro();
     this.scrollReveal();
     this.counters();
     this.skillsStagger();
+    this.codeTyping();
     this.magnetic();
   },
 
@@ -1530,11 +1550,46 @@ const Anim = {
     }, { amount: 0.15 });
   },
 
+  /* --- Painel de código do "Sobre mim": linhas aparecem em cascata,
+     como se estivessem sendo digitadas, quando o painel entra na tela. */
+  codeTyping() {
+    const panel = $('.about__code');
+    const lines = $$('.about__code-line', panel || undefined);
+    if (!panel || !lines.length) return;
+
+    if (REDUCED) { lines.forEach(l => { l.style.opacity = 1; l.style.transform = 'none'; }); return; }
+
+    inView(panel, () => {
+      lines.forEach((line, i) => {
+        setTimeout(() => { line.style.opacity = 1; line.style.transform = 'none'; }, i * 110);
+      });
+    }, { amount: 0.4 });
+  },
+
   /* --- Micro-interação magnética nos botões (Motion One) --- */
   magnetic() {
     if (REDUCED || window.matchMedia('(pointer: coarse)').matches) return;
 
     $$('[data-magnetic]').forEach(el => {
+      // Cards de contato ([data-tilt]): magnetismo + inclinação 3D num
+      // transform só, aplicado direto (mesma técnica do attachCardTilt).
+      // A suavização vem da transition:transform que o .contact-card já
+      // tem — não precisa do Motion aqui, e evita dois sistemas de
+      // animação escrevendo no mesmo "transform" ao mesmo tempo.
+      if (el.hasAttribute('data-tilt')) {
+        el.addEventListener('pointermove', e => {
+          const r  = el.getBoundingClientRect();
+          const mx = (e.clientX - r.left - r.width  / 2) * 0.18;
+          const my = (e.clientY - r.top  - r.height / 2) * 0.22;
+          const px = (e.clientX - r.left) / r.width  - 0.5;
+          const py = (e.clientY - r.top)  / r.height - 0.5;
+          el.style.transform =
+            `translate(${mx}px, ${my}px) perspective(700px) rotateX(${-py * 12}deg) rotateY(${px * 12}deg)`;
+        });
+        el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+        return;
+      }
+
       el.addEventListener('pointermove', e => {
         const r = el.getBoundingClientRect();
         const x = (e.clientX - r.left - r.width  / 2) * 0.25;
@@ -1872,7 +1927,7 @@ const Layout = {
   BOXES: [
     '.contact-card', '.service', '.project', '.skill',
     '.about__badge', '.hero__stats', '.cta-band__inner',
-    '.section__head', '.about__photo-wrap', '.hero__actions'
+    '.section__head', '.about__code-wrap', '.hero__actions'
   ].join(','),
 
   data: {},
@@ -2199,6 +2254,7 @@ async function boot() {
   renderServices();
   renderFilters();
   renderProjects();
+  attachCardTilt('.about__code', 0);
 
   Layout.apply();        // ajustes de posição/tamanho salvos
   Scroll.init();         // fonte única de estado de rolagem
