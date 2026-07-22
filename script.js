@@ -290,8 +290,34 @@ const Store = {
   data: {},        // overrides ativos
   domDefaults: {}, // textos originais lidos do HTML
 
-  /** Guarda o HTML original de cada [data-edit] para permitir "Restaurar". */
+  /* Elementos que viram editáveis automaticamente. Sem isso, só o que
+     tivesse data-edit escrito à mão seria editável — era por isso que os
+     TÍTULOS não abriam para edição, apenas os parágrafos. */
+  AUTO_EDIT: [
+    '.section__title', '.section__lead', '.eyebrow',
+    '.about__badge strong', '.about__badge span',
+    '.hero__stats li span',
+    '.cta-band h2', '.cta-band p',
+    '.contact-card > div > span',
+    '.footer__bottom p',
+    '.h-hint'
+    // Os modais ficam de fora de propósito: são a própria interface de
+    // administração, não conteúdo do site.
+  ].join(','),
+
+  /** Dá uma chave a todo elemento editável e guarda o conteúdo original. */
   captureDom() {
+    // 1) Marca automaticamente o que ainda não tem data-edit
+    const vistos = {};
+    $$(this.AUTO_EDIT).forEach(el => {
+      if (el.dataset.edit) return;                    // já tem chave própria
+      if (el.closest('[data-edit]')) return;          // dentro de outro editável
+      const base = 'a' + chaveConteudo(el.innerHTML);
+      const n = (vistos[base] = (vistos[base] || 0) + 1);
+      el.dataset.edit = n > 1 ? `${base}-${n}` : base;
+    });
+
+    // 2) Guarda o padrão de todos
     $$('[data-edit]').forEach(el => {
       this.domDefaults[el.dataset.edit] = el.innerHTML.trim();
     });
@@ -366,17 +392,43 @@ const Store = {
   apply() {
     $$('[data-edit]').forEach(el => {
       const val = this.data[el.dataset.edit];
-      if (typeof val === 'string') el.innerHTML = val;
+      if (typeof val === 'string') el.innerHTML = sanitizeHTML(val);
     });
     $$('[data-edit-img]').forEach(el => {
       const val = this.data[el.dataset.editImg];
-      if (typeof val === 'string' && val) {
-        el.src = val;
-        el.classList.remove('is-missing');
-      }
+      if (typeof val === 'string') aplicarImagem(el, val);
     });
+    Layout.apply();
   }
 };
+
+
+/* Aplica uma imagem tanto em <img> quanto num contêiner (miniatura de card).
+   Valor vazio = volta ao estado original / placeholder. */
+function aplicarImagem(el, url) {
+  if (el.tagName === 'IMG') {
+    if (url) { el.src = url; el.classList.remove('is-missing'); }
+    else     { el.classList.add('is-missing'); }
+    return;
+  }
+
+  // Contêiner (ex.: .project__thumb)
+  let img = el.querySelector('img');
+  if (url) {
+    if (!img) {
+      img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = '';
+      el.prepend(img);
+    }
+    img.src = url;
+    el.classList.remove('project__thumb--empty');
+    el.querySelectorAll('.thumb-ph').forEach(n => n.remove());
+  } else {
+    img?.remove();
+    el.classList.add('project__thumb--empty');
+  }
+}
 
 
 /* ==========================================================================
@@ -387,16 +439,54 @@ const escapeHtml = str => String(str)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 
+/* Limpa o HTML vindo do contenteditable antes de guardar/exibir.
+   O conteúdo passa por innerHTML e pode vir de uma colagem do Word ou de
+   um banco compartilhado — só sobrevivem as tags de formatação. */
+const TAGS_OK = new Set(['B','STRONG','I','EM','U','SPAN','BR','SMALL','MARK','SUP','SUB']);
+
+function sanitizeHTML(html) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = String(html);
+
+  const limpar = node => {
+    for (const el of [...node.children]) {
+      if (!TAGS_OK.has(el.tagName)) {
+        // Tag proibida: preserva o texto, descarta o elemento
+        el.replaceWith(...el.childNodes);
+        continue;
+      }
+      for (const attr of [...el.attributes]) {
+        const nome = attr.name.toLowerCase();
+        // Só class é permitida (o .grad dos títulos depende dela)
+        if (nome !== 'class') el.removeAttribute(attr.name);
+      }
+      limpar(el);
+    }
+  };
+  limpar(tpl.content);
+  return tpl.innerHTML;
+}
+
+/* Chave estável derivada do CONTEÚDO, não da posição. Assim, acrescentar
+   ou reordenar seções numa atualização do site não embaralha as edições
+   já salvas — problema clássico de usar índices e0, e1, e2… */
+function chaveConteudo(texto) {
+  const t = String(texto).replace(/\s+/g, ' ').trim();
+  let h = 5381;
+  for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
 function renderSkills() {
   const grid = $('#skillsGrid');
   if (!grid) return;
   const skills = Store.get('_skills', DEFAULT_SKILLS);
 
-  grid.innerHTML = skills.map(s => `
+  grid.innerHTML = skills.map((s, i) => `
     <article class="skill" tabindex="0">
       <i class="bx ${escapeHtml(s.icon)}" aria-hidden="true"></i>
-      <span>${escapeHtml(s.name)}</span>
-      <small>${escapeHtml(s.level)}</small>
+      <span data-edit="skl_${i}_name">${escapeHtml(s.name)}</span>
+      <small data-edit="skl_${i}_level">${escapeHtml(s.level)}</small>
     </article>
   `).join('');
 
@@ -436,20 +526,21 @@ function renderProjects(filter = 'all') {
     const thumb = p.image
       ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" loading="lazy"
               onerror="this.parentElement.classList.add('project__thumb--empty');this.remove();" />`
-      : `<i class="bx bx-image-alt"></i><span>adicione uma imagem</span>`;
+      : `<i class="bx bx-image-alt thumb-ph"></i><span class="thumb-ph">clique para inserir</span>`;
 
     return `
       <article class="project h-item ${visible ? '' : 'is-hidden'}"
                data-id="${escapeHtml(p.id)}" data-category="${escapeHtml(p.category)}">
 
-        <div class="project__thumb ${p.image ? '' : 'project__thumb--empty'}">
-          <span class="project__tag">${escapeHtml(p.tag)}</span>
+        <div class="project__thumb ${p.image ? '' : 'project__thumb--empty'}"
+             data-edit-img="prj_${escapeHtml(p.id)}_image">
+          <span class="project__tag" data-edit="prj_${escapeHtml(p.id)}_tag">${escapeHtml(p.tag)}</span>
           ${thumb}
         </div>
 
         <div class="project__body">
-          <h3 class="project__title">${escapeHtml(p.title)}</h3>
-          <p class="project__desc">${escapeHtml(p.desc)}</p>
+          <h3 class="project__title" data-edit="prj_${escapeHtml(p.id)}_title">${escapeHtml(p.title)}</h3>
+          <p class="project__desc" data-edit="prj_${escapeHtml(p.id)}_desc">${escapeHtml(p.desc)}</p>
           <div class="project__stack">
             ${p.stack.map(t => `<span>${escapeHtml(t)}</span>`).join('')}
           </div>
@@ -472,8 +563,9 @@ function renderProjects(filter = 'all') {
   }).join('');
 
   Store.apply();
-  if (document.body.classList.contains('is-editing')) Editor.enableFields();
   attachCardTilt();
+  // Cards recriados perdem contenteditable e alças — remonta se estiver editando
+  if (document.body.classList.contains('is-editing')) Editor.enableFields();
   HScroll.refresh('#projetos');
 }
 
@@ -498,13 +590,19 @@ function attachCardTilt() {
 
   $$('.project').forEach(card => {
     card.addEventListener('pointermove', e => {
+      // No modo edição o transform pertence ao Layout (posição arrastada);
+      // sobrescrevê-lo aqui faria a caixa "pular" de volta ao passar o mouse.
+      if (document.body.classList.contains('is-editing')) return;
       const r = card.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width  - 0.5;
       const py = (e.clientY - r.top)  / r.height - 0.5;
       card.style.transform =
         `translateY(-8px) perspective(900px) rotateX(${-py * 5}deg) rotateY(${px * 5}deg)`;
     });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    card.addEventListener('pointerleave', () => {
+      if (document.body.classList.contains('is-editing')) return;
+      card.style.transform = '';
+    });
   });
 }
 
@@ -1571,7 +1669,19 @@ const Editor = {
       await Store.reset();
       location.reload();
     });
+    $('#layoutResetBtn').addEventListener('click', () => {
+      if (!Layout.ativo) {
+        toast('Os ajustes de layout só valem em telas a partir de 900px.');
+        return;
+      }
+      if (!confirm('Devolver TODAS as caixas ao lugar e tamanho originais?')) return;
+      Layout.restaurarTudo();
+      Layout.montarAlcas();
+      toast('Layout restaurado.');
+    });
+
     $('#addProjectBtn').addEventListener('click', () => this.addProject());
+    ImgPicker.init();
 
     // Delegação para editar/excluir projetos
     $('#projectsGrid').addEventListener('click', e => {
@@ -1624,47 +1734,51 @@ const Editor = {
       el.dataset.bound = '1';
 
       el.addEventListener('blur', () => {
-        Store.set(el.dataset.edit, el.innerHTML.trim());
+        const limpo = sanitizeHTML(el.innerHTML.trim());
+        el.innerHTML = limpo;                 // reflete já sanitizado
+        Store.set(el.dataset.edit, limpo);
       });
-      // Enter salva e sai (evita quebras de linha indesejadas)
+
+      // Enter salva e sai; Shift+Enter quebra linha
       el.addEventListener('keydown', ev => {
         if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); el.blur(); }
+        if (ev.key === 'Escape') el.blur();
       });
+
+      // Colagem sempre como texto puro — evita trazer estilo do Word
+      el.addEventListener('paste', ev => {
+        ev.preventDefault();
+        const txt = (ev.clipboardData || window.clipboardData).getData('text/plain');
+        document.execCommand('insertText', false, txt);
+      });
+
+      // Se a caixa é um link, o clique não pode navegar durante a edição
+      const link = el.closest('a');
+      if (link && !link.dataset.editGuard) {
+        link.dataset.editGuard = '1';
+        link.addEventListener('click', ev => {
+          if (document.body.classList.contains('is-editing')) ev.preventDefault();
+        });
+      }
     });
 
     $$('[data-edit-img]').forEach(el => {
       if (el.dataset.bound) return;
       el.dataset.bound = '1';
-      el.addEventListener('click', () => {
+      el.addEventListener('click', ev => {
         if (!document.body.classList.contains('is-editing')) return;
-        this.pickImage(dataUrl => {
-          el.src = dataUrl;
-          el.classList.remove('is-missing');
-          Store.set(el.dataset.editImg, dataUrl);
-        });
+        ev.preventDefault();
+        ev.stopPropagation();
+        ImgPicker.abrir(el);
       });
     });
+
+    Layout.montarAlcas();
   },
 
   disableFields() {
     $$('[data-edit]').forEach(el => el.removeAttribute('contenteditable'));
-  },
-
-  /** Abre o seletor de arquivo e devolve a imagem em base64. */
-  pickImage(cb) {
-    const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
-    input.addEventListener('change', () => {
-      const file = input.files?.[0];
-      if (!file) return;
-      if (file.size > 1_500_000) {
-        toast('Imagem muito grande (máx. 1,5 MB). Otimize antes de subir.');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => cb(reader.result);
-      reader.readAsDataURL(file);
-    });
-    input.click();
+    Layout.removerAlcas();
   },
 
   /* --- CRUD simples de projetos --- */
@@ -1715,14 +1829,337 @@ const Editor = {
       link: link.trim() || '#'
     });
 
+    // O card também pode ter sido editado direto na página (prj_<id>_*).
+    // Sem limpar, esse override mascararia o que acabou de ser digitado aqui.
+    this.limparOverrides(id);
+
     this.saveProjects(list);
     toast('Projeto atualizado.');
   },
 
+  /** Remove as edições inline de um projeto. */
+  limparOverrides(id) {
+    ['title', 'desc', 'tag', 'image'].forEach(campo => {
+      const chave = `prj_${id}_${campo}`;
+      if (Store.data[chave] !== undefined) Store.set(chave, '');
+      delete Store.data[chave];
+    });
+  },
+
   deleteProject(id) {
     if (!confirm('Excluir este projeto?')) return;
+    this.limparOverrides(id);
     this.saveProjects(this.currentProjects().filter(p => p.id !== id));
     toast('Projeto excluído.');
+  }
+};
+
+
+/* ==========================================================================
+   7b. LAYOUT AJUSTÁVEL — mover e redimensionar caixas no modo admin
+   --------------------------------------------------------------------------
+   Os deslocamentos ficam num único registro (`_layout`), então o conjunto
+   inteiro vira uma linha só no banco em vez de uma por caixa.
+
+   Só valem a partir de 900px. Abaixo disso o layout é outro (uma coluna) e
+   aplicar um deslocamento pensado no desktop quebraria a página no celular.
+   ========================================================================== */
+
+const Layout = {
+  MIN_WIDTH: 900,
+
+  /* Caixas que o admin pode mover/redimensionar. */
+  BOXES: [
+    '.contact-card', '.service', '.project', '.skill',
+    '.about__badge', '.hero__stats', '.cta-band__inner',
+    '.section__head', '.about__photo-wrap', '.hero__actions'
+  ].join(','),
+
+  data: {},
+
+  /** Marca as caixas com uma chave estável. */
+  tag() {
+    const vistos = {};
+    $$(this.BOXES).forEach(el => {
+      if (el.dataset.box) return;
+      const base = 'b' + chaveConteudo(
+        el.className + '|' + (el.textContent || '').slice(0, 40)
+      );
+      const n = (vistos[base] = (vistos[base] || 0) + 1);
+      el.dataset.box = n > 1 ? `${base}-${n}` : base;
+    });
+  },
+
+  get ativo() { return window.innerWidth >= this.MIN_WIDTH; },
+
+  /** Aplica os ajustes salvos. */
+  apply() {
+    this.tag();
+    this.data = Store.get('_layout', {}) || {};
+
+    $$('[data-box]').forEach(el => {
+      const t = this.data[el.dataset.box];
+
+      if (!t || !this.ativo) {
+        el.style.transform = '';
+        el.style.width = '';
+        el.style.height = '';
+        el.classList.remove('is-tweaked');
+        return;
+      }
+
+      el.style.transform = (t.x || t.y) ? `translate(${t.x || 0}px, ${t.y || 0}px)` : '';
+      el.style.width  = t.w ? `${t.w}px` : '';
+      el.style.height = t.h ? `${t.h}px` : '';
+      el.classList.add('is-tweaked');
+    });
+  },
+
+  salvar(key, patch) {
+    const atual = this.data[key] || {};
+    this.data[key] = { ...atual, ...patch };
+    Store.set('_layout', this.data);
+  },
+
+  restaurar(key) {
+    delete this.data[key];
+    Store.set('_layout', this.data);
+    this.apply();
+  },
+
+  restaurarTudo() {
+    this.data = {};
+    Store.set('_layout', {});
+    this.apply();
+  },
+
+  /** Cria as alças dentro de cada caixa (só no modo edição). */
+  montarAlcas() {
+    if (!this.ativo) return;
+    this.tag();
+
+    $$('[data-box]').forEach(el => {
+      if (el.querySelector(':scope > .box-handle')) return;   // já montado
+
+      // As alças são posicionadas em relação à caixa
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+
+      const criar = (cls, icone, titulo) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `box-handle box-handle--${cls}`;
+        b.title = titulo;
+        b.innerHTML = `<i class="bx ${icone}"></i>`;
+        // Não deixa o clique virar navegação (várias caixas são links)
+        b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+        el.appendChild(b);
+        return b;
+      };
+
+      this.ligarMover(el, criar('move', 'bx-move', 'Arraste para mover'));
+      this.ligarRedimensionar(el, criar('size', 'bx-expand-alt', 'Arraste para redimensionar'));
+      criar('reset', 'bx-undo', 'Voltar ao lugar original')
+        .addEventListener('pointerup', () => {
+          this.restaurar(el.dataset.box);
+          toast('Caixa restaurada.');
+        });
+    });
+  },
+
+  removerAlcas() {
+    $$('.box-handle').forEach(h => h.remove());
+  },
+
+  ligarMover(el, alca) {
+    alca.addEventListener('pointerdown', ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      alca.setPointerCapture(ev.pointerId);
+      document.body.classList.add('is-dragging');
+
+      const inicio = this.data[el.dataset.box] || {};
+      const x0 = inicio.x || 0, y0 = inicio.y || 0;
+      const px = ev.clientX, py = ev.clientY;
+      let x = x0, y = y0;
+
+      const mover = e => {
+        x = Math.round(x0 + (e.clientX - px));
+        y = Math.round(y0 + (e.clientY - py));
+        el.style.transform = `translate(${x}px, ${y}px)`;
+      };
+
+      const soltar = () => {
+        alca.removeEventListener('pointermove', mover);
+        alca.removeEventListener('pointerup', soltar);
+        alca.removeEventListener('pointercancel', soltar);
+        document.body.classList.remove('is-dragging');
+        this.salvar(el.dataset.box, { x, y });
+        el.classList.add('is-tweaked');
+      };
+
+      alca.addEventListener('pointermove', mover);
+      alca.addEventListener('pointerup', soltar);
+      alca.addEventListener('pointercancel', soltar);
+    });
+  },
+
+  ligarRedimensionar(el, alca) {
+    alca.addEventListener('pointerdown', ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      alca.setPointerCapture(ev.pointerId);
+      document.body.classList.add('is-dragging');
+
+      const r = el.getBoundingClientRect();
+      const px = ev.clientX, py = ev.clientY;
+      let w = Math.round(r.width), h = Math.round(r.height);
+
+      const mover = e => {
+        w = Math.max(80, Math.round(r.width  + (e.clientX - px)));
+        h = Math.max(48, Math.round(r.height + (e.clientY - py)));
+        el.style.width  = `${w}px`;
+        el.style.height = `${h}px`;
+      };
+
+      const soltar = () => {
+        alca.removeEventListener('pointermove', mover);
+        alca.removeEventListener('pointerup', soltar);
+        alca.removeEventListener('pointercancel', soltar);
+        document.body.classList.remove('is-dragging');
+        this.salvar(el.dataset.box, { w, h });
+        el.classList.add('is-tweaked');
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      };
+
+      alca.addEventListener('pointermove', mover);
+      alca.addEventListener('pointerup', soltar);
+      alca.addEventListener('pointercancel', soltar);
+    });
+  }
+};
+
+
+/* ==========================================================================
+   7c. IMAGEM POR NOME DE ARQUIVO
+   --------------------------------------------------------------------------
+   O admin digita "imagem1.png"; o site procura assets/imagem1.png no
+   repositório e só aceita se o arquivo realmente carregar. Guardar o
+   caminho (e não a imagem em base64) mantém o banco leve e a imagem
+   servida pelo CDN do GitHub.
+   ========================================================================== */
+
+const ImgPicker = {
+  EXT_OK: /\.(png|jpe?g|webp|gif|svg|avif)$/i,
+  alvo: null,      // elemento sendo editado
+  preview: null,
+  timer: null,
+
+  init() {
+    this.modal   = $('#imgModal');
+    this.form    = $('#imgForm');
+    this.input   = $('#imgName');
+    this.erro    = $('#imgError');
+    this.preview = $('#imgPreview');
+    this.previewEl = $('#imgPreviewEl');
+    if (!this.modal) return;
+
+    $$('[data-close-img]', this.modal).forEach(el =>
+      el.addEventListener('click', () => this.fechar()));
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !this.modal.hidden) this.fechar();
+    });
+
+    // Pré-visualização enquanto digita
+    this.input.addEventListener('input', () => {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.testar(this.input.value.trim(), true), 400);
+    });
+
+    this.form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const nome = this.input.value.trim();
+
+      const problema = this.validar(nome);
+      if (problema) { this.mostrarErro(problema); return; }
+
+      const caminho = `assets/${nome}`;
+      const existe = await this.carrega(caminho);
+      if (!existe) {
+        this.mostrarErro(`Não encontrei "${caminho}" no repositório. Confira o nome e a extensão.`);
+        return;
+      }
+
+      Store.set(this.alvo.dataset.editImg, caminho);
+      aplicarImagem(this.alvo, caminho);
+      this.fechar();
+      toast('Imagem aplicada.');
+    });
+
+    $('#imgDelete').addEventListener('click', () => {
+      if (!this.alvo) return;
+      Store.set(this.alvo.dataset.editImg, '');
+      aplicarImagem(this.alvo, '');
+      this.fechar();
+      toast('Imagem removida.');
+    });
+  },
+
+  validar(nome) {
+    if (!nome) return 'Digite o nome do arquivo.';
+    if (nome.includes('/') || nome.includes('\\') || nome.includes('..'))
+      return 'Digite só o nome do arquivo, sem pastas.';
+    if (!this.EXT_OK.test(nome))
+      return 'Faltou a extensão. Use .png, .jpg, .jpeg, .webp, .gif, .svg ou .avif';
+    return null;
+  },
+
+  /** Resolve true se a imagem realmente carregar. */
+  carrega(src) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload  = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = src;
+    });
+  },
+
+  async testar(nome, silencioso) {
+    if (this.validar(nome)) { this.preview.hidden = true; return; }
+    const caminho = `assets/${nome}`;
+    const ok = await this.carrega(caminho);
+    this.preview.hidden = !ok;
+    if (ok) {
+      this.previewEl.src = caminho;
+      this.erro.hidden = true;
+    } else if (!silencioso) {
+      this.mostrarErro(`Não encontrei "${caminho}".`);
+    }
+  },
+
+  mostrarErro(msg) {
+    this.erro.textContent = msg;
+    this.erro.hidden = false;
+    this.preview.hidden = true;
+  },
+
+  abrir(el) {
+    this.alvo = el;
+    const atual = Store.get(el.dataset.editImg, '') ||
+                  (el.tagName === 'IMG' ? el.getAttribute('src') : '') || '';
+    this.input.value = atual.replace(/^assets\//, '');
+    this.erro.hidden = true;
+    this.preview.hidden = true;
+    this.modal.hidden = false;
+    document.body.classList.add('is-locked');
+    setTimeout(() => this.input.focus(), 60);
+    if (this.input.value) this.testar(this.input.value, true);
+  },
+
+  fechar() {
+    this.modal.hidden = true;
+    document.body.classList.remove('is-locked');
+    this.alvo = null;
   }
 };
 
@@ -1763,6 +2200,7 @@ async function boot() {
   renderFilters();
   renderProjects();
 
+  Layout.apply();        // ajustes de posição/tamanho salvos
   Scroll.init();         // fonte única de estado de rolagem
   Nav.init();
   Anim.init();

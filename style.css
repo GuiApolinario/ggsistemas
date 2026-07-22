@@ -722,9 +722,15 @@ body.is-editing .project__admin{display:flex}
   transition:transform var(--t) var(--ease),border-color var(--t) var(--ease),box-shadow var(--t) var(--ease),background var(--t) var(--ease);
 }
 .contact-card:hover{transform:translateY(-4px);border-color:var(--blue);background:rgba(37,99,235,.1);box-shadow:var(--glow-blue)}
-.contact-card i{font-size:1.5rem;color:var(--blue-neon)}
+/* `min-width:0` é obrigatório: sem isso o filho flex não encolhe abaixo do
+   conteúdo e o e-mail longo espremia o card inteiro. */
+.contact-card > div{min-width:0;flex:1}
+.contact-card i{font-size:1.5rem;flex:none;color:var(--blue-neon)}
 .contact-card span{display:block;font-size:.72rem;color:var(--text-mute);text-transform:uppercase;letter-spacing:.1em}
-.contact-card strong{font-size:.94rem;font-weight:600}
+.contact-card strong{
+  display:block;font-size:.94rem;font-weight:600;line-height:1.35;
+  overflow-wrap:anywhere;   /* quebra e-mail longo sem estourar a caixa */
+}
 
 .footer__bottom{
   display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;
@@ -795,6 +801,39 @@ body.is-editing .project__admin{display:flex}
 .form-error{font-size:.82rem;color:#f87171;margin-bottom:12px;text-align:left}
 .form-error[hidden]{display:none}
 
+/* Campo com prefixo fixo "assets/" */
+.field__prefixed{
+  display:flex;align-items:stretch;border-radius:12px;overflow:hidden;
+  border:1px solid var(--stroke);background:var(--surface);
+  transition:border-color var(--t),box-shadow var(--t);
+}
+.field__prefixed:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.field__prefix{
+  display:flex;align-items:center;padding:0 12px;flex:none;
+  font-family:monospace;font-size:.85rem;color:var(--text-mute);
+  background:rgba(255,255,255,.04);border-right:1px solid var(--stroke);
+}
+.field__prefixed input{
+  flex:1;min-width:0;border:0;background:none;padding:13px 14px;
+  font-family:monospace;
+}
+.field__prefixed input:focus{outline:none;box-shadow:none}
+.field__hint{
+  font-size:.74rem;color:var(--text-mute);text-align:left;
+  margin:-6px 0 14px;font-family:monospace;
+}
+
+/* Pré-visualização da imagem encontrada */
+.img-preview{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:10px;
+  border-radius:12px;border:1px solid rgba(34,197,94,.4);background:rgba(34,197,94,.08);
+}
+.img-preview[hidden]{display:none}
+.img-preview img{width:64px;height:44px;object-fit:cover;border-radius:8px;flex:none}
+.img-preview span{font-size:.8rem;color:#4ade80;font-weight:500}
+
+.modal__actions{display:grid;gap:9px}
+
 /* ------------------------------------------------------ 18. MODO EDIÇÃO */
 .editbar{
   position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:1100;
@@ -809,16 +848,69 @@ body.is-editing .project__admin{display:flex}
 .editbar__hint{font-size:.78rem;color:var(--text-mute)}
 .editbar__actions{display:flex;gap:8px}
 
-/* Destaque dos campos editáveis */
-body.is-editing [data-edit],
-body.is-editing [data-edit-img]{
-  outline:1px dashed rgba(34,211,238,.55);outline-offset:4px;border-radius:4px;
+/* --- Campos de texto editáveis ---
+   outline em vez de border: não ocupa espaço e por isso não desloca o
+   layout ao entrar no modo edição. offset pequeno para não colidir com
+   elementos vizinhos em caixas apertadas (era 4px e espremia os cards). */
+body.is-editing [data-edit]{
+  outline:1px dashed rgba(34,211,238,.5);outline-offset:1px;border-radius:3px;
   cursor:text;transition:background var(--t);
+  min-width:1.5ch;                 /* campo vazio continua clicável */
 }
-body.is-editing [data-edit-img]{cursor:pointer}
-body.is-editing [data-edit]:hover,
-body.is-editing [data-edit-img]:hover{background:rgba(34,211,238,.09)}
-body.is-editing [contenteditable]:focus{outline:2px solid var(--blue-neon);background:rgba(34,211,238,.08)}
+body.is-editing [data-edit]:hover{background:rgba(34,211,238,.09)}
+body.is-editing [data-edit]:focus{
+  outline:2px solid var(--blue-neon);background:rgba(34,211,238,.1);
+}
+/* Editáveis dentro de flex não podem virar 0px */
+body.is-editing .contact-card [data-edit]{display:block;min-width:0}
+
+/* --- Imagens editáveis --- */
+body.is-editing [data-edit-img]{
+  outline:2px dashed rgba(34,211,238,.55);outline-offset:-2px;
+  cursor:pointer;transition:filter var(--t);
+}
+body.is-editing [data-edit-img]:hover{filter:brightness(1.15) saturate(1.2)}
+
+/* --- Caixas móveis / redimensionáveis --- */
+body.is-editing [data-box]{
+  outline:1px solid rgba(59,130,246,.35);outline-offset:2px;
+  border-radius:var(--radius-sm);
+}
+body.is-editing [data-box].is-tweaked{outline-color:rgba(34,211,238,.85)}
+
+.box-handle{
+  position:absolute;z-index:60;display:none;
+  align-items:center;justify-content:center;
+  background:var(--blue-royal);color:#fff;
+  border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 4px 14px -4px rgba(0,0,0,.7);
+}
+body.is-editing .box-handle{display:flex}
+
+/* Alça de mover: pega no canto superior esquerdo */
+.box-handle--move{
+  top:-11px;left:-11px;width:24px;height:24px;border-radius:7px;
+  cursor:grab;font-size:1rem;
+}
+.box-handle--move:active{cursor:grabbing}
+
+/* Alça de redimensionar: canto inferior direito */
+.box-handle--size{
+  bottom:-11px;right:-11px;width:22px;height:22px;border-radius:6px;
+  cursor:nwse-resize;font-size:.85rem;
+  background:var(--blue-neon);color:#04060d;
+}
+
+/* Alça de restaurar: some quando a caixa está no lugar original */
+.box-handle--reset{
+  top:-11px;left:18px;width:24px;height:24px;border-radius:7px;
+  cursor:pointer;font-size:1rem;background:#475569;
+}
+[data-box]:not(.is-tweaked) .box-handle--reset{display:none!important}
+
+/* Enquanto arrasta: sem seleção de texto e sem transição atrapalhando */
+body.is-dragging{user-select:none;cursor:grabbing}
+body.is-dragging [data-box]{transition:none!important}
 
 .admin-only{display:none;justify-content:center;margin-top:32px}
 body.is-editing .admin-only{display:flex}
