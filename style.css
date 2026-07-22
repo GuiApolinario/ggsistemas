@@ -709,7 +709,79 @@ body.is-editing .project__admin{display:flex}
 .cta-band .btn{position:relative}
 
 /* --------------------------------------------------------------- 14. RODAPÉ */
-.footer{position:relative;z-index:1;padding:64px 0 40px;border-top:1px solid var(--stroke);background:linear-gradient(180deg,transparent,rgba(37,99,235,.05))}
+.footer{
+  position:relative;z-index:1;padding:64px 0 40px;
+  border-top:1px solid var(--stroke);
+  background:linear-gradient(180deg,transparent,rgba(37,99,235,.05));
+  overflow:hidden;              /* recorta os meteoros nas bordas */
+}
+.footer > .container{position:relative;z-index:1}   /* conteúdo acima da chuva */
+
+/* ---------- Chuva de meteoros (CSS puro, sem custo de JS) ----------
+   O traço é uma barra vertical com degradê (cauda → cabeça). Girando a
+   barra, o "para baixo" dela passa a apontar na diagonal; o translate
+   acontece no sistema do pai, então basta mover na MESMA direção para
+   que a cauda fique alinhada com o movimento. */
+.meteors{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+
+.meteor{
+  position:absolute;top:-140px;
+  width:2px;height:110px;border-radius:2px;
+  background:linear-gradient(to bottom,transparent,rgba(96,165,250,.75),var(--blue-neon));
+  filter:drop-shadow(0 0 6px rgba(34,211,238,.75));
+  opacity:0;
+  animation:meteorFall linear infinite;
+}
+/* Cabeça brilhante na ponta de baixo */
+.meteor::after{
+  content:'';position:absolute;left:50%;bottom:-3px;
+  width:5px;height:5px;margin-left:-2.5px;border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 10px 3px rgba(34,211,238,.9),0 0 20px 6px rgba(37,99,235,.5);
+}
+
+/* rotate(30deg) faz a ponta apontar para baixo-esquerda: o vetor (0,1)
+   girado 30° vira (-0.5, 0.87). O translate segue esse mesmo vetor. */
+@keyframes meteorFall{
+  0%   {transform:translate(0,0) rotate(30deg);opacity:0}
+  8%   {opacity:1}
+  75%  {opacity:1}
+  100% {transform:translate(-360px,624px) rotate(30deg);opacity:0}
+}
+
+/* Cada meteoro com posição, ritmo e tamanho próprios — sem isso a chuva
+   vira uma fileira sincronizada, que denuncia a animação. */
+.meteor:nth-child(1){left:8%;  animation-duration:3.4s; animation-delay:0s}
+.meteor:nth-child(2){left:22%; animation-duration:4.8s; animation-delay:1.4s; height:80px;  opacity:.8}
+.meteor:nth-child(3){left:35%; animation-duration:2.9s; animation-delay:2.6s}
+.meteor:nth-child(4){left:48%; animation-duration:5.4s; animation-delay:.7s;  height:140px}
+.meteor:nth-child(5){left:61%; animation-duration:3.8s; animation-delay:3.3s; height:70px}
+.meteor:nth-child(6){left:74%; animation-duration:4.2s; animation-delay:1.9s}
+.meteor:nth-child(7){left:87%; animation-duration:3.1s; animation-delay:4.1s; height:95px}
+.meteor:nth-child(8){left:97%; animation-duration:5.9s; animation-delay:2.2s; height:120px}
+.meteor:nth-child(9){left:15%; animation-duration:4.5s; animation-delay:5.2s; height:65px}
+.meteor:nth-child(10){left:68%;animation-duration:6.3s; animation-delay:6.4s; height:150px}
+
+/* No tema claro o traço branco/ciano some — escurece e reduz o brilho */
+:root[data-theme="light"] .meteor{
+  background:linear-gradient(to bottom,transparent,rgba(37,99,235,.5),#0e7490);
+  filter:drop-shadow(0 0 4px rgba(14,116,144,.45));
+}
+:root[data-theme="light"] .meteor::after{
+  background:#0e7490;
+  box-shadow:0 0 8px 2px rgba(14,116,144,.6);
+}
+
+/* Celular: menos traços e trajeto mais curto, proporcional à tela */
+@media (max-width:767px){
+  .meteor:nth-child(n+6){display:none}
+  @keyframes meteorFall{
+    0%   {transform:translate(0,0) rotate(30deg);opacity:0}
+    10%  {opacity:1}
+    70%  {opacity:1}
+    100% {transform:translate(-200px,346px) rotate(30deg);opacity:0}
+  }
+}
 .footer__top{display:grid;gap:36px;padding-bottom:36px}
 .footer__brand{display:flex;align-items:center;gap:14px}
 .footer__brand strong{display:block;font-size:1rem}
@@ -1050,7 +1122,7 @@ body.is-editing .admin-only{display:flex}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .reveal{opacity:1!important;transform:none!important}
-  .scene,.scene__veil,.rail,.beams{display:none}
+  .scene,.scene__veil,.rail,.beams,.meteors{display:none}
   /* Sem pin: o trilho volta a ser swipe nativo */
   .h-scroll.is-pinned .h-scroll__viewport{overflow-x:auto;scroll-snap-type:x mandatory}
 }
@@ -1058,7 +1130,7 @@ body.is-editing .admin-only{display:flex}
 /* Impressão */
 @media print{
   .navbar,.whatsapp-float,.editbar,.scene,.scene__veil,.bg-glow,.bg-grid,
-  .beams,.rail,.h-scroll__foot,.preloader{display:none!important}
+  .beams,.rail,.meteors,.h-scroll__foot,.preloader{display:none!important}
   body{background:#fff;color:#000}
   .h-track{display:grid!important;grid-template-columns:repeat(2,1fr);width:auto}
 }
