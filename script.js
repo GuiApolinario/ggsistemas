@@ -834,31 +834,74 @@ function makeDustTexture(THREE) {
   return tex;
 }
 
-/* Rocha: esfera subdividida com relevo pseudo-fractal.
-   Três oitavas de ruído senoidal criam saliências grandes e detalhes finos,
-   como um asteroide real. O deslocamento é suave (±18%), então a silhueta
-   fica arredondada e irregular — não pontuda. */
-function makeRockGeometry(THREE, detail = 2) {
+/* Rocha irregular no estilo dos asteroides reais (Eros, Itokawa).
+   Quatro camadas somadas, cada uma resolvendo um aspecto da silhueta:
+
+     1. ALONGAMENTO  — escala diferente em cada eixo. Asteroide é batata
+                       ou amendoim, quase nunca bola.
+     2. LOBOS        — ruído de frequência baixa e amplitude alta, criando
+                       as protuberâncias que quebram o contorno.
+     3. CRATERAS     — depressões esféricas suaves em pontos aleatórios.
+     4. GRÃO         — ruído fino que dá textura às facetas.
+
+   Cada chamada devolve uma geometria única (sementes aleatórias). */
+function makeRockGeometry(THREE, detail = 1) {
   const geo = new THREE.IcosahedronGeometry(1, detail);
   const pos = geo.attributes.position;
-  const v = new THREE.Vector3();
 
-  // Semente por rocha: cada instância da geometria sai diferente
+  // 1. Eixos de alongamento — é o que mais muda a silhueta
+  const ax = 0.58 + Math.random() * 0.84;
+  const ay = 0.58 + Math.random() * 0.84;
+  const az = 0.58 + Math.random() * 0.84;
+
+  /* 3. Crateras: direção, raio angular e profundidade.
+     Em detail 0 a esfera tem só 12 vértices — uma cratera funda ali não
+     "escava", ela puxa um vértice inteiro para o centro e produz um
+     espinho. Por isso, quanto menor a malha, menos e mais rasas. */
+  const grosseira  = detail === 0;
+  const nCrateras  = grosseira ? 1 + Math.floor(Math.random() * 2)
+                               : 2 + Math.floor(Math.random() * 4);
+  const crateras = [];
+  for (let i = 0; i < nCrateras; i++) {
+    crateras.push({
+      dir:  new THREE.Vector3().randomDirection(),
+      raio: 0.40 + Math.random() * 0.55,                                  // radianos
+      prof: grosseira ? 0.05 + Math.random() * 0.07
+                      : 0.10 + Math.random() * 0.20
+    });
+  }
+
+  // Sementes das oitavas de ruído
   const s1 = Math.random() * 100, s2 = Math.random() * 100, s3 = Math.random() * 100;
+  const f1 = 1.6 + Math.random() * 1.4;    // frequência dos lobos, variável
+  const f2 = 4.0 + Math.random() * 2.5;
+
+  const dir = new THREE.Vector3();
 
   for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
+    dir.fromBufferAttribute(pos, i).normalize();
 
-    const n =
-        Math.sin(v.x * 2.1 + s1) * Math.cos(v.y * 1.9 + s1) * 0.11 +  // massa
-        Math.sin(v.y * 4.3 + s2) * Math.cos(v.z * 3.8 + s2) * 0.05 +  // relevo
-        Math.sin(v.z * 8.7 + s3) * Math.cos(v.x * 9.1 + s3) * 0.02;   // grão
+    // 2. Lobos + 4. grão
+    let r = 1
+      + Math.sin(dir.x * f1 + s1) * Math.cos(dir.y * f1 * 1.3 + s1) * 0.26
+      + Math.sin(dir.y * f2 + s2) * Math.cos(dir.z * f2 * 0.9 + s2) * 0.12
+      + Math.sin(dir.z * 11.3 + s3) * Math.cos(dir.x * 12.1 + s3) * 0.035;
 
-    // Achatamento leve num eixo: asteroide não é bola perfeita
-    v.multiplyScalar(1 + n);
-    v.y *= 0.82 + Math.random() * 0.04;
+    // 3. Escava as crateras
+    for (const c of crateras) {
+      const ang = Math.acos(Math.min(1, Math.max(-1, dir.dot(c.dir))));
+      if (ang < c.raio) {
+        const f = Math.cos((ang / c.raio) * Math.PI * 0.5);  // 1 no centro → 0 na borda
+        r -= c.prof * f * f;
+      }
+    }
 
-    pos.setXYZ(i, v.x, v.y, v.z);
+    // Piso de segurança: nenhum vértice pode desabar em direção ao centro,
+    // senão a face vira um espinho invertido em vez de uma depressão.
+    if (r < 0.55) r = 0.55;
+
+    // 1. Aplica o alongamento por último
+    pos.setXYZ(i, dir.x * r * ax, dir.y * r * ay, dir.z * r * az);
   }
 
   pos.needsUpdate = true;
@@ -986,54 +1029,85 @@ async function initScene() {
     // Sem blending aditivo: era ele que estourava as faces e apagava a forma
   });
 
+  /* Um InstancedMesh só consegue desenhar UMA geometria. Por isso cada
+     faixa de tamanho é dividida em variantes: v geometrias distintas,
+     cada uma com sua fatia de instâncias. Somando a escala não-uniforme
+     por instância (abaixo), nenhuma rocha repete a silhueta da outra.
+     Custo: uma chamada de desenho por variante — 13 no total, irrelevante. */
   const TIERS = isMobile
-    ? [{ n: 4,  d: 1, s: [.16, .30] }, { n: 14, d: 1, s: [.07, .14] }, { n: 26, d: 0, s: [.03, .06] }]
+    ? [{ n: 3,  d: 1, v: 3, s: [.16, .32] },
+       { n: 12, d: 1, v: 3, s: [.07, .14] },
+       { n: 22, d: 0, v: 3, s: [.03, .06] }]
     : isSmall
-    ? [{ n: 6,  d: 2, s: [.18, .34] }, { n: 24, d: 1, s: [.07, .15] }, { n: 50, d: 0, s: [.03, .07] }]
-    : [{ n: 9,  d: 2, s: [.20, .38] }, { n: 38, d: 1, s: [.08, .16] }, { n: 85, d: 0, s: [.03, .07] }];
+    ? [{ n: 6,  d: 2, v: 3, s: [.18, .36] },
+       { n: 22, d: 1, v: 4, s: [.07, .15] },
+       { n: 46, d: 0, v: 3, s: [.03, .07] }]
+    : [{ n: 9,  d: 2, v: 4, s: [.20, .40] },
+       { n: 36, d: 1, v: 5, s: [.08, .17] },
+       { n: 80, d: 0, v: 4, s: [.03, .07] }];
 
   const _m = new THREE.Matrix4();
   const _q = new THREE.Quaternion();
   const _p = new THREE.Vector3();
-  const _s = new THREE.Vector3();
 
-  const rockGroups = TIERS.map(tier => {
-    const mesh = new THREE.InstancedMesh(
-      makeRockGeometry(THREE, tier.d),
-      rockMaterial,
-      tier.n
-    );
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    world.add(mesh);
+  /* Órbita elíptica com plano próprio: cada rocha percorre uma trajetória
+     inclinada diferente. Uma casca esférica única daria aspecto de anel. */
+  const novaOrbita = tier => {
+    const a    = 3.2 + Math.random() * 4.6;
+    const base = tier.s[0] + Math.random() * (tier.s[1] - tier.s[0]);
+    return {
+      a,
+      b: a * (0.55 + Math.random() * 0.45),                 // achatamento da elipse
+      theta: Math.random() * Math.PI * 2,
+      speed: (0.05 + Math.random() * 0.16) / Math.sqrt(a),  // longe = mais lento
+      plane: new THREE.Quaternion().setFromEuler(new THREE.Euler(
+        Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI
+      )),
+      bob: Math.random() * Math.PI * 2,                     // oscilação vertical sutil
+      // Escala NÃO-uniforme: estica a mesma geometria de forma diferente
+      // em cada instância. É o multiplicador barato de variedade.
+      scale: new THREE.Vector3(
+        base * (0.72 + Math.random() * 0.56),
+        base * (0.72 + Math.random() * 0.56),
+        base * (0.72 + Math.random() * 0.56)
+      ),
+      spin: new THREE.Vector3(
+        (Math.random() - .5) * .5,
+        (Math.random() - .5) * .5,
+        (Math.random() - .5) * .5
+      ),
+      rot: new THREE.Euler(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28)
+    };
+  };
 
-    const data = Array.from({ length: tier.n }, () => {
-      // Órbita elíptica com plano próprio: cada rocha percorre uma trajetória
-      // inclinada diferente. Antes todas orbitavam quase na mesma casca, o
-      // que dava o aspecto artificial de "anel de pontos".
-      const a = 3.2 + Math.random() * 4.6;
-      return {
-        a,
-        b: a * (0.55 + Math.random() * 0.45),     // achatamento da elipse
-        theta: Math.random() * Math.PI * 2,
-        speed: (0.05 + Math.random() * 0.16) / Math.sqrt(a),  // longe = mais lento
-        // Plano orbital inclinado, fixo por rocha
-        plane: new THREE.Quaternion().setFromEuler(new THREE.Euler(
-          Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI
-        )),
-        bob: Math.random() * Math.PI * 2,          // leve oscilação vertical
-        scale: tier.s[0] + Math.random() * (tier.s[1] - tier.s[0]),
-        // Tumbling: rotação lenta e irregular nos três eixos
-        spin: new THREE.Vector3(
-          (Math.random() - .5) * .5,
-          (Math.random() - .5) * .5,
-          (Math.random() - .5) * .5
-        ),
-        rot: new THREE.Euler(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28)
-      };
-    });
+  const rockGroups = [];
+  const rockGeometries = [];   // guardadas para dispose()
 
-    return { mesh, data, count: tier.n };
-  });
+  for (const tier of TIERS) {
+    const porVariante = Math.ceil(tier.n / tier.v);
+    let restantes = tier.n;
+
+    for (let i = 0; i < tier.v && restantes > 0; i++) {
+      const count = Math.min(porVariante, restantes);
+      restantes -= count;
+
+      const geo = makeRockGeometry(THREE, tier.d);
+      rockGeometries.push(geo);
+
+      const mesh = new THREE.InstancedMesh(geo, rockMaterial, count);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      // As instâncias se espalham por ±8 unidades, mas a esfera delimitadora
+      // é calculada só a partir da geometria (raio ~1). Sem desligar o culling,
+      // o Three descartaria o grupo inteiro e as rochas sumiriam da tela.
+      mesh.frustumCulled = false;
+      world.add(mesh);
+
+      rockGroups.push({
+        mesh, count,
+        data: Array.from({ length: count }, () => novaOrbita(tier))
+      });
+    }
+  }
 
   /* 2) Poeira */
   const makeField = (count, min, max) => {
@@ -1182,8 +1256,7 @@ async function initScene() {
         ).applyQuaternion(c.plane);
 
         _q.setFromEuler(c.rot);
-        _s.setScalar(c.scale);
-        grp.mesh.setMatrixAt(i, _m.compose(_p, _q, _s));
+        grp.mesh.setMatrixAt(i, _m.compose(_p, _q, c.scale));
       }
       grp.mesh.instanceMatrix.needsUpdate = true;
     }
@@ -1242,7 +1315,13 @@ async function initScene() {
   tick();
   canvas.classList.add('is-ready');   // dispara o fade-in da cena
 
-  return () => { cancelAnimationFrame(rafId); renderer.dispose(); };
+  return () => {
+    cancelAnimationFrame(rafId);
+    rockGeometries.forEach(g => g.dispose());
+    rockMaterial.dispose();
+    dustTex.dispose();
+    renderer.dispose();
+  };
 }
 
 
