@@ -811,52 +811,58 @@ const Nav = {
    • O loop pausa fora da tela e com a aba em segundo plano.
    ========================================================================== */
 
-/* Sprite irregular de detrito, desenhado em canvas (evita o quadrado do
-   PointsMaterial e não custa nenhuma requisição de rede). */
-function makeDebrisTexture(THREE) {
+/* Poeira: grão redondo com queda suave até zero.
+   Sem polígono e sem alphaTest — as bordas duras eram justamente o que
+   deixava as partículas com cara de caco de vidro em tamanho pequeno. */
+function makeDustTexture(THREE) {
   const S = 64;
   const c = document.createElement('canvas');
   c.width = c.height = S;
   const ctx = c.getContext('2d');
 
-  // Halo suave ao redor
   const g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-  g.addColorStop(0,   'rgba(255,255,255,.9)');
-  g.addColorStop(.3,  'rgba(190,225,255,.35)');
-  g.addColorStop(1,   'rgba(120,180,255,0)');
+  g.addColorStop(0,    'rgba(255,255,255,1)');
+  g.addColorStop(.16,  'rgba(226,242,255,.82)');
+  g.addColorStop(.42,  'rgba(150,200,255,.24)');
+  g.addColorStop(.72,  'rgba(96,165,250,.06)');
+  g.addColorStop(1,    'rgba(60,130,246,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, S, S);
-
-  // Núcleo: polígono de raio variável = silhueta de pedrisco, não círculo
-  const sides = 7 + Math.floor(Math.random() * 4);
-  ctx.beginPath();
-  for (let i = 0; i <= sides; i++) {
-    const a = (i / sides) * Math.PI * 2;
-    const r = S * (0.13 + Math.random() * 0.11);
-    const x = S / 2 + Math.cos(a) * r;
-    const y = S / 2 + Math.sin(a) * r;
-    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-  }
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(255,255,255,.95)';
-  ctx.fill();
 
   const tex = new THREE.CanvasTexture(c);
   tex.needsUpdate = true;
   return tex;
 }
 
-/* Geometria de fragmento: icosaedro com vértices deslocados aleatoriamente,
-   para cada pedaço ter um formato próprio de rocha. */
-function makeChunkGeometry(THREE) {
-  const geo = new THREE.IcosahedronGeometry(1, 0);
+/* Rocha: esfera subdividida com relevo pseudo-fractal.
+   Três oitavas de ruído senoidal criam saliências grandes e detalhes finos,
+   como um asteroide real. O deslocamento é suave (±18%), então a silhueta
+   fica arredondada e irregular — não pontuda. */
+function makeRockGeometry(THREE, detail = 2) {
+  const geo = new THREE.IcosahedronGeometry(1, detail);
   const pos = geo.attributes.position;
+  const v = new THREE.Vector3();
+
+  // Semente por rocha: cada instância da geometria sai diferente
+  const s1 = Math.random() * 100, s2 = Math.random() * 100, s3 = Math.random() * 100;
+
   for (let i = 0; i < pos.count; i++) {
-    const f = 0.55 + Math.random() * 0.75;
-    pos.setXYZ(i, pos.getX(i) * f, pos.getY(i) * f, pos.getZ(i) * f);
+    v.fromBufferAttribute(pos, i);
+
+    const n =
+        Math.sin(v.x * 2.1 + s1) * Math.cos(v.y * 1.9 + s1) * 0.11 +  // massa
+        Math.sin(v.y * 4.3 + s2) * Math.cos(v.z * 3.8 + s2) * 0.05 +  // relevo
+        Math.sin(v.z * 8.7 + s3) * Math.cos(v.x * 9.1 + s3) * 0.02;   // grão
+
+    // Achatamento leve num eixo: asteroide não é bola perfeita
+    v.multiplyScalar(1 + n);
+    v.y *= 0.82 + Math.random() * 0.04;
+
+    pos.setXYZ(i, v.x, v.y, v.z);
   }
+
   pos.needsUpdate = true;
-  geo.computeVertexNormals();
+  geo.computeVertexNormals();   // normais corretas = sombreamento correto
   return geo;
 }
 
@@ -897,6 +903,32 @@ async function initScene() {
   // Grupo que carrega tudo — é ele que a rolagem move
   const world = new THREE.Group();
   scene.add(world);
+
+  /* ------------------------------------------------------------------
+     ILUMINAÇÃO
+     Era isso que faltava. Sem luz, MeshBasicMaterial pinta cada face de
+     uma cor chapada e a rocha vira um amontoado de triângulos. Com luz
+     direcional + preenchimento, cada face ganha sombreamento próprio e
+     o volume aparece.
+     ------------------------------------------------------------------ */
+
+  // Preenchimento azulado: impede que o lado escuro fique preto puro
+  scene.add(new THREE.AmbientLight(0x1e3a8a, 1.1));
+
+  // Luz principal, vinda de cima e da esquerda
+  const keyLight = new THREE.DirectionalLight(0xdbeafe, 2.4);
+  keyLight.position.set(-4, 5, 3);
+  scene.add(keyLight);
+
+  // Contraluz fria: desenha a borda das rochas contra o fundo
+  const rimLight = new THREE.DirectionalLight(0x22d3ee, 1.3);
+  rimLight.position.set(3, -2, -4);
+  scene.add(rimLight);
+
+  // A esfera central "emite" luz sobre os detritos ao redor —
+  // é o detalhe que amarra os fragmentos à cena em vez de flutuarem soltos.
+  const coreLight = new THREE.PointLight(0x3b82f6, 14, 14, 2);
+  world.add(coreLight);
 
   /* Blending aditivo = as linhas somam luz em vez de só sobrepor.
      É o que faz o globo "acender" de verdade em vez de parecer apagado. */
@@ -939,31 +971,69 @@ async function initScene() {
         baratas ao fundo, já sem o quadrado do PointsMaterial padrão.
      ------------------------------------------------------------------ */
 
-  /* 1) Fragmentos */
-  const CHUNKS = isMobile ? 45 : (isSmall ? 80 : 130);
-  const chunks = new THREE.InstancedMesh(
-    makeChunkGeometry(THREE),
-    new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: .85, blending: ADD, depthWrite: false }),
-    CHUNKS
-  );
-  chunks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  /* 1) Fragmentos rochosos.
+     Três grupos de tamanho: poucos grandes (leem como asteroide, com
+     detalhe alto) e muitos pequenos (leem como cascalho, detalhe baixo).
+     Distribuir assim evita o efeito "tudo do mesmo tamanho" e economiza
+     triângulos onde eles não seriam percebidos. */
+  const rockMaterial = new THREE.MeshPhongMaterial({
+    color: 0x6c8fc7,
+    specular: 0x9fd8ff,
+    shininess: 14,          // rocha: brilho baixo e largo
+    flatShading: true,      // facetas visíveis = superfície mineral
+    transparent: true,
+    opacity: .95
+    // Sem blending aditivo: era ele que estourava as faces e apagava a forma
+  });
 
-  // Estado de cada fragmento (órbita própria + giro próprio)
-  const chunkData = Array.from({ length: CHUNKS }, () => ({
-    radius: 3.4 + Math.random() * 4.2,
-    theta:  Math.random() * Math.PI * 2,
-    phi:    Math.acos(2 * Math.random() - 1),
-    speed:  (0.03 + Math.random() * 0.09) * (Math.random() < .5 ? -1 : 1),
-    scale:  0.035 + Math.random() * 0.075,
-    spin:   new THREE.Vector3(Math.random(), Math.random(), Math.random()).multiplyScalar(0.9),
-    rot:    new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)
-  }));
+  const TIERS = isMobile
+    ? [{ n: 4,  d: 1, s: [.16, .30] }, { n: 14, d: 1, s: [.07, .14] }, { n: 26, d: 0, s: [.03, .06] }]
+    : isSmall
+    ? [{ n: 6,  d: 2, s: [.18, .34] }, { n: 24, d: 1, s: [.07, .15] }, { n: 50, d: 0, s: [.03, .07] }]
+    : [{ n: 9,  d: 2, s: [.20, .38] }, { n: 38, d: 1, s: [.08, .16] }, { n: 85, d: 0, s: [.03, .07] }];
 
   const _m = new THREE.Matrix4();
   const _q = new THREE.Quaternion();
   const _p = new THREE.Vector3();
   const _s = new THREE.Vector3();
-  world.add(chunks);
+
+  const rockGroups = TIERS.map(tier => {
+    const mesh = new THREE.InstancedMesh(
+      makeRockGeometry(THREE, tier.d),
+      rockMaterial,
+      tier.n
+    );
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    world.add(mesh);
+
+    const data = Array.from({ length: tier.n }, () => {
+      // Órbita elíptica com plano próprio: cada rocha percorre uma trajetória
+      // inclinada diferente. Antes todas orbitavam quase na mesma casca, o
+      // que dava o aspecto artificial de "anel de pontos".
+      const a = 3.2 + Math.random() * 4.6;
+      return {
+        a,
+        b: a * (0.55 + Math.random() * 0.45),     // achatamento da elipse
+        theta: Math.random() * Math.PI * 2,
+        speed: (0.05 + Math.random() * 0.16) / Math.sqrt(a),  // longe = mais lento
+        // Plano orbital inclinado, fixo por rocha
+        plane: new THREE.Quaternion().setFromEuler(new THREE.Euler(
+          Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI
+        )),
+        bob: Math.random() * Math.PI * 2,          // leve oscilação vertical
+        scale: tier.s[0] + Math.random() * (tier.s[1] - tier.s[0]),
+        // Tumbling: rotação lenta e irregular nos três eixos
+        spin: new THREE.Vector3(
+          (Math.random() - .5) * .5,
+          (Math.random() - .5) * .5,
+          (Math.random() - .5) * .5
+        ),
+        rot: new THREE.Euler(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28)
+      };
+    });
+
+    return { mesh, data, count: tier.n };
+  });
 
   /* 2) Poeira */
   const makeField = (count, min, max) => {
@@ -981,43 +1051,46 @@ async function initScene() {
     return geo;
   };
 
-  // Duas texturas diferentes = as partículas não parecem clones
-  const texA = makeDebrisTexture(THREE);
-  const texB = makeDebrisTexture(THREE);
+  const dustTex = makeDustTexture(THREE);
 
-  const dustMat = (color, size, opacity, map) => new THREE.PointsMaterial({
-    color, size, map, opacity,
+  const dustMat = (color, size, opacity) => new THREE.PointsMaterial({
+    color, size, opacity,
+    map: dustTex,
     transparent: true, sizeAttenuation: true,
-    blending: ADD, depthWrite: false,
-    alphaTest: 0.02   // descarta o fundo do sprite: some a borda quadrada
+    blending: ADD, depthWrite: false
+    // Sem alphaTest: ele cortava o degradê no meio e devolvia a borda dura
   });
 
   const near = new THREE.Points(
     makeField(isMobile ? 320 : 700, 3.2, 6.8),
-    dustMat(0xbfdbfe, .13, .95, texA)
+    dustMat(0xbfdbfe, .10, .8)
   );
   world.add(near);
 
   const far = new THREE.Points(
     makeField(isMobile ? 600 : 1600, 7, 15),
-    dustMat(0x60a5fa, .09, .6, texB)
+    dustMat(0x60a5fa, .07, .5)
   );
   world.add(far);
 
   /* --- Troca de paleta ao alternar o tema --- */
-  const parts = [core, inner, shell, halo, chunks, near, far];
+  // As rochas ficam de fora: já usam blending normal e luz de verdade.
+  const glowParts = [core, inner, shell, halo, near, far];
   Theme.onChange = theme => {
     const light = theme === 'light';
-    core.material.color.set(light   ? 0x1d4ed8 : 0x3b82f6);
-    inner.material.color.set(light  ? 0x1e40af : 0x0047ff);
-    shell.material.color.set(light  ? 0x0e7490 : 0x22d3ee);
-    halo.material.color.set(light   ? 0x93c5fd : 0x1d4ed8);
-    chunks.material.color.set(light ? 0x1e40af : 0x93c5fd);
-    near.material.color.set(light   ? 0x1d4ed8 : 0xbfdbfe);
-    far.material.color.set(light    ? 0x2563eb : 0x60a5fa);
+    core.material.color.set(light  ? 0x1d4ed8 : 0x3b82f6);
+    inner.material.color.set(light ? 0x1e40af : 0x0047ff);
+    shell.material.color.set(light ? 0x0e7490 : 0x22d3ee);
+    halo.material.color.set(light  ? 0x93c5fd : 0x1d4ed8);
+    near.material.color.set(light  ? 0x1d4ed8 : 0xbfdbfe);
+    far.material.color.set(light   ? 0x2563eb : 0x60a5fa);
+
+    // Rocha escurece no tema claro para não sumir no fundo branco
+    rockMaterial.color.set(light ? 0x3f5f96 : 0x6c8fc7);
+    rockMaterial.needsUpdate = true;
 
     // No claro o blending aditivo desaparece no branco — troca para normal
-    parts.forEach(m => {
+    glowParts.forEach(m => {
       m.material.blending = light ? THREE.NormalBlending : ADD;
       m.material.needsUpdate = true;
     });
@@ -1091,25 +1164,33 @@ async function initScene() {
     core.material.opacity  = 0.95 * beat;
     shell.material.opacity = 0.60 * (1.1 - (beat - 0.75));
 
-    /* Fragmentos: cada um na sua órbita, com giro próprio */
-    for (let i = 0; i < CHUNKS; i++) {
-      const c = chunkData[i];
-      c.theta += c.speed * dt;
-      c.rot.x += c.spin.x * dt;
-      c.rot.y += c.spin.y * dt;
-      c.rot.z += c.spin.z * dt;
+    /* Fragmentos: órbita elíptica no plano próprio + tumbling individual */
+    for (const grp of rockGroups) {
+      for (let i = 0; i < grp.count; i++) {
+        const c = grp.data[i];
 
-      const sp = Math.sin(c.phi);
-      _p.set(
-        c.radius * sp * Math.cos(c.theta),
-        c.radius * Math.cos(c.phi) + Math.sin(t * 0.35 + i) * 0.18,
-        c.radius * sp * Math.sin(c.theta)
-      );
-      _q.setFromEuler(c.rot);
-      _s.setScalar(c.scale);
-      chunks.setMatrixAt(i, _m.compose(_p, _q, _s));
+        c.theta += c.speed * dt;
+        c.rot.x += c.spin.x * dt;
+        c.rot.y += c.spin.y * dt;
+        c.rot.z += c.spin.z * dt;
+
+        // Elipse no plano XZ local, depois inclinada para o plano orbital
+        _p.set(
+          Math.cos(c.theta) * c.a,
+          Math.sin(t * 0.28 + c.bob) * 0.16,   // respiração vertical sutil
+          Math.sin(c.theta) * c.b
+        ).applyQuaternion(c.plane);
+
+        _q.setFromEuler(c.rot);
+        _s.setScalar(c.scale);
+        grp.mesh.setMatrixAt(i, _m.compose(_p, _q, _s));
+      }
+      grp.mesh.instanceMatrix.needsUpdate = true;
     }
-    chunks.instanceMatrix.needsUpdate = true;
+
+    // A luz central pulsa junto com o brilho do núcleo: os detritos que
+    // passam perto acendem e apagam conforme a órbita.
+    coreLight.intensity = 10 + Math.sin(t * 1.1) * 5;
 
     /* Poeira */
     near.rotation.y = t * 0.045;
