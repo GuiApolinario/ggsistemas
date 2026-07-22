@@ -378,6 +378,11 @@ main,.footer{position:relative;z-index:3}
 }
 .btn:hover::after{transform:translateX(120%)}
 .btn:active{transform:translateY(-1px) scale(.98)}
+/* Qualquer elemento com efeito magnético (JS) escreve o próprio
+   "transform" a cada pointermove — se um :hover/:active de CSS também
+   mexesse nele (era o caso de .btn e .contact-card), os dois ficavam
+   brigando e o elemento "tremia" ao passar o mouse. */
+[data-magnetic]:hover,[data-magnetic].btn:active{transform:none}
 
 .icon-btn{
   width:40px;height:40px;display:grid;place-items:center;border-radius:12px;
@@ -776,6 +781,7 @@ body.is-editing .project__admin{display:flex}
   border:1px solid var(--stroke-blue);
   background:linear-gradient(135deg,rgba(0,71,255,.18),rgba(34,211,238,.08));
   box-shadow:0 30px 80px -40px rgba(0,71,255,.9);
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease);
 }
 .cta-band__inner::before{
   content:'';position:absolute;inset:0;pointer-events:none;
@@ -867,19 +873,22 @@ body.is-editing .project__admin{display:flex}
 .footer__contacts{display:grid;gap:12px}
 .contact-card{
   display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:var(--radius-sm);
-  border:1px solid var(--stroke);background:var(--surface);
+  border:1px solid var(--stroke);background:var(--surface);height:100%;box-sizing:border-box;
   perspective:700px;   /* dá profundidade ao rotateX/rotateY do tilt 3D (JS) */
-  transition:transform var(--t) var(--ease),border-color var(--t) var(--ease),box-shadow var(--t) var(--ease),background var(--t) var(--ease);
+  transition:border-color var(--t) var(--ease),box-shadow var(--t) var(--ease),background var(--t) var(--ease);
 }
-.contact-card:hover{transform:translateY(-4px);border-color:var(--blue);background:rgba(37,99,235,.1);box-shadow:var(--glow-blue)}
+.contact-card:hover{border-color:var(--blue);background:rgba(37,99,235,.1);box-shadow:var(--glow-blue)}
 /* `min-width:0` é obrigatório: sem isso o filho flex não encolhe abaixo do
-   conteúdo e o e-mail longo espremia o card inteiro. */
+   conteúdo, e "height:100%" no card acima garante que os três fiquem com
+   a mesma altura na grade (sem isso, o e-mail — mais comprido — quebrava
+   em duas linhas e ficava mais alto que WhatsApp/GitHub). */
 .contact-card > div{min-width:0;flex:1}
 .contact-card i{font-size:1.5rem;flex:none;color:var(--blue-neon)}
 .contact-card span{display:block;font-size:.72rem;color:var(--text-mute);text-transform:uppercase;letter-spacing:.1em}
 .contact-card strong{
   display:block;font-size:.94rem;font-weight:600;line-height:1.35;
-  overflow-wrap:anywhere;   /* quebra e-mail longo sem estourar a caixa */
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;   /* trunca em vez de
+    quebrar linha — era o que deixava o card do e-mail mais alto que os outros */
 }
 
 .footer__bottom{

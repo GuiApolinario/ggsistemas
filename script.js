@@ -11,7 +11,7 @@
 
 // Three.js é carregado sob demanda (import dinâmico) — são ~600 KB que não
 // devem bloquear a primeira pintura. A cena entra com fade depois.
-import { animate as motionAnimate, inView } from 'motion';
+import { inView } from 'motion';
 
 /* ==========================================================================
    0. CONFIGURAÇÃO
@@ -1469,15 +1469,23 @@ const Anim = {
         yPercent: 115, opacity: 0, duration: 1.1, stagger: .12
       }, '-=.45')
       .from('.hero__subtitle', { y: 26, opacity: 0, duration: .9 }, '-=.7')
-      .from('.hero__actions .btn', { y: 22, opacity: 0, duration: .7, stagger: .1 }, '-=.6')
+      // clearProps: os botões têm transition:transform (hover + efeito
+      // magnético) — sem limpar o transform inline que o GSAP deixa para
+      // trás, essa transition "briga" com o tween da entrada e o botão
+      // fica preso a meio caminho, deslocado do lugar certo.
+      .from('.hero__actions .btn', { y: 22, opacity: 0, duration: .7, stagger: .1, clearProps: 'transform' }, '-=.6')
       .from('.hero__stats', { y: 30, opacity: 0, duration: .8 }, '-=.5')
       .from('.hero__scroll', { opacity: 0, duration: .6 }, '-=.3')
       .from('.navbar', { y: -80, opacity: 0, duration: .9 }, 0);
 
-    // Parallax: o conteúdo do hero sobe e desaparece ao rolar
+    // Parallax sutil: só desloca, não desmaia mais o texto. Antes também
+    // ia a opacity:0 preso ao scroll — qualquer dessincronia entre o
+    // ScrollTrigger e a posição real da rolagem (comum ao voltar pro topo
+    // depois de descer) deixava o texto preso semitransparente, difícil
+    // de ler, até recarregar a página.
     if (window.ScrollTrigger) {
       gsap.to('.hero__content', {
-        y: -90, opacity: 0, ease: 'none',
+        y: -40, ease: 'none',
         scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
       });
     }
@@ -1566,39 +1574,36 @@ const Anim = {
     }, { amount: 0.4 });
   },
 
-  /* --- Micro-interação magnética nos botões (Motion One) --- */
+  /* --- Micro-interação magnética nos botões ---
+     Aplicado direto via style.transform (suavizado pela transition que
+     o .btn/.contact-card já têm) — nada de Motion aqui. O Motion escreve
+     o transform por trás de custom properties (--motion-x etc.), o que
+     por si só já é um segundo sistema mexendo no "transform"; somado ao
+     ":hover" do CSS (.btn--primary/.btn--ghost também animam transform
+     no hover) dava um tremor visível nos botões do hero. Com um só
+     sistema (JS) escrevendo o transform — e o CSS de hover neutralizado
+     para quem tem [data-magnetic], logo abaixo — o conflito acaba. */
   magnetic() {
     if (REDUCED || window.matchMedia('(pointer: coarse)').matches) return;
 
     $$('[data-magnetic]').forEach(el => {
-      // Cards de contato ([data-tilt]): magnetismo + inclinação 3D num
-      // transform só, aplicado direto (mesma técnica do attachCardTilt).
-      // A suavização vem da transition:transform que o .contact-card já
-      // tem — não precisa do Motion aqui, e evita dois sistemas de
-      // animação escrevendo no mesmo "transform" ao mesmo tempo.
-      if (el.hasAttribute('data-tilt')) {
-        el.addEventListener('pointermove', e => {
-          const r  = el.getBoundingClientRect();
-          const mx = (e.clientX - r.left - r.width  / 2) * 0.18;
-          const my = (e.clientY - r.top  - r.height / 2) * 0.22;
+      const tilt = el.hasAttribute('data-tilt');
+
+      el.addEventListener('pointermove', e => {
+        const r  = el.getBoundingClientRect();
+        const mx = (e.clientX - r.left - r.width  / 2) * (tilt ? 0.18 : 0.25);
+        const my = (e.clientY - r.top  - r.height / 2) * (tilt ? 0.22 : 0.3) - 3;
+
+        if (tilt) {
           const px = (e.clientX - r.left) / r.width  - 0.5;
           const py = (e.clientY - r.top)  / r.height - 0.5;
           el.style.transform =
             `translate(${mx}px, ${my}px) perspective(700px) rotateX(${-py * 12}deg) rotateY(${px * 12}deg)`;
-        });
-        el.addEventListener('pointerleave', () => { el.style.transform = ''; });
-        return;
-      }
-
-      el.addEventListener('pointermove', e => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left - r.width  / 2) * 0.25;
-        const y = (e.clientY - r.top  - r.height / 2) * 0.35;
-        motionAnimate(el, { x, y }, { duration: .4, easing: [.22, 1, .36, 1] });
+        } else {
+          el.style.transform = `translate(${mx}px, ${my}px)`;
+        }
       });
-      el.addEventListener('pointerleave', () => {
-        motionAnimate(el, { x: 0, y: 0 }, { duration: .5, easing: [.34, 1.56, .64, 1] });
-      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
     });
   }
 };
@@ -2255,6 +2260,7 @@ async function boot() {
   renderFilters();
   renderProjects();
   attachCardTilt('.about__code', 0);
+  attachCardTilt('.cta-band__inner', 0);
 
   Layout.apply();        // ajustes de posição/tamanho salvos
   Scroll.init();         // fonte única de estado de rolagem
