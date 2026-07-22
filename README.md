@@ -11,12 +11,14 @@ Desenvolvedor de sites, sistemas e automações — foco em captação de client
 
 ```
 .
-├── index.html        # Estrutura e conteúdo
-├── style.css         # Estilos (preto + azul, mobile-first)
-├── script.js         # Animações, cena 3D e modo de edição
-├── content.json      # (opcional) conteúdo salvo, gerado pelo botão "Exportar"
-├── .nojekyll         # Evita o Jekyll do GitHub Pages interferir
-└── assets/           # Suas imagens (foto e prints dos projetos)
+├── index.html          # Estrutura e conteúdo
+├── style.css           # Estilos (preto + azul, mobile-first)
+├── script.js           # Animações, cena 3D, login e modo de edição
+├── supabase-config.js  # Chaves do backend (vazio = modo local)
+├── supabase/setup.sql  # Tabela + regras de segurança para rodar no Supabase
+├── content.json        # (opcional) conteúdo gerado pelo botão "Exportar"
+├── .nojekyll           # Evita o Jekyll do GitHub Pages interferir
+└── assets/             # Suas imagens (foto e prints dos projetos)
 ```
 
 ---
@@ -94,7 +96,7 @@ No VS Code, a extensão **Live Server** também resolve.
 
 Clique no **cadeado** no canto superior direito da navbar.
 
-- **Usuário:** `Z750`
+- **Usuário:** `guilhermeapolinario1001@gmail.com` (ou `Z750`)
 - **Senha:** `Z750`
 
 Com o login ativo você pode:
@@ -104,31 +106,53 @@ Com o login ativo você pode:
 - **Adicionar, editar e excluir** cards de projeto
 - **Exportar** → baixa o `content.json`
 
-### ⚠️ Importante sobre o login
+Proteções: 5 tentativas erradas bloqueiam o login por 30s, e a sessão morre ao
+fechar a aba.
 
-O GitHub Pages serve apenas arquivos estáticos — **não existe servidor**. Portanto
-essa verificação roda no navegador do visitante e é apenas uma **trava de
-conveniência**, não segurança real: alguém com conhecimento técnico consegue
-contornar lendo o código-fonte. No arquivo fica só o hash SHA-256, nunca a senha
-em texto puro, mas **não guarde nada sensível aqui**.
+---
 
-Para segurança de verdade seria necessário um backend (Node + banco) ou um
-serviço como Netlify Identity / Firebase Auth.
+## 🌍 Fazer as edições valerem PARA TODOS
 
-### 💾 Como as alterações são salvas
+O site tem **dois modos**. Ele escolhe sozinho, conforme o
+[`supabase-config.js`](supabase-config.js) estiver preenchido ou não:
 
-As edições vão para o `localStorage` — ou seja, ficam **só no seu navegador**.
-Para publicar de verdade:
+| | Modo LOCAL (atual) | Modo GLOBAL (com Supabase) |
+|---|---|---|
+| Login | hash SHA-256 no navegador | **Supabase Auth**, validado no servidor |
+| Onde salva | `localStorage` | tabela `site_content` no banco |
+| Quem vê | só você, nesse navegador | **todos os visitantes** |
+| Publicar | exportar `content.json` + push | automático, na hora |
 
-1. Edite o conteúdo com o login ativo
-2. Clique em **Exportar** → baixa `content.json`
-3. Coloque esse arquivo na raiz do repositório e faça `git push`
+### Por que não vem pronto
 
-O site carrega o `content.json` automaticamente na inicialização.
-O botão **Restaurar** limpa as edições locais e volta ao conteúdo original.
+O GitHub Pages serve **arquivos estáticos** — não existe servidor nem banco.
+Sem um backend, "salvar para todos" é tecnicamente impossível, por melhor que
+seja o código. É a mesma arquitetura usada no site do Parque Sicília.
 
-Para trocar a senha: gere o SHA-256 da nova senha e substitua `passHash` em
-[`script.js`](script.js) (constante `CONFIG.auth`).
+### Como ligar o modo global (~5 min, plano gratuito)
+
+1. Crie um projeto em [supabase.com](https://supabase.com)
+2. **Settings → API** → copie *Project URL* e *anon key*
+3. **Authentication → Users → Add user**: e-mail
+   `guilhermeapolinario1001@gmail.com`, uma senha **forte** (não precisa ser
+   `Z750`), marque *Auto Confirm User*
+4. Copie o **User UID** que aparece na lista
+5. Cole os três valores em [`supabase-config.js`](supabase-config.js)
+6. **SQL Editor** → rode [`supabase/setup.sql`](supabase/setup.sql), trocando
+   `COLE-AQUI-O-UID-DO-ADMIN` pelo UID do passo 4 (aparece 4 vezes)
+7. `git push`
+
+A partir daí, tudo que você editar aparece para qualquer visitante, na hora.
+
+### ⚠️ Enquanto estiver em modo local
+
+A verificação roda no navegador. É uma **trava de conveniência, não segurança**:
+o hash SHA-256 fica visível no código e uma senha de 4 caracteres se quebra em
+segundos. **Não use `Z750` em mais nada** e troque por uma senha forte assim que
+ligar o Supabase.
+
+Para trocar a senha do modo local: gere o SHA-256 da nova senha e substitua
+`passHash` em [`script.js`](script.js) (constante `CONFIG.auth`).
 
 ---
 

@@ -412,11 +412,13 @@
       <form id="loginForm" novalidate>
         <label class="field">
           <span>E-mail / Usuário</span>
-          <input type="text" id="loginEmail" autocomplete="username" required placeholder="seu acesso" />
+          <input type="text" id="loginEmail" autocomplete="username" required
+                 maxlength="60" spellcheck="false" placeholder="seu@email.com" />
         </label>
         <label class="field">
           <span>Senha</span>
-          <input type="password" id="loginPass" autocomplete="current-password" required placeholder="••••" />
+          <input type="password" id="loginPass" autocomplete="current-password" required
+                 maxlength="60" placeholder="••••" />
         </label>
         <p class="form-error" id="loginError" role="alert" hidden></p>
         <button type="submit" class="btn btn--primary btn--block">Entrar</button>
@@ -454,6 +456,10 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <!-- anime.js (stagger dos badges de skills) -->
   <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+
+  <!-- Configuração do Supabase — precisa vir ANTES do script.js.
+       Com as chaves preenchidas, as edições valem para todos os visitantes. -->
+  <script src="supabase-config.js"></script>
 
   <!-- Módulos ESM: Three.js (3D) e Motion One (micro-interações) -->
   <script type="importmap">

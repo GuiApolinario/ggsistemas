@@ -22,14 +22,21 @@ const CONFIG = {
   storageKey: 'gag_portfolio_content_v1',
   authKey:    'gag_portfolio_session',
   /* Credenciais da área de edição.
-     ATENÇÃO: como o GitHub Pages é 100% estático, esta verificação acontece no
-     navegador. É uma trava de conveniência (evita edição acidental), NÃO é
-     segurança real — qualquer pessoa com conhecimento técnico consegue burlar.
-     Não guarde nada sensível aqui. Para segurança real seria preciso um backend.
-     Abaixo fica apenas o hash SHA-256, nunca a senha em texto puro. */
+
+     COM Supabase configurado (ver supabase-config.js): o login é validado NO
+     SERVIDOR via Supabase Auth, e as edições valem para todos os visitantes.
+
+     SEM Supabase: cai no modo local — compara o hash SHA-256 abaixo e as
+     edições ficam só neste navegador. É uma trava de conveniência, NÃO é
+     segurança: o hash está visível no código e uma senha curta se quebra
+     rápido. Não reutilize essa senha em nada importante. */
   auth: {
-    email: 'Z750',
-    passHash: '31d35419ac430d612dc8a9e93d188bad46eb75d7c76dbff92148b908f4373bae' // SHA-256
+    // Qualquer um destes serve como usuário
+    logins: ['guilhermeapolinario1001@gmail.com', 'Z750'],
+    // E-mail usado no Supabase Auth (precisa existir em Authentication → Users)
+    email: 'guilhermeapolinario1001@gmail.com',
+    // SHA-256 de "Z750" — usado apenas no modo local
+    passHash: '31d35419ac430d612dc8a9e93d188bad46eb75d7c76dbff92148b908f4373bae'
   }
 };
 
@@ -165,7 +172,118 @@ const FILTERS = [
 
 
 /* ==========================================================================
-   2. STORE — camadas: DOM (padrão) → content.json → localStorage
+   1b. SUPABASE — backend opcional
+   --------------------------------------------------------------------------
+   É o que faz a edição valer PARA TODOS. Sem as chaves preenchidas em
+   supabase-config.js, `Remote.sb` fica null e o site inteiro continua
+   funcionando em modo local (localStorage), sem nenhum erro na tela.
+   ========================================================================== */
+
+const Remote = {
+  sb: null,        // cliente Supabase (null = modo local)
+  session: null,   // sessão do admin autenticado
+
+  get enabled() { return !!this.sb; },
+
+  /** Carrega o SDK sob demanda; só se houver configuração válida. */
+  async init() {
+    const cfg = window.GG_SUPABASE;
+    if (!cfg?.url || !cfg?.anonKey) return false;
+
+    try {
+      const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/+esm');
+      this.sb = createClient(cfg.url, cfg.anonKey, {
+        auth: {
+          // A sessão de admin morre ao fechar a aba — ninguém fica logado
+          // num computador compartilhado sem perceber.
+          persistSession: false,
+          autoRefreshToken: true
+        }
+      });
+      return true;
+    } catch (err) {
+      console.warn('[GGSistemas] Supabase indisponível, seguindo em modo local.', err);
+      this.sb = null;
+      return false;
+    }
+  },
+
+  /** Login real, validado no servidor. */
+  async signIn(email, password) {
+    if (!this.sb) return { ok: false, reason: 'offline' };
+    try {
+      const { data, error } = await this.sb.auth.signInWithPassword({ email, password });
+      if (error || !data?.session) return { ok: false, reason: 'invalid' };
+      this.session = data.session;
+      return { ok: true };
+    } catch {
+      return { ok: false, reason: 'network' };
+    }
+  },
+
+  async signOut() {
+    this.session = null;
+    try { await this.sb?.auth.signOut(); } catch { /* já expirada */ }
+  },
+
+  /** Lê todo o conteúdo publicado. */
+  async fetchAll() {
+    if (!this.sb) return null;
+    try {
+      const { data, error } = await this.sb.from('site_content').select('key,html');
+      if (error || !data) return null;
+
+      const out = {};
+      for (const row of data) {
+        // Chaves JSON voltam desserializadas (listas de projetos etc.)
+        if (row.key.startsWith('json:')) {
+          try { out[row.key.slice(5)] = JSON.parse(row.html); } catch { /* ignora linha corrompida */ }
+        } else if (row.key.startsWith('img:')) {
+          out[row.key.slice(4)] = row.html;
+        } else {
+          out[row.key.slice(4)] = row.html;   // 'txt:'
+        }
+      }
+      return out;
+    } catch {
+      return null;
+    }
+  },
+
+  /** Publica uma chave para todos os visitantes. */
+  async save(key, value) {
+    if (!this.sb || !this.session) return false;
+
+    const isObj = typeof value === 'object' && value !== null;
+    const isImg = typeof value === 'string' && value.startsWith('data:image/');
+    const prefix = isObj ? 'json:' : (isImg ? 'img:' : 'txt:');
+    const html = isObj ? JSON.stringify(value) : String(value);
+
+    try {
+      const { error } = await this.sb
+        .from('site_content')
+        .upsert({ key: prefix + key, html }, { onConflict: 'key' });
+      return !error;
+    } catch {
+      return false;
+    }
+  },
+
+  /** Apaga tudo que foi publicado (botão Restaurar). */
+  async clearAll() {
+    if (!this.sb || !this.session) return false;
+    try {
+      const { error } = await this.sb.from('site_content').delete().neq('key', '');
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+};
+
+
+/* ==========================================================================
+   2. STORE — camadas: DOM (padrão) → content.json → Supabase → localStorage
    ========================================================================== */
 
 const Store = {
@@ -179,7 +297,11 @@ const Store = {
     });
   },
 
-  /** Carrega content.json (opcional) e depois o localStorage por cima. */
+  /* Precedência (o de baixo vence):
+       1. padrões do HTML
+       2. content.json commitado no repositório
+       3. Supabase        ← o que vale PARA TODOS
+       4. localStorage    ← só quando não há Supabase */
   async load() {
     let fileData = {};
     try {
@@ -187,24 +309,40 @@ const Store = {
       if (res.ok) fileData = await res.json();
     } catch { /* arquivo ausente é o caso normal — segue com os padrões */ }
 
-    let localData = {};
-    try {
-      localData = JSON.parse(localStorage.getItem(CONFIG.storageKey) || '{}');
-    } catch { localData = {}; }
+    const remoteData = await Remote.fetchAll();   // null se não houver backend
 
-    this.data = { ...fileData, ...localData };
+    // Com Supabase ativo o localStorage é ignorado na leitura: a fonte da
+    // verdade passa a ser o banco, senão o admin veria a própria cópia local
+    // e acharia que publicou algo que os visitantes não estão vendo.
+    let localData = {};
+    if (!remoteData) {
+      try { localData = JSON.parse(localStorage.getItem(CONFIG.storageKey) || '{}'); }
+      catch { localData = {}; }
+    }
+
+    this.data = { ...fileData, ...(remoteData || {}), ...localData };
   },
 
   get(key, fallback) {
     return this.data[key] !== undefined ? this.data[key] : fallback;
   },
 
+  /** Grava. Com Supabase, publica para todos; senão, salva local. */
   set(key, value) {
     this.data[key] = value;
-    localStorage.setItem(CONFIG.storageKey, JSON.stringify(this.data));
+
+    if (Remote.enabled) {
+      Remote.save(key, value).then(ok => {
+        if (!ok) toast('Não consegui publicar. Verifique a conexão e tente de novo.');
+      });
+      return;
+    }
+    try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(this.data)); }
+    catch { toast('Armazenamento local cheio — exporte o content.json.'); }
   },
 
-  reset() {
+  async reset() {
+    if (Remote.enabled) await Remote.clearAll();
     localStorage.removeItem(CONFIG.storageKey);
     this.data = {};
   },
@@ -1185,25 +1323,77 @@ const Editor = {
     $$('[data-close-modal]', modal).forEach(el => el.addEventListener('click', close));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
 
+    let falhas = 0, bloqueadoAte = 0;
+
+    const recusar = msg => {
+      errorEl.textContent = msg;
+      errorEl.hidden = false;
+      form.animate(
+        [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' },
+         { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }],
+        { duration: 260 }
+      );
+    };
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const email = $('#loginEmail').value.trim();
-      const pass  = $('#loginPass').value;
-      const hash  = await sha256(pass);
 
-      if (email.toLowerCase() === CONFIG.auth.email.toLowerCase() && hash === CONFIG.auth.passHash) {
+      // Anti-força-bruta: 5 erros travam por 30s
+      const agora = Date.now();
+      if (agora < bloqueadoAte) {
+        recusar(`Muitas tentativas — aguarde ${Math.ceil((bloqueadoAte - agora) / 1000)}s.`);
+        return;
+      }
+
+      const btn = form.querySelector('button[type="submit"]');
+      const user = $('#loginEmail').value.trim().toLowerCase();
+      const pass = $('#loginPass').value;
+
+      // Aceita o e-mail OU o usuário curto
+      const usuarioValido = CONFIG.auth.logins.some(l => l.toLowerCase() === user);
+      let ok = false;
+
+      if (usuarioValido) {
+        if (Remote.enabled) {
+          // Validação REAL no servidor (Supabase Auth)
+          btn.disabled = true;
+          btn.textContent = 'Entrando…';
+          const r = await Remote.signIn(CONFIG.auth.email, pass);
+          btn.disabled = false;
+          btn.textContent = 'Entrar';
+
+          if (r.reason === 'network') {
+            recusar('Sem conexão com o servidor. Tente novamente.');
+            return;
+          }
+          ok = r.ok;
+        } else {
+          // Modo local: compara o hash SHA-256
+          try { ok = (await sha256(pass)) === CONFIG.auth.passHash; }
+          catch { ok = false; }   // sem crypto.subtle (http://): nega
+        }
+      }
+
+      if (ok) {
+        falhas = 0;
         sessionStorage.setItem(CONFIG.authKey, '1');
         close();
         this.enable();
-        toast('Modo edição ativado. Clique nos textos para alterar.');
+
+        if (Remote.enabled) {
+          toast('Modo edição ativado — suas alterações valem para todos os visitantes.');
+        } else {
+          toast('Modo edição LOCAL — as alterações ficam só neste navegador.');
+        }
       } else {
-        errorEl.textContent = 'E-mail ou senha inválidos.';
-        errorEl.hidden = false;
-        form.animate(
-          [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' },
-           { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }],
-          { duration: 260 }
-        );
+        falhas++;
+        if (falhas >= 5) {
+          bloqueadoAte = Date.now() + 30_000;
+          falhas = 0;
+          recusar('Muitas tentativas — bloqueado por 30 segundos.');
+        } else {
+          recusar('Login ou senha incorretos.');
+        }
       }
     });
 
@@ -1213,9 +1403,12 @@ const Editor = {
       Store.export();
       toast('content.json baixado — suba no repositório para publicar as alterações.');
     });
-    $('#resetBtn').addEventListener('click', () => {
-      if (!confirm('Restaurar todo o conteúdo original? As alterações locais serão perdidas.')) return;
-      Store.reset();
+    $('#resetBtn').addEventListener('click', async () => {
+      const aviso = Remote.enabled
+        ? 'Restaurar o conteúdo original? Isso apaga as alterações PARA TODOS os visitantes.'
+        : 'Restaurar todo o conteúdo original? As alterações locais serão perdidas.';
+      if (!confirm(aviso)) return;
+      await Store.reset();
       location.reload();
     });
     $('#addProjectBtn').addEventListener('click', () => this.addProject());
@@ -1228,8 +1421,17 @@ const Editor = {
       if (del)  this.deleteProject(del.dataset.delProject);
     });
 
-    // Restaura a sessão (dura até fechar a aba)
-    if (this.isLogged()) this.enable();
+    /* Restaura a sessão (dura até fechar a aba).
+       Com Supabase, `persistSession: false` faz a sessão do servidor morrer
+       no reload. Se o flag local sobreviveu mas o token não, o admin
+       conseguiria editar sem nada ser publicado — então forçamos novo login. */
+    if (this.isLogged()) {
+      if (Remote.enabled && !Remote.session) {
+        sessionStorage.removeItem(CONFIG.authKey);
+      } else {
+        this.enable();
+      }
+    }
   },
 
   isLogged() { return sessionStorage.getItem(CONFIG.authKey) === '1'; },
@@ -1244,6 +1446,7 @@ const Editor = {
 
   logout() {
     sessionStorage.removeItem(CONFIG.authKey);
+    Remote.signOut();
     document.body.classList.remove('is-editing');
     $('#editbar').hidden = true;
     $('#loginTrigger').innerHTML = '<i class="bx bx-lock-alt"></i>';
@@ -1391,6 +1594,7 @@ async function boot() {
   Theme.init();          // antes de tudo, evita "flash" do tema errado
 
   Store.captureDom();
+  await Remote.init();   // define se o site roda em modo global ou local
   await Store.load();
   Store.apply();
 

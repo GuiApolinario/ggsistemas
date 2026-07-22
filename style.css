@@ -49,11 +49,11 @@
 
   /* Intensidade dos efeitos de fundo — ajuste tudo por aqui.
      0 = invisível · 1 = cheio. Suba/desça em passos de .05. */
-  --scene-op:.6;    /* cena 3D (esfera + detritos) */
-  --glow-op:.55;    /* manchas de luz que flutuam */
-  --beam-op:.34;    /* feixes laterais (aurora)   */
-  --grid-op:.28;    /* malha quadriculada         */
-  --rail-op:.6;     /* trilhos laterais           */
+  --scene-op:.38;   /* cena 3D (esfera + detritos) */
+  --glow-op:.34;    /* manchas de luz que flutuam */
+  --beam-op:.19;    /* feixes laterais (aurora)   */
+  --grid-op:.16;    /* malha quadriculada         */
+  --rail-op:.34;    /* trilhos laterais           */
   --veil-1:rgba(4,6,13,.55);
   --veil-2:rgba(4,6,13,.35);
   --nav-bg:rgba(6,9,18,.72);
@@ -87,11 +87,11 @@
 
   /* No claro tudo precisa ser ainda mais discreto: sobre fundo branco
      o mesmo valor "pesa" muito mais do que sobre preto. */
-  --scene-op:.45;
-  --glow-op:.3;
-  --beam-op:.2;
-  --grid-op:.4;
-  --rail-op:.45;
+  --scene-op:.28;
+  --glow-op:.18;
+  --beam-op:.11;
+  --grid-op:.26;
+  --rail-op:.24;
   --veil-1:rgba(238,243,252,.35);
   --veil-2:rgba(238,243,252,.2);
   --nav-bg:rgba(255,255,255,.78);
