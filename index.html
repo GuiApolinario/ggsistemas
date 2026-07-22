@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#04060d" />
+
+  <!-- ===== SEO ===== -->
+  <title>Guilherme Apolinário Gonçalves — Desenvolvedor de Sites, Sistemas e Automações</title>
+  <meta name="description" content="Desenvolvedor Full-Stack. Criação de sites de alta performance, sistemas sob medida e automações que capturam e convertem clientes. JavaScript, Node.js e Python." />
+  <meta name="author" content="Guilherme Apolinário Gonçalves" />
+  <link rel="canonical" href="https://guiapolinario.github.io/ggsistemas/" />
+
+  <!-- Open Graph (preview em WhatsApp / LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Guilherme Apolinário Gonçalves — Desenvolvedor Full-Stack" />
+  <meta property="og:description" content="Sites, sistemas e automações de alta performance para captar e converter clientes." />
+  <meta property="og:image" content="assets/og-cover.jpg" />
+  <meta property="og:locale" content="pt_BR" />
+
+  <!-- Favicon (troque por assets/favicon.png se tiver) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+
+  <!-- ===== Fontes ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- As bibliotecas vêm todas do jsDelivr — abrir a conexão cedo economiza ~150ms -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- ===== Ícones (Boxicons) ===== -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" />
+
+  <!-- ===== Estilos ===== -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Aplica o tema salvo ANTES de pintar a tela (evita o flash de tema errado).
+       Precisa ser inline e síncrono — o script.js é deferido e chegaria tarde. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('gag_theme');
+        var dark  = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light');
+      } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    })();
+  </script>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       PRELOADER
+  ============================================================ -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__inner">
+      <div class="preloader__ring"></div>
+      <span class="preloader__text">GAG</span>
+    </div>
+  </div>
+
+  <!-- Barra de progresso de rolagem -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       CENA 3D GLOBAL
+       Fica fixa atrás de TODO o site (não só do hero), então a animação
+       atravessa as seções sem corte. Reage à rolagem e volta ao estado
+       inicial quando a página sobe de volta ao topo.
+  ============================================================ -->
+  <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+  <div class="scene__veil" aria-hidden="true"></div>
+
+  <!-- Brilhos e feixes decorativos de fundo -->
+  <div class="bg-glow bg-glow--1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--2" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--3" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Feixes laterais animados (aurora) -->
+  <div class="beams" aria-hidden="true">
+    <span class="beam beam--l1"></span>
+    <span class="beam beam--l2"></span>
+    <span class="beam beam--r1"></span>
+    <span class="beam beam--r2"></span>
+  </div>
+
+  <!-- Trilhos laterais com pulso de luz -->
+  <div class="rail rail--left"  aria-hidden="true"><span></span></div>
+  <div class="rail rail--right" aria-hidden="true"><span></span></div>
+
+
+  <!-- ============================================================
+       NAVBAR — fixa, glassmorphism escuro
+  ============================================================ -->
+  <header class="navbar" id="navbar">
+    <nav class="navbar__inner container" aria-label="Navegação principal">
+
+      <a href="#hero" class="navbar__logo" aria-label="Início">
+        <span class="navbar__logo-mark">G</span>
+        <span class="navbar__logo-text" data-edit="brand">GG<b>Sistemas</b></span>
+      </a>
+
+      <ul class="navbar__links" id="navLinks">
+        <li><a href="#sobre"    class="navbar__link">Sobre</a></li>
+        <li><a href="#skills"   class="navbar__link">Habilidades</a></li>
+        <li><a href="#servicos" class="navbar__link">Serviços</a></li>
+        <li><a href="#projetos" class="navbar__link">Projetos</a></li>
+        <li><a href="#contato"  class="navbar__link">Contato</a></li>
+        <li class="navbar__cta-mobile">
+          <a href="https://wa.me/5515997365401" target="_blank" rel="noopener" class="btn btn--primary btn--sm">
+            <i class="bx bxl-whatsapp"></i> Fale Comigo
+          </a>
+        </li>
+      </ul>
+
+      <div class="navbar__actions">
+        <a href="https://wa.me/5515997365401?text=Ol%C3%A1%20Guilherme!%20Vim%20pelo%20seu%20site%20e%20gostaria%20de%20um%20or%C3%A7amento."
+           target="_blank" rel="noopener" class="btn btn--primary btn--sm navbar__cta">
+          <i class="bx bxl-whatsapp"></i> Fale Comigo
+        </a>
+
+        <!-- Alternância de tema claro / escuro -->
+        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">
+          <i class="bx bxs-sun  theme-toggle__sun"></i>
+          <i class="bx bxs-moon theme-toggle__moon"></i>
+        </button>
+
+        <!-- Acesso à área de edição -->
+        <button class="icon-btn" id="loginTrigger" aria-label="Área restrita" title="Área restrita">
+          <i class="bx bx-lock-alt"></i>
+        </button>
+
+        <button class="navbar__burger" id="burger" aria-label="Abrir menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+    </nav>
+  </header>
+
+
+  <main>
+
+    <!-- ============================================================
+         HERO — canvas 3D (Three.js) + animação de entrada (GSAP)
+    ============================================================ -->
+    <section class="hero" id="hero">
+      <div class="container hero__content">
+
+        <p class="hero__greet" id="heroGreet">
+          <span class="hero__greet-dot"></span>
+          <span data-edit="heroGreet">Olá, seja bem-vindo</span>
+        </p>
+
+        <h1 class="hero__title">
+          <span class="line"><span class="line__inner" data-edit="heroName1">Guilherme Apolinário</span></span>
+          <span class="line"><span class="line__inner grad" data-edit="heroName2">Gonçalves</span></span>
+        </h1>
+
+        <p class="hero__subtitle" data-edit="heroSubtitle">
+          Criando soluções web e softwares de alta performance — sites, sistemas sob medida
+          e automações que capturam e convertem clientes.
+        </p>
+
+        <div class="hero__actions">
+          <a href="https://wa.me/5515997365401?text=Ol%C3%A1%20Guilherme!%20Quero%20tirar%20meu%20projeto%20do%20papel."
+             target="_blank" rel="noopener" class="btn btn--primary btn--lg" data-magnetic>
+            <i class="bx bxl-whatsapp"></i> Solicitar orçamento
+          </a>
+          <a href="#projetos" class="btn btn--ghost btn--lg" data-magnetic>
+            Soluções <i class="bx bx-right-arrow-alt"></i>
+          </a>
+        </div>
+
+        <!-- Métricas -->
+        <ul class="hero__stats">
+          <li><strong data-count="40" data-suffix="+">0</strong><span data-edit="stat1">Projetos entregues</span></li>
+          <li><strong data-count="5"  data-suffix=" anos">0</strong><span data-edit="stat2">De experiência</span></li>
+          <li><strong data-count="100" data-suffix="%">0</strong><span data-edit="stat3">Foco em performance</span></li>
+        </ul>
+
+      </div>
+
+      <a href="#sobre" class="hero__scroll" aria-label="Rolar para baixo">
+        <span class="hero__scroll-line"></span> role para explorar
+      </a>
+    </section>
+
+
+    <!-- ============================================================
+         SOBRE
+    ============================================================ -->
+    <section class="section" id="sobre">
+      <div class="container about">
+
+        <div class="about__media reveal" data-reveal="left">
+          <div class="about__photo-wrap">
+            <!-- Troque por assets/perfil.jpg -->
+            <img src="assets/perfil.jpg" alt="Foto de Guilherme Apolinário Gonçalves"
+                 class="about__photo" data-edit-img="fotoPerfil"
+                 onerror="this.classList.add('is-missing')" />
+            <div class="about__photo-fallback"><i class="bx bx-user"></i><small>assets/perfil.jpg</small></div>
+            <div class="about__badge">
+              <i class="bx bx-code-alt"></i>
+              <div><strong>Full-Stack</strong><span>Web • Sistemas • Automação</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about__text reveal" data-reveal="right">
+          <span class="eyebrow">Sobre mim</span>
+          <h2 class="section__title">Tecnologia que resolve<br /><span class="grad">problemas reais de negócio</span></h2>
+
+          <p data-edit="about1">
+            Sou o Guilherme, desenvolvedor de sites, sistemas e automações. Minha trajetória
+            começou pela curiosidade de entender como as coisas funcionam por dentro — e virou
+            profissão quando percebi que código bem escrito devolve algo raro para uma empresa:
+            tempo.
+          </p>
+          <p data-edit="about2">
+            Trabalho de ponta a ponta: da arquitetura do banco de dados à interface que o cliente
+            enxerga. Desenvolvo sistemas próprios com <b>JavaScript puro</b>, <b>Node.js</b> e
+            <b>Python</b>, priorizando arquiteturas enxutas, rápidas e fáceis de manter — sem
+            camadas desnecessárias.
+          </p>
+          <p data-edit="about3">
+            Hoje meu foco é criar presenças digitais e automações voltadas para
+            <b>captação de clientes</b>: páginas que convertem, integrações com WhatsApp e CRM,
+            e rotinas que eliminam trabalho manual repetitivo.
+          </p>
+
+          <ul class="about__list">
+            <li class="reveal" data-reveal="left" data-delay="0"><i class="bx bx-check"></i> <span data-edit="aboutLi1">Código limpo, comentado e documentado</span></li>
+            <li class="reveal" data-reveal="left" data-delay=".1"><i class="bx bx-check"></i> <span data-edit="aboutLi2">Performance e SEO desde a primeira linha</span></li>
+            <li class="reveal" data-reveal="left" data-delay=".2"><i class="bx bx-check"></i> <span data-edit="aboutLi3">Entrega com prazo definido e suporte pós-projeto</span></li>
+          </ul>
+
+          <a href="https://wa.me/5515997365401" target="_blank" rel="noopener" class="btn btn--primary" data-magnetic>
+            <i class="bx bxl-whatsapp"></i> Vamos conversar
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         SKILLS
+    ============================================================ -->
+    <section class="section" id="skills">
+      <div class="container">
+
+        <header class="section__head reveal">
+          <span class="eyebrow">Stack</span>
+          <h2 class="section__title">Habilidades &amp; <span class="grad">Tecnologias</span></h2>
+          <p class="section__lead" data-edit="skillsLead">
+            Ferramentas que uso no dia a dia para construir produtos rápidos, estáveis e escaláveis.
+          </p>
+        </header>
+
+        <!-- Grade preenchida via JS (script.js → SKILLS) para permitir edição -->
+        <div class="skills" id="skillsGrid"></div>
+
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         SERVIÇOS — captação de clientes  |  SCROLL LATERAL
+         O trilho .h-track é deslocado no eixo X pelo GSAP enquanto a
+         seção fica presa (pin). No mobile vira swipe nativo.
+    ============================================================ -->
+    <section class="section section--alt h-scroll" id="servicos" data-hscroll>
+      <div class="container">
+        <header class="section__head reveal">
+          <span class="eyebrow">O que eu faço</span>
+          <h2 class="section__title">Soluções sob medida para <span class="grad">vender mais</span></h2>
+          <p class="section__lead" data-edit="servicesLead">
+            Cada projeto começa entendendo seu objetivo comercial. A tecnologia vem depois.
+          </p>
+        </header>
+      </div>
+
+      <div class="h-scroll__viewport">
+        <div class="h-track services" id="servicesGrid"></div>
+      </div>
+
+      <div class="h-scroll__foot container">
+        <span class="h-hint"><i class="bx bx-mouse"></i> role para o lado</span>
+        <div class="h-bar"><span id="servicesProgress"></span></div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         PROJETOS  |  SCROLL LATERAL
+    ============================================================ -->
+    <section class="section h-scroll" id="projetos" data-hscroll>
+      <div class="container">
+        <header class="section__head reveal">
+          <span class="eyebrow">Portfólio</span>
+          <h2 class="section__title">Projetos <span class="grad">selecionados</span></h2>
+          <p class="section__lead" data-edit="projectsLead">
+            Uma amostra dos trabalhos que desenvolvi do zero — do conceito ao deploy.
+          </p>
+        </header>
+
+        <!-- Filtros -->
+        <div class="filters reveal" id="projectFilters"></div>
+      </div>
+
+      <div class="h-scroll__viewport">
+        <div class="h-track projects" id="projectsGrid"></div>
+      </div>
+
+      <div class="h-scroll__foot container">
+        <span class="h-hint"><i class="bx bx-mouse"></i> role para o lado</span>
+        <div class="h-bar"><span id="projectsProgress"></span></div>
+      </div>
+
+      <!-- Só aparece no modo edição -->
+      <div class="admin-only" data-admin>
+        <button class="btn btn--ghost" id="addProjectBtn"><i class="bx bx-plus"></i> Adicionar projeto</button>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         CTA
+    ============================================================ -->
+    <section class="cta-band reveal">
+      <div class="container cta-band__inner">
+        <div>
+          <h2 data-edit="ctaTitle">Tem um projeto em mente?</h2>
+          <p data-edit="ctaText">Me chame no WhatsApp. Respondo rápido e o orçamento é gratuito.</p>
+        </div>
+        <a href="https://wa.me/5515997365401?text=Ol%C3%A1%20Guilherme!%20Gostaria%20de%20um%20or%C3%A7amento."
+           target="_blank" rel="noopener" class="btn btn--primary btn--lg" data-magnetic>
+          <i class="bx bxl-whatsapp"></i> Falar agora
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ============================================================
+       CONTATO / RODAPÉ
+  ============================================================ -->
+  <footer class="footer" id="contato">
+    <div class="container">
+
+      <div class="footer__top reveal">
+        <div class="footer__brand">
+          <span class="navbar__logo-mark">G</span>
+          <div>
+            <strong data-edit="footerName">Guilherme Apolinário Gonçalves</strong>
+            <span data-edit="footerRole">Desenvolvedor de Sites, Sistemas e Automações</span>
+          </div>
+        </div>
+
+        <ul class="footer__contacts">
+          <li class="reveal" data-reveal="up" data-delay="0">
+            <a href="https://wa.me/5515997365401" target="_blank" rel="noopener" class="contact-card" data-magnetic>
+              <i class="bx bxl-whatsapp"></i>
+              <div><span>WhatsApp</span><strong data-edit="phone">(15) 99736-5401</strong></div>
+            </a>
+          </li>
+          <li class="reveal" data-reveal="up" data-delay=".1">
+            <a href="mailto:guilhermeapolinario1001@gmail.com" class="contact-card" data-magnetic>
+              <i class="bx bx-envelope"></i>
+              <div><span>E-mail</span><strong data-edit="email">guilhermeapolinario1001@gmail.com</strong></div>
+            </a>
+          </li>
+          <li class="reveal" data-reveal="up" data-delay=".2">
+            <a href="https://github.com/GuiApolinario" target="_blank" rel="noopener" class="contact-card" data-magnetic>
+              <i class="bx bxl-github"></i>
+              <div><span>GitHub</span><strong data-edit="github">/GuiApolinario</strong></div>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer__bottom">
+        <p>© <span id="year"></span> Guilherme Apolinário Gonçalves. Todos os direitos reservados.</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Botão flutuante WhatsApp -->
+  <a href="https://wa.me/5515997365401" target="_blank" rel="noopener"
+     class="whatsapp-float" aria-label="Falar no WhatsApp">
+    <i class="bx bxl-whatsapp"></i>
+  </a>
+
+
+  <!-- ============================================================
+       MODAL DE LOGIN (área de edição)
+  ============================================================ -->
+  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__box">
+      <button class="modal__close" data-close-modal aria-label="Fechar"><i class="bx bx-x"></i></button>
+
+      <i class="bx bx-shield-quarter modal__icon"></i>
+      <h3 id="loginTitle">Área restrita</h3>
+      <p class="modal__lead">Entre para editar o conteúdo do site diretamente na página.</p>
+
+      <form id="loginForm" novalidate>
+        <label class="field">
+          <span>E-mail / Usuário</span>
+          <input type="text" id="loginEmail" autocomplete="username" required placeholder="seu acesso" />
+        </label>
+        <label class="field">
+          <span>Senha</span>
+          <input type="password" id="loginPass" autocomplete="current-password" required placeholder="••••" />
+        </label>
+        <p class="form-error" id="loginError" role="alert" hidden></p>
+        <button type="submit" class="btn btn--primary btn--block">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       BARRA DO MODO EDIÇÃO
+  ============================================================ -->
+  <div class="editbar" id="editbar" hidden>
+    <span class="editbar__tag"><i class="bx bx-edit-alt"></i> Modo edição</span>
+    <span class="editbar__hint">Clique em qualquer texto destacado para alterar</span>
+    <div class="editbar__actions">
+      <button class="btn btn--sm btn--ghost" id="exportBtn"  title="Baixar content.json para subir no repositório">
+        <i class="bx bx-download"></i> Exportar
+      </button>
+      <button class="btn btn--sm btn--ghost" id="resetBtn" title="Voltar ao conteúdo original">
+        <i class="bx bx-reset"></i> Restaurar
+      </button>
+      <button class="btn btn--sm btn--primary" id="logoutBtn"><i class="bx bx-log-out"></i> Sair</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+
+  <!-- ============================================================
+       BIBLIOTECAS
+  ============================================================ -->
+  <!-- GSAP + ScrollTrigger (scroll reveal e timeline do hero) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <!-- anime.js (stagger dos badges de skills) -->
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+
+  <!-- Módulos ESM: Three.js (3D) e Motion One (micro-interações) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "motion": "https://cdn.jsdelivr.net/npm/motion@10.18.0/+esm"
+    }
+  }
+  </script>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

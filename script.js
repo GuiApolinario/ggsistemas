@@ -1,0 +1,1422 @@
+/* ============================================================================
+   Guilherme Apolinário Gonçalves — Portfólio
+   script.js  |  ES Module
+   ----------------------------------------------------------------------------
+   Bibliotecas:
+     • GSAP + ScrollTrigger .... timeline do hero, scroll reveal, contadores
+     • Three.js ................ cena 3D do hero (partículas + icosaedro)
+     • anime.js ................ stagger dos badges de skills
+     • Motion One .............. micro-interações (spring nos botões/cards)
+   ============================================================================ */
+
+// Three.js é carregado sob demanda (import dinâmico) — são ~600 KB que não
+// devem bloquear a primeira pintura. A cena entra com fade depois.
+import { animate as motionAnimate, inView } from 'motion';
+
+/* ==========================================================================
+   0. CONFIGURAÇÃO
+   ========================================================================== */
+
+const CONFIG = {
+  whatsapp: '5515997365401',
+  storageKey: 'gag_portfolio_content_v1',
+  authKey:    'gag_portfolio_session',
+  /* Credenciais da área de edição.
+     ATENÇÃO: como o GitHub Pages é 100% estático, esta verificação acontece no
+     navegador. É uma trava de conveniência (evita edição acidental), NÃO é
+     segurança real — qualquer pessoa com conhecimento técnico consegue burlar.
+     Não guarde nada sensível aqui. Para segurança real seria preciso um backend.
+     Abaixo fica apenas o hash SHA-256, nunca a senha em texto puro. */
+  auth: {
+    email: 'Z750',
+    passHash: '31d35419ac430d612dc8a9e93d188bad46eb75d7c76dbff92148b908f4373bae' // SHA-256
+  }
+};
+
+/* Respeita usuários que pedem menos movimento no sistema operacional */
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (REDUCED) document.body.classList.add('no-motion');
+
+const $  = (sel, ctx = document) => ctx.querySelector(sel);
+const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+
+/* ==========================================================================
+   1. CONTEÚDO PADRÃO (editável no modo admin)
+   ========================================================================== */
+
+const DEFAULT_SKILLS = [
+  { icon: 'bxl-javascript',  name: 'JavaScript',  level: 'Vanilla / ES6+' },
+  { icon: 'bxl-nodejs',      name: 'Node.js',     level: 'Express / APIs' },
+  { icon: 'bxl-python',      name: 'Python',      level: 'Automação / Dados' },
+  { icon: 'bxl-html5',       name: 'HTML5',       level: 'Semântico' },
+  { icon: 'bxl-css3',        name: 'CSS3',        level: 'Responsivo' },
+  { icon: 'bx-data',         name: 'Bancos',      level: 'SQL / NoSQL' },
+  { icon: 'bxl-git',         name: 'Git',         level: 'Versionamento' },
+  { icon: 'bx-server',       name: 'APIs REST',   level: 'Integrações' },
+  { icon: 'bxl-react',       name: 'React',       level: 'SPA' },
+  { icon: 'bx-bot',          name: 'Automações',  level: 'Bots / Scripts' },
+  { icon: 'bxl-firebase',    name: 'Firebase',    level: 'Realtime' },
+  { icon: 'bx-mobile-alt',   name: 'Responsivo',  level: 'Mobile-first' }
+];
+
+const DEFAULT_SERVICES = [
+  {
+    icon: 'bx-desktop',
+    title: 'Sites e Landing Pages',
+    text: 'Páginas rápidas, otimizadas para SEO e desenhadas para converter visitante em cliente. Do institucional ao one-page de campanha.'
+  },
+  {
+    icon: 'bx-cog',
+    title: 'Sistemas Sob Medida',
+    text: 'Sistemas de gestão, painéis administrativos e ferramentas internas construídas exatamente para o processo da sua empresa.'
+  },
+  {
+    icon: 'bx-bot',
+    title: 'Automações',
+    text: 'Rotinas que eliminam trabalho manual: disparos, relatórios automáticos, integrações entre planilhas, WhatsApp e sistemas.'
+  },
+  {
+    icon: 'bx-target-lock',
+    title: 'Captação de Clientes',
+    text: 'Funis digitais, formulários inteligentes e integração com CRM/WhatsApp para transformar tráfego em oportunidade real de venda.'
+  },
+  {
+    icon: 'bx-plug',
+    title: 'Integrações e APIs',
+    text: 'Conecto sistemas que não conversam entre si. APIs REST, webhooks e integrações com serviços de pagamento e mensageria.'
+  },
+  {
+    icon: 'bx-rocket',
+    title: 'Performance e Manutenção',
+    text: 'Otimização de sites lentos, correção de bugs e suporte contínuo para manter tudo no ar e funcionando.'
+  }
+];
+
+const DEFAULT_PROJECTS = [
+  {
+    id: 'p1',
+    title: 'Sistema de Gestão Comercial',
+    tag: 'Sistema',
+    category: 'sistemas',
+    desc: 'Painel completo para controle de clientes, propostas e faturamento, com dashboard em tempo real e relatórios exportáveis.',
+    stack: ['Node.js', 'JavaScript', 'SQL'],
+    image: 'assets/projeto-1.jpg',
+    link: '#'
+  },
+  {
+    id: 'p2',
+    title: 'Landing Page de Alta Conversão',
+    tag: 'Site',
+    category: 'sites',
+    desc: 'Página de captura com animações leves, formulário integrado ao WhatsApp e carregamento abaixo de 1 segundo.',
+    stack: ['HTML5', 'CSS3', 'GSAP'],
+    image: 'assets/projeto-2.jpg',
+    link: '#'
+  },
+  {
+    id: 'p3',
+    title: 'Robô de Automação de Relatórios',
+    tag: 'Automação',
+    category: 'automacoes',
+    desc: 'Script que coleta dados de múltiplas fontes, gera planilhas consolidadas e envia por e-mail todos os dias automaticamente.',
+    stack: ['Python', 'Pandas', 'API'],
+    image: 'assets/projeto-3.jpg',
+    link: '#'
+  },
+  {
+    id: 'p4',
+    title: 'API REST para E-commerce',
+    tag: 'Backend',
+    category: 'sistemas',
+    desc: 'API com autenticação JWT, controle de estoque e integração com gateway de pagamento, documentada e testada.',
+    stack: ['Node.js', 'Express', 'MongoDB'],
+    image: 'assets/projeto-4.jpg',
+    link: '#'
+  },
+  {
+    id: 'p5',
+    title: 'Site Institucional Corporativo',
+    tag: 'Site',
+    category: 'sites',
+    desc: 'Presença digital moderna com área de blog gerenciável, multi-idioma e nota máxima no PageSpeed Insights.',
+    stack: ['JavaScript', 'CSS3', 'SEO'],
+    image: 'assets/projeto-5.jpg',
+    link: '#'
+  },
+  {
+    id: 'p6',
+    title: 'Bot de Atendimento WhatsApp',
+    tag: 'Automação',
+    category: 'automacoes',
+    desc: 'Atendimento automatizado com fluxo de qualificação de leads e repasse inteligente para o time comercial.',
+    stack: ['Node.js', 'API', 'Webhooks'],
+    image: 'assets/projeto-6.jpg',
+    link: '#'
+  }
+];
+
+const FILTERS = [
+  { key: 'all',        label: 'Todos'      },
+  { key: 'sites',      label: 'Sites'      },
+  { key: 'sistemas',   label: 'Sistemas'   },
+  { key: 'automacoes', label: 'Automações' }
+];
+
+
+/* ==========================================================================
+   2. STORE — camadas: DOM (padrão) → content.json → localStorage
+   ========================================================================== */
+
+const Store = {
+  data: {},        // overrides ativos
+  domDefaults: {}, // textos originais lidos do HTML
+
+  /** Guarda o HTML original de cada [data-edit] para permitir "Restaurar". */
+  captureDom() {
+    $$('[data-edit]').forEach(el => {
+      this.domDefaults[el.dataset.edit] = el.innerHTML.trim();
+    });
+  },
+
+  /** Carrega content.json (opcional) e depois o localStorage por cima. */
+  async load() {
+    let fileData = {};
+    try {
+      const res = await fetch('content.json', { cache: 'no-store' });
+      if (res.ok) fileData = await res.json();
+    } catch { /* arquivo ausente é o caso normal — segue com os padrões */ }
+
+    let localData = {};
+    try {
+      localData = JSON.parse(localStorage.getItem(CONFIG.storageKey) || '{}');
+    } catch { localData = {}; }
+
+    this.data = { ...fileData, ...localData };
+  },
+
+  get(key, fallback) {
+    return this.data[key] !== undefined ? this.data[key] : fallback;
+  },
+
+  set(key, value) {
+    this.data[key] = value;
+    localStorage.setItem(CONFIG.storageKey, JSON.stringify(this.data));
+  },
+
+  reset() {
+    localStorage.removeItem(CONFIG.storageKey);
+    this.data = {};
+  },
+
+  /** Baixa o content.json para ser commitado no repositório. */
+  export() {
+    const payload = {
+      ...this.data,
+      _skills:   this.get('_skills',   DEFAULT_SKILLS),
+      _services: this.get('_services', DEFAULT_SERVICES),
+      _projects: this.get('_projects', DEFAULT_PROJECTS)
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = Object.assign(document.createElement('a'), { href: url, download: 'content.json' });
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+
+  /** Aplica os textos salvos aos elementos [data-edit] / [data-edit-img]. */
+  apply() {
+    $$('[data-edit]').forEach(el => {
+      const val = this.data[el.dataset.edit];
+      if (typeof val === 'string') el.innerHTML = val;
+    });
+    $$('[data-edit-img]').forEach(el => {
+      const val = this.data[el.dataset.editImg];
+      if (typeof val === 'string' && val) {
+        el.src = val;
+        el.classList.remove('is-missing');
+      }
+    });
+  }
+};
+
+
+/* ==========================================================================
+   3. RENDERIZAÇÃO DAS SEÇÕES DINÂMICAS
+   ========================================================================== */
+
+const escapeHtml = str => String(str)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+
+function renderSkills() {
+  const grid = $('#skillsGrid');
+  if (!grid) return;
+  const skills = Store.get('_skills', DEFAULT_SKILLS);
+
+  grid.innerHTML = skills.map(s => `
+    <article class="skill" tabindex="0">
+      <i class="bx ${escapeHtml(s.icon)}" aria-hidden="true"></i>
+      <span>${escapeHtml(s.name)}</span>
+      <small>${escapeHtml(s.level)}</small>
+    </article>
+  `).join('');
+
+  // Halo que acompanha o cursor dentro de cada card
+  $$('.skill', grid).forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+}
+
+function renderServices() {
+  const grid = $('#servicesGrid');
+  if (!grid) return;
+  const services = Store.get('_services', DEFAULT_SERVICES);
+
+  // Sem .reveal aqui: itens dentro do trilho horizontal são animados
+  // pela HScroll (o ScrollTrigger normal não funciona dentro de um pin).
+  grid.innerHTML = services.map((s, i) => `
+    <article class="service h-item">
+      <div class="service__icon"><i class="bx ${escapeHtml(s.icon)}" aria-hidden="true"></i></div>
+      <h3 data-edit="svc_${i}_title">${escapeHtml(s.title)}</h3>
+      <p data-edit="svc_${i}_text">${escapeHtml(s.text)}</p>
+    </article>
+  `).join('');
+}
+
+function renderProjects(filter = 'all') {
+  const grid = $('#projectsGrid');
+  if (!grid) return;
+  const projects = Store.get('_projects', DEFAULT_PROJECTS);
+
+  grid.innerHTML = projects.map((p, i) => {
+    const visible = filter === 'all' || p.category === filter;
+    const thumb = p.image
+      ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" loading="lazy"
+              onerror="this.parentElement.classList.add('project__thumb--empty');this.remove();" />`
+      : `<i class="bx bx-image-alt"></i><span>adicione uma imagem</span>`;
+
+    return `
+      <article class="project h-item ${visible ? '' : 'is-hidden'}"
+               data-id="${escapeHtml(p.id)}" data-category="${escapeHtml(p.category)}">
+
+        <div class="project__thumb ${p.image ? '' : 'project__thumb--empty'}">
+          <span class="project__tag">${escapeHtml(p.tag)}</span>
+          ${thumb}
+        </div>
+
+        <div class="project__body">
+          <h3 class="project__title">${escapeHtml(p.title)}</h3>
+          <p class="project__desc">${escapeHtml(p.desc)}</p>
+          <div class="project__stack">
+            ${p.stack.map(t => `<span>${escapeHtml(t)}</span>`).join('')}
+          </div>
+          <a href="${escapeHtml(p.link || '#')}" class="project__link"
+             ${p.link && p.link !== '#' ? 'target="_blank" rel="noopener"' : ''}>
+            Ver Projeto <i class="bx bx-right-arrow-alt"></i>
+          </a>
+        </div>
+
+        <div class="project__admin">
+          <button class="btn btn--sm btn--ghost" data-edit-project="${escapeHtml(p.id)}">
+            <i class="bx bx-pencil"></i> Editar
+          </button>
+          <button class="btn btn--sm btn--ghost" data-del-project="${escapeHtml(p.id)}">
+            <i class="bx bx-trash"></i>
+          </button>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  Store.apply();
+  if (document.body.classList.contains('is-editing')) Editor.enableFields();
+  attachCardTilt();
+  HScroll.refresh('#projetos');
+}
+
+function renderFilters() {
+  const box = $('#projectFilters');
+  if (!box) return;
+  box.innerHTML = FILTERS.map((f, i) =>
+    `<button class="filter ${i === 0 ? 'is-active' : ''}" data-filter="${f.key}">${f.label}</button>`
+  ).join('');
+
+  box.addEventListener('click', e => {
+    const btn = e.target.closest('.filter');
+    if (!btn) return;
+    $$('.filter', box).forEach(b => b.classList.toggle('is-active', b === btn));
+    renderProjects(btn.dataset.filter);
+  });
+}
+
+/** Leve efeito 3D de inclinação nos cards de projeto (desktop apenas). */
+function attachCardTilt() {
+  if (REDUCED || window.matchMedia('(pointer: coarse)').matches) return;
+
+  $$('.project').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width  - 0.5;
+      const py = (e.clientY - r.top)  / r.height - 0.5;
+      card.style.transform =
+        `translateY(-8px) perspective(900px) rotateX(${-py * 5}deg) rotateY(${px * 5}deg)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+}
+
+
+/* ==========================================================================
+   3b. TEMA CLARO / ESCURO  (sol ⇄ lua)
+   --------------------------------------------------------------------------
+   A preferência fica no localStorage. Se nunca foi escolhida, segue o tema
+   do sistema operacional. A cena 3D é avisada para trocar as cores junto.
+   ========================================================================== */
+
+const Theme = {
+  KEY: 'gag_theme',
+  onChange: null,          // preenchido pela cena 3D
+
+  init() {
+    const saved  = localStorage.getItem(this.KEY);
+    const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    this.set(saved || (sysDark ? 'dark' : 'light'), false);
+
+    $('#themeToggle')?.addEventListener('click', () => {
+      this.set(this.current() === 'dark' ? 'light' : 'dark', true);
+    });
+
+    // Acompanha o sistema enquanto o usuário não escolher manualmente
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+      if (!localStorage.getItem(this.KEY)) this.set(e.matches ? 'dark' : 'light', true);
+    });
+  },
+
+  current() { return document.documentElement.dataset.theme || 'dark'; },
+
+  set(theme, persist) {
+    const root = document.documentElement;
+
+    // A classe .theme-anim liga as transições só durante a troca,
+    // senão toda a página ficaria com transition em background/color.
+    if (persist) {
+      root.classList.add('theme-anim');
+      setTimeout(() => root.classList.remove('theme-anim'), 550);
+    }
+
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#04060d' : '#eef3fc');
+
+    if (persist) localStorage.setItem(this.KEY, theme);
+    this.onChange?.(theme);
+  }
+};
+
+
+/* ==========================================================================
+   3c. SCROLL LATERAL (GSAP pin + translate no eixo X)
+   --------------------------------------------------------------------------
+   Aplicado em #servicos e #projetos. No mobile e com reduced-motion o pin
+   não é criado — o trilho continua funcionando com swipe nativo, que é a
+   interação natural em telas de toque.
+   ========================================================================== */
+
+const HScroll = {
+  instances: new Map(),
+
+  /** Só ativa o pin em telas largas com ponteiro fino (mouse). */
+  canPin() {
+    return !REDUCED
+        && !!window.gsap && !!window.ScrollTrigger
+        && window.innerWidth >= 1024
+        && !window.matchMedia('(pointer: coarse)').matches;
+  },
+
+  init() {
+    $$('[data-hscroll]').forEach(section => this.build(section));
+
+    // Recria tudo ao virar o dispositivo / redimensionar
+    let t;
+    window.addEventListener('resize', () => {
+      clearTimeout(t);
+      t = setTimeout(() => $$('[data-hscroll]').forEach(s => this.build(s)), 250);
+    });
+  },
+
+  build(section) {
+    this.destroy(section);
+
+    const track = $('.h-track', section);
+    const bar   = $('.h-bar span', section);
+    if (!track) return;
+
+    this.animateItems(section);
+
+    if (!this.canPin()) {
+      section.classList.remove('is-pinned');
+      if (bar) this.syncNativeBar(section, track, bar);
+      return;
+    }
+
+    section.classList.add('is-pinned');
+
+    // Distância a percorrer = quanto o trilho excede a largura da tela
+    const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 40);
+
+    const tween = gsap.to(track, {
+      x: () => -distance(),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: section,
+        start: 'top top',
+        end: () => `+=${distance()}`,
+        pin: true,
+        scrub: 1,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: self => {
+          if (bar) bar.style.width = `${12 + self.progress * 88}%`;
+        }
+      }
+    });
+
+    this.instances.set(section.id, tween);
+  },
+
+  /** Barra de progresso quando o scroll é nativo (mobile). */
+  syncNativeBar(section, track, bar) {
+    const vp = $('.h-scroll__viewport', section);
+    if (!vp) return;
+    const update = () => {
+      const max = vp.scrollWidth - vp.clientWidth;
+      bar.style.width = `${12 + (max > 0 ? vp.scrollLeft / max : 0) * 88}%`;
+    };
+    update();
+    vp.addEventListener('scroll', update, { passive: true });
+  },
+
+  /** Entrada em cascata dos cards quando a seção aparece. */
+  animateItems(section) {
+    // Cancela o observador anterior — build() roda de novo a cada
+    // resize/filtro e sem isso os observadores se acumulariam.
+    this.watchers?.get(section.id)?.();
+
+    const items = $$('.h-item', section);
+    if (!items.length) return;
+
+    if (REDUCED || !window.gsap) {
+      items.forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
+      return;
+    }
+
+    gsap.set(items, { opacity: 0, y: 46, scale: .94 });
+
+    const stop = inView(section, () => {
+      gsap.to(items, {
+        opacity: 1, y: 0, scale: 1,
+        duration: .8, ease: 'power3.out', stagger: .07,
+        clearProps: 'transform'
+      });
+    }, { amount: 0.1 });
+
+    (this.watchers ??= new Map()).set(section.id, stop);
+  },
+
+  destroy(section) {
+    const tween = this.instances.get(section.id);
+    if (tween) {
+      tween.scrollTrigger?.kill(true);
+      tween.kill();
+      this.instances.delete(section.id);
+    }
+    const track = $('.h-track', section);
+    if (track) window.gsap?.set(track, { clearProps: 'transform' });
+  },
+
+  /** Chamado quando o conteúdo do trilho muda (ex.: filtro de projetos). */
+  refresh(selector) {
+    const section = $(selector);
+    if (!section) return;
+    // Espera o layout assentar antes de remedir o trilho
+    requestAnimationFrame(() => this.build(section));
+  }
+};
+
+
+/* ==========================================================================
+   3d. ESTADO DE ROLAGEM COMPARTILHADO
+   --------------------------------------------------------------------------
+   Antes havia três listeners de 'scroll' separados (navbar, barra de
+   progresso, cena 3D), cada um lendo scrollY e forçando reflow. Agora existe
+   um único listener, sincronizado com rAF, que distribui o estado.
+   ========================================================================== */
+
+const Scroll = {
+  y: 0,          // posição em px
+  progress: 0,   // 0 → 1 na página inteira
+  heroExit: 0,   // 0 → 1 na transição da 1ª para a 2ª dobra
+  max: 0,
+  vh: 0,
+  _subs: [],
+
+  init() {
+    let ticking = false;
+
+    const measure = () => {
+      this.vh  = window.innerHeight;
+      this.max = document.documentElement.scrollHeight - this.vh;
+    };
+
+    const update = () => {
+      this.y        = window.scrollY;
+      this.progress = this.max > 0 ? Math.min(this.y / this.max, 1) : 0;
+      this.heroExit = Math.min(this.y / (this.vh || 1), 1);
+      for (const fn of this._subs) fn(this);
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    measure();
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => { measure(); onScroll(); }, { passive: true });
+    // O layout muda quando o preloader sai e quando os trilhos são medidos
+    window.addEventListener('load', () => { measure(); onScroll(); });
+  },
+
+  on(fn) { this._subs.push(fn); fn(this); }
+};
+
+
+/* ==========================================================================
+   4. NAVEGAÇÃO
+   ========================================================================== */
+
+const Nav = {
+  init() {
+    const navbar = $('#navbar');
+    const burger = $('#burger');
+    const links  = $('#navLinks');
+
+    // Menu mobile
+    burger.addEventListener('click', () => {
+      const open = links.classList.toggle('is-open');
+      burger.classList.toggle('is-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      document.body.classList.toggle('is-locked', open);
+    });
+
+    // Fecha ao clicar em um link
+    $$('.navbar__link, .navbar__cta-mobile a', links).forEach(a => {
+      a.addEventListener('click', () => {
+        links.classList.remove('is-open');
+        burger.classList.remove('is-open');
+        burger.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('is-locked');
+      });
+    });
+
+    // Link ativo conforme a seção visível
+    const sections = $$('section[id], footer[id]');
+    const navLinks = $$('.navbar__link');
+    const spy = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        navLinks.forEach(l => l.classList.toggle('is-active', l.getAttribute('href') === `#${id}`));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(s => spy.observe(s));
+
+    // Tudo que depende da rolagem passa por um único subscriber
+    const bar   = $('#scrollProgress');
+    const root  = document.documentElement;
+    let stuck   = null;   // cache: evita mexer no classList a cada frame
+
+    Scroll.on(s => {
+      const isStuck = s.y > 40;
+      if (isStuck !== stuck) {
+        navbar.classList.toggle('is-stuck', isStuck);
+        stuck = isStuck;
+      }
+      bar.style.width = `${s.progress * 100}%`;
+      // Véu da cena 3D: some no topo, entra suave ao rolar para o conteúdo.
+      // Com a cena já mais transparente, o véu precisa de menos força.
+      root.style.setProperty('--veil-strength', (s.heroExit * 0.6).toFixed(3));
+    });
+  }
+};
+
+
+/* ==========================================================================
+   5. CENA 3D GLOBAL (Three.js)
+   --------------------------------------------------------------------------
+   Fica fixa atrás do site inteiro, então a animação atravessa todas as
+   seções sem corte na dobra.
+
+   • A esfera reage à rolagem: recua, encolhe e desloca para a direita
+     conforme você desce. Como tudo é função pura do scroll (nada é
+     acumulado), ao voltar ao topo ela retorna exatamente ao estado inicial.
+   • Os detritos são geometrias irregulares + sprites desenhados em canvas,
+     no lugar dos pontos quadrados padrão do PointsMaterial.
+   • O loop pausa fora da tela e com a aba em segundo plano.
+   ========================================================================== */
+
+/* Sprite irregular de detrito, desenhado em canvas (evita o quadrado do
+   PointsMaterial e não custa nenhuma requisição de rede). */
+function makeDebrisTexture(THREE) {
+  const S = 64;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const ctx = c.getContext('2d');
+
+  // Halo suave ao redor
+  const g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0,   'rgba(255,255,255,.9)');
+  g.addColorStop(.3,  'rgba(190,225,255,.35)');
+  g.addColorStop(1,   'rgba(120,180,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, S, S);
+
+  // Núcleo: polígono de raio variável = silhueta de pedrisco, não círculo
+  const sides = 7 + Math.floor(Math.random() * 4);
+  ctx.beginPath();
+  for (let i = 0; i <= sides; i++) {
+    const a = (i / sides) * Math.PI * 2;
+    const r = S * (0.13 + Math.random() * 0.11);
+    const x = S / 2 + Math.cos(a) * r;
+    const y = S / 2 + Math.sin(a) * r;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,255,255,.95)';
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/* Geometria de fragmento: icosaedro com vértices deslocados aleatoriamente,
+   para cada pedaço ter um formato próprio de rocha. */
+function makeChunkGeometry(THREE) {
+  const geo = new THREE.IcosahedronGeometry(1, 0);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const f = 0.55 + Math.random() * 0.75;
+    pos.setXYZ(i, pos.getX(i) * f, pos.getY(i) * f, pos.getZ(i) * f);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+async function initScene() {
+  const canvas = $('#scene');
+  if (!canvas || REDUCED) return;
+
+  // WebGL indisponível (navegador antigo, GPU bloqueada): sai em silêncio,
+  // o site continua perfeitamente utilizável sem a cena.
+  try {
+    const probe = document.createElement('canvas');
+    if (!probe.getContext('webgl2') && !probe.getContext('webgl')) return;
+  } catch { return; }
+
+  let THREE;
+  try {
+    THREE = await import('three');
+  } catch {
+    return; // CDN fora do ar — sem cena, sem erro na tela
+  }
+
+  const isMobile = window.innerWidth < 768;
+  const isSmall  = window.innerWidth < 1024;
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = 6;
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas, alpha: true,
+    antialias: !isMobile,                                   // AA custa caro no celular
+    powerPreference: isMobile ? 'low-power' : 'high-performance'
+  });
+  // DPR menor no mobile: telas 3x renderizariam 9x mais pixels sem ganho visível
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+  // Grupo que carrega tudo — é ele que a rolagem move
+  const world = new THREE.Group();
+  scene.add(world);
+
+  /* Blending aditivo = as linhas somam luz em vez de só sobrepor.
+     É o que faz o globo "acender" de verdade em vez de parecer apagado. */
+  const ADD = THREE.AdditiveBlending;
+
+  /* --- Núcleo: icosaedro wireframe azul cobalto --- */
+  const core = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.9, 1),
+    new THREE.MeshBasicMaterial({ color: 0x3b82f6, wireframe: true, transparent: true, opacity: .95, blending: ADD })
+  );
+  world.add(core);
+
+  /* --- Núcleo interno, dá volume e um brilho central --- */
+  const inner = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.25, 2),
+    new THREE.MeshBasicMaterial({ color: 0x0047ff, wireframe: true, transparent: true, opacity: .5, blending: ADD })
+  );
+  world.add(inner);
+
+  /* --- Casca externa em neon, girando ao contrário --- */
+  const shell = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(2.65, 0),
+    new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: .6, blending: ADD })
+  );
+  world.add(shell);
+
+  /* --- Halo: esfera grande e translúcida por trás de tudo --- */
+  const halo = new THREE.Mesh(
+    new THREE.SphereGeometry(3.1, isMobile ? 20 : 32, isMobile ? 20 : 32),
+    new THREE.MeshBasicMaterial({ color: 0x1d4ed8, transparent: true, opacity: .07, side: THREE.BackSide, blending: ADD })
+  );
+  world.add(halo);
+
+  /* ------------------------------------------------------------------
+     DETRITOS — duas técnicas combinadas:
+     1) Fragmentos reais (InstancedMesh): silhueta irregular de rocha,
+        cada um com rotação e tamanho próprios. É o que dá o aspecto
+        de meteoro em vez de "pontinho".
+     2) Poeira (Points com sprite de canvas): milhares de partículas
+        baratas ao fundo, já sem o quadrado do PointsMaterial padrão.
+     ------------------------------------------------------------------ */
+
+  /* 1) Fragmentos */
+  const CHUNKS = isMobile ? 45 : (isSmall ? 80 : 130);
+  const chunks = new THREE.InstancedMesh(
+    makeChunkGeometry(THREE),
+    new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: .85, blending: ADD, depthWrite: false }),
+    CHUNKS
+  );
+  chunks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
+  // Estado de cada fragmento (órbita própria + giro próprio)
+  const chunkData = Array.from({ length: CHUNKS }, () => ({
+    radius: 3.4 + Math.random() * 4.2,
+    theta:  Math.random() * Math.PI * 2,
+    phi:    Math.acos(2 * Math.random() - 1),
+    speed:  (0.03 + Math.random() * 0.09) * (Math.random() < .5 ? -1 : 1),
+    scale:  0.035 + Math.random() * 0.075,
+    spin:   new THREE.Vector3(Math.random(), Math.random(), Math.random()).multiplyScalar(0.9),
+    rot:    new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)
+  }));
+
+  const _m = new THREE.Matrix4();
+  const _q = new THREE.Quaternion();
+  const _p = new THREE.Vector3();
+  const _s = new THREE.Vector3();
+  world.add(chunks);
+
+  /* 2) Poeira */
+  const makeField = (count, min, max) => {
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r     = min + Math.random() * (max - min);
+      const theta = Math.random() * Math.PI * 2;
+      const phi   = Math.acos(2 * Math.random() - 1);
+      pos[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+      pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      pos[i * 3 + 2] = r * Math.cos(phi);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    return geo;
+  };
+
+  // Duas texturas diferentes = as partículas não parecem clones
+  const texA = makeDebrisTexture(THREE);
+  const texB = makeDebrisTexture(THREE);
+
+  const dustMat = (color, size, opacity, map) => new THREE.PointsMaterial({
+    color, size, map, opacity,
+    transparent: true, sizeAttenuation: true,
+    blending: ADD, depthWrite: false,
+    alphaTest: 0.02   // descarta o fundo do sprite: some a borda quadrada
+  });
+
+  const near = new THREE.Points(
+    makeField(isMobile ? 320 : 700, 3.2, 6.8),
+    dustMat(0xbfdbfe, .13, .95, texA)
+  );
+  world.add(near);
+
+  const far = new THREE.Points(
+    makeField(isMobile ? 600 : 1600, 7, 15),
+    dustMat(0x60a5fa, .09, .6, texB)
+  );
+  world.add(far);
+
+  /* --- Troca de paleta ao alternar o tema --- */
+  const parts = [core, inner, shell, halo, chunks, near, far];
+  Theme.onChange = theme => {
+    const light = theme === 'light';
+    core.material.color.set(light   ? 0x1d4ed8 : 0x3b82f6);
+    inner.material.color.set(light  ? 0x1e40af : 0x0047ff);
+    shell.material.color.set(light  ? 0x0e7490 : 0x22d3ee);
+    halo.material.color.set(light   ? 0x93c5fd : 0x1d4ed8);
+    chunks.material.color.set(light ? 0x1e40af : 0x93c5fd);
+    near.material.color.set(light   ? 0x1d4ed8 : 0xbfdbfe);
+    far.material.color.set(light    ? 0x2563eb : 0x60a5fa);
+
+    // No claro o blending aditivo desaparece no branco — troca para normal
+    parts.forEach(m => {
+      m.material.blending = light ? THREE.NormalBlending : ADD;
+      m.material.needsUpdate = true;
+    });
+  };
+  Theme.onChange(Theme.current());
+
+  /* --- Interação com o mouse (só onde há mouse) --- */
+  const mouse  = { x: 0, y: 0 };
+  const target = { x: 0, y: 0 };
+  if (!window.matchMedia('(pointer: coarse)').matches) {
+    window.addEventListener('pointermove', e => {
+      target.x = (e.clientX / window.innerWidth  - 0.5) * 2;
+      target.y = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+  }
+
+  /* ------------------------------------------------------------------
+     ALVOS DIRIGIDOS PELA ROLAGEM
+     Tudo aqui é função pura de Scroll.heroExit / Scroll.progress: nada é
+     somado quadro a quadro. Por isso, ao voltar ao topo, os valores
+     retornam sozinhos ao estado inicial — sem "deriva" acumulada.
+     ------------------------------------------------------------------ */
+  const sc = {
+    x: 0, y: 0, z: 0, scale: 1, spin: 0,  // valores suavizados (lerp)
+    tx: 0, ty: 0, tz: 0, tScale: 1, tSpin: 0
+  };
+
+  Scroll.on(s => {
+    const e = s.heroExit;                 // 0 no topo → 1 na 2ª dobra
+    const p = s.progress;                 // 0 → 1 na página toda
+
+    // No mobile a esfera sai menos do centro (tela estreita)
+    const side = isMobile ? 0.9 : 2.6;
+
+    sc.tx     =  e * side;                // desliza para a direita
+    sc.ty     =  e * (isMobile ? 0.5 : 1.1) + p * 0.8;   // sobe um pouco
+    sc.tz     = -e * (isMobile ? 1.4 : 2.4);             // recua no eixo Z
+    sc.tScale = 1 - e * (isMobile ? 0.42 : 0.35);        // encolhe
+    sc.tSpin  = p * Math.PI * 2.2;        // giro extra proporcional à página
+  });
+
+  /* --- Loop --- */
+  const clock = new THREE.Clock();
+  let running = true;
+  let rafId;
+
+  const lerp = (a, b, n) => a + (b - a) * n;
+  let prevT = 0;
+
+  function tick() {
+    rafId = requestAnimationFrame(tick);
+    if (!running) return;
+
+    // Atenção: getElapsedTime() já consome o delta interno do Clock, então
+    // chamar getDelta() em seguida retornaria ~0. O dt é calculado à mão.
+    const t  = clock.getElapsedTime();
+    const dt = Math.min(t - prevT, 0.05);
+    prevT = t;
+
+    /* Rotação contínua dos corpos */
+    core.rotation.x  = t * 0.14;
+    core.rotation.y  = t * 0.19;
+    inner.rotation.x = -t * 0.22;
+    inner.rotation.z =  t * 0.16;
+    shell.rotation.x = -t * 0.09;
+    shell.rotation.y = -t * 0.12;
+    shell.scale.setScalar(1 + Math.sin(t * 0.8) * 0.05); // respiração
+
+    /* Pulso de luminosidade */
+    const beat = 0.75 + Math.sin(t * 1.1) * 0.25;
+    core.material.opacity  = 0.95 * beat;
+    shell.material.opacity = 0.60 * (1.1 - (beat - 0.75));
+
+    /* Fragmentos: cada um na sua órbita, com giro próprio */
+    for (let i = 0; i < CHUNKS; i++) {
+      const c = chunkData[i];
+      c.theta += c.speed * dt;
+      c.rot.x += c.spin.x * dt;
+      c.rot.y += c.spin.y * dt;
+      c.rot.z += c.spin.z * dt;
+
+      const sp = Math.sin(c.phi);
+      _p.set(
+        c.radius * sp * Math.cos(c.theta),
+        c.radius * Math.cos(c.phi) + Math.sin(t * 0.35 + i) * 0.18,
+        c.radius * sp * Math.sin(c.theta)
+      );
+      _q.setFromEuler(c.rot);
+      _s.setScalar(c.scale);
+      chunks.setMatrixAt(i, _m.compose(_p, _q, _s));
+    }
+    chunks.instanceMatrix.needsUpdate = true;
+
+    /* Poeira */
+    near.rotation.y = t * 0.045;
+    near.rotation.x = Math.sin(t * 0.2) * 0.12;
+    far.rotation.y  = -t * 0.018;
+
+    /* Aplica a rolagem, suavizada — é isso que dá a sensação de inércia */
+    sc.x     = lerp(sc.x,     sc.tx,     0.06);
+    sc.y     = lerp(sc.y,     sc.ty,     0.06);
+    sc.z     = lerp(sc.z,     sc.tz,     0.06);
+    sc.scale = lerp(sc.scale, sc.tScale, 0.06);
+    sc.spin  = lerp(sc.spin,  sc.tSpin,  0.06);
+
+    world.position.set(sc.x, sc.y, sc.z);
+    world.scale.setScalar(sc.scale);
+    world.rotation.y = sc.spin;
+    world.rotation.z = sc.spin * 0.12;
+
+    /* Câmera acompanha o mouse com lerp */
+    mouse.x = lerp(mouse.x, target.x, 0.05);
+    mouse.y = lerp(mouse.y, target.y, 0.05);
+    camera.position.x = mouse.x * 0.85;
+    camera.position.y = -mouse.y * 0.55;
+    camera.lookAt(0, 0, 0);
+
+    renderer.render(scene, camera);
+  }
+
+  /* Pausa com a aba em segundo plano — não gasta bateria à toa.
+     (A cena agora cobre a página inteira, então não há mais o teste
+     de "hero visível": ela está sempre em tela.) */
+  document.addEventListener('visibilitychange', () => {
+    running = !document.hidden;
+    if (running) prevT = clock.getElapsedTime();   // evita um dt gigante ao voltar
+  });
+
+  /* Resize com debounce */
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.5 : 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+    }, 200);
+  }, { passive: true });
+
+  tick();
+  canvas.classList.add('is-ready');   // dispara o fade-in da cena
+
+  return () => { cancelAnimationFrame(rafId); renderer.dispose(); };
+}
+
+
+/* ==========================================================================
+   6. ANIMAÇÕES — GSAP (entrada + scroll reveal) e anime.js (skills)
+   ========================================================================== */
+
+const Anim = {
+  init() {
+    if (window.gsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+    this.heroIntro();
+    this.scrollReveal();
+    this.counters();
+    this.skillsStagger();
+    this.magnetic();
+  },
+
+  /* --- Entrada impactante do hero --- */
+  heroIntro() {
+    if (REDUCED || !window.gsap) return;
+
+    const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+    tl.from('#heroGreet', { y: 20, opacity: 0, duration: .8 })
+      // As linhas do título sobem "de dentro" do overflow hidden
+      .from('.hero__title .line__inner', {
+        yPercent: 115, opacity: 0, duration: 1.1, stagger: .12
+      }, '-=.45')
+      .from('.hero__subtitle', { y: 26, opacity: 0, duration: .9 }, '-=.7')
+      .from('.hero__actions .btn', { y: 22, opacity: 0, duration: .7, stagger: .1 }, '-=.6')
+      .from('.hero__stats', { y: 30, opacity: 0, duration: .8 }, '-=.5')
+      .from('.hero__scroll', { opacity: 0, duration: .6 }, '-=.3')
+      .from('.navbar', { y: -80, opacity: 0, duration: .9 }, 0);
+
+    // Parallax: o conteúdo do hero sobe e desaparece ao rolar
+    if (window.ScrollTrigger) {
+      gsap.to('.hero__content', {
+        y: -90, opacity: 0, ease: 'none',
+        scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+      });
+    }
+  },
+
+  /* --- Fade-in + slide-up ao rolar --- */
+  scrollReveal(scope = document) {
+    const items = $$('.reveal:not(.is-revealed)', scope);
+    if (!items.length) return;
+
+    if (REDUCED || !window.gsap) {
+      items.forEach(el => { el.style.opacity = 1; el.classList.add('is-revealed'); });
+      return;
+    }
+
+    items.forEach(el => {
+      el.classList.add('is-revealed');
+      const dir   = el.dataset.reveal || 'up';
+      const delay = parseFloat(el.dataset.delay || 0);
+
+      // Estado inicial conforme a direção pedida em data-reveal
+      const from = { opacity: 0 };
+      if (dir === 'up')    from.y = 56;
+      if (dir === 'left')  from.x = -56;
+      if (dir === 'right') from.x = 56;
+
+      gsap.fromTo(el, from, {
+        opacity: 1, x: 0, y: 0,
+        duration: .95, ease: 'power3.out', delay,
+        clearProps: 'transform',
+        scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+      });
+    });
+  },
+
+  /* --- Contadores numéricos do hero --- */
+  counters() {
+    $$('[data-count]').forEach(el => {
+      const end    = parseFloat(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+
+      if (REDUCED || !window.gsap) { el.textContent = end + suffix; return; }
+
+      const obj = { v: 0 };
+      gsap.to(obj, {
+        v: end, duration: 1.8, ease: 'power2.out',
+        onUpdate: () => { el.textContent = Math.round(obj.v) + suffix; },
+        scrollTrigger: { trigger: el, start: 'top 92%', once: true }
+      });
+    });
+  },
+
+  /* --- Skills entrando em cascata (anime.js) --- */
+  skillsStagger() {
+    const grid = $('#skillsGrid');
+    if (!grid || REDUCED || !window.anime) return;
+
+    anime.set('.skill', { opacity: 0, translateY: 34, scale: .92 });
+
+    inView(grid, () => {
+      anime({
+        targets: '.skill',
+        opacity: [0, 1],
+        translateY: [34, 0],
+        scale: [.92, 1],
+        duration: 900,
+        delay: anime.stagger(55, { grid: [4, 3], from: 'first' }),
+        easing: 'cubicBezier(.22,1,.36,1)'
+      });
+    }, { amount: 0.15 });
+  },
+
+  /* --- Micro-interação magnética nos botões (Motion One) --- */
+  magnetic() {
+    if (REDUCED || window.matchMedia('(pointer: coarse)').matches) return;
+
+    $$('[data-magnetic]').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width  / 2) * 0.25;
+        const y = (e.clientY - r.top  - r.height / 2) * 0.35;
+        motionAnimate(el, { x, y }, { duration: .4, easing: [.22, 1, .36, 1] });
+      });
+      el.addEventListener('pointerleave', () => {
+        motionAnimate(el, { x: 0, y: 0 }, { duration: .5, easing: [.34, 1.56, .64, 1] });
+      });
+    });
+  }
+};
+
+/** Remede os gatilhos depois que o conteúdo muda de tamanho. */
+function refreshTriggers() {
+  if (window.ScrollTrigger) ScrollTrigger.refresh();
+}
+
+
+/* ==========================================================================
+   7. AUTENTICAÇÃO + MODO EDIÇÃO
+   ========================================================================== */
+
+async function sha256(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+const Editor = {
+  init() {
+    const modal   = $('#loginModal');
+    const trigger = $('#loginTrigger');
+    const form    = $('#loginForm');
+    const errorEl = $('#loginError');
+
+    const open  = () => { modal.hidden = false; document.body.classList.add('is-locked'); $('#loginEmail').focus(); };
+    const close = () => { modal.hidden = true;  document.body.classList.remove('is-locked'); errorEl.hidden = true; form.reset(); };
+
+    trigger.addEventListener('click', () => {
+      if (this.isLogged()) { this.logout(); return; }
+      open();
+    });
+
+    $$('[data-close-modal]', modal).forEach(el => el.addEventListener('click', close));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = $('#loginEmail').value.trim();
+      const pass  = $('#loginPass').value;
+      const hash  = await sha256(pass);
+
+      if (email.toLowerCase() === CONFIG.auth.email.toLowerCase() && hash === CONFIG.auth.passHash) {
+        sessionStorage.setItem(CONFIG.authKey, '1');
+        close();
+        this.enable();
+        toast('Modo edição ativado. Clique nos textos para alterar.');
+      } else {
+        errorEl.textContent = 'E-mail ou senha inválidos.';
+        errorEl.hidden = false;
+        form.animate(
+          [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' },
+           { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }],
+          { duration: 260 }
+        );
+      }
+    });
+
+    // Barra de edição
+    $('#logoutBtn').addEventListener('click', () => this.logout());
+    $('#exportBtn').addEventListener('click', () => {
+      Store.export();
+      toast('content.json baixado — suba no repositório para publicar as alterações.');
+    });
+    $('#resetBtn').addEventListener('click', () => {
+      if (!confirm('Restaurar todo o conteúdo original? As alterações locais serão perdidas.')) return;
+      Store.reset();
+      location.reload();
+    });
+    $('#addProjectBtn').addEventListener('click', () => this.addProject());
+
+    // Delegação para editar/excluir projetos
+    $('#projectsGrid').addEventListener('click', e => {
+      const edit = e.target.closest('[data-edit-project]');
+      const del  = e.target.closest('[data-del-project]');
+      if (edit) this.editProject(edit.dataset.editProject);
+      if (del)  this.deleteProject(del.dataset.delProject);
+    });
+
+    // Restaura a sessão (dura até fechar a aba)
+    if (this.isLogged()) this.enable();
+  },
+
+  isLogged() { return sessionStorage.getItem(CONFIG.authKey) === '1'; },
+
+  enable() {
+    document.body.classList.add('is-editing');
+    $('#editbar').hidden = false;
+    $('#loginTrigger').innerHTML = '<i class="bx bx-log-out"></i>';
+    $('#loginTrigger').title = 'Sair do modo edição';
+    this.enableFields();
+  },
+
+  logout() {
+    sessionStorage.removeItem(CONFIG.authKey);
+    document.body.classList.remove('is-editing');
+    $('#editbar').hidden = true;
+    $('#loginTrigger').innerHTML = '<i class="bx bx-lock-alt"></i>';
+    $('#loginTrigger').title = 'Área restrita';
+    this.disableFields();
+    toast('Você saiu do modo edição.');
+  },
+
+  /** Torna textos editáveis e imagens clicáveis para troca. */
+  enableFields() {
+    $$('[data-edit]').forEach(el => {
+      el.setAttribute('contenteditable', 'true');
+      el.setAttribute('spellcheck', 'false');
+      if (el.dataset.bound) return;
+      el.dataset.bound = '1';
+
+      el.addEventListener('blur', () => {
+        Store.set(el.dataset.edit, el.innerHTML.trim());
+      });
+      // Enter salva e sai (evita quebras de linha indesejadas)
+      el.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); el.blur(); }
+      });
+    });
+
+    $$('[data-edit-img]').forEach(el => {
+      if (el.dataset.bound) return;
+      el.dataset.bound = '1';
+      el.addEventListener('click', () => {
+        if (!document.body.classList.contains('is-editing')) return;
+        this.pickImage(dataUrl => {
+          el.src = dataUrl;
+          el.classList.remove('is-missing');
+          Store.set(el.dataset.editImg, dataUrl);
+        });
+      });
+    });
+  },
+
+  disableFields() {
+    $$('[data-edit]').forEach(el => el.removeAttribute('contenteditable'));
+  },
+
+  /** Abre o seletor de arquivo e devolve a imagem em base64. */
+  pickImage(cb) {
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+    input.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (file.size > 1_500_000) {
+        toast('Imagem muito grande (máx. 1,5 MB). Otimize antes de subir.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => cb(reader.result);
+      reader.readAsDataURL(file);
+    });
+    input.click();
+  },
+
+  /* --- CRUD simples de projetos --- */
+  currentProjects() { return structuredClone(Store.get('_projects', DEFAULT_PROJECTS)); },
+
+  saveProjects(list) {
+    Store.set('_projects', list);
+    renderProjects($('.filter.is-active')?.dataset.filter || 'all');
+    refreshTriggers();
+  },
+
+  addProject() {
+    const list = this.currentProjects();
+    list.push({
+      id: `p${Date.now()}`,
+      title: 'Novo Projeto',
+      tag: 'Site',
+      category: 'sites',
+      desc: 'Descreva aqui o desafio, a solução construída e o resultado obtido.',
+      stack: ['JavaScript'],
+      image: '',
+      link: '#'
+    });
+    this.saveProjects(list);
+    toast('Projeto adicionado. Use "Editar" para preencher os dados.');
+  },
+
+  editProject(id) {
+    const list = this.currentProjects();
+    const p = list.find(x => x.id === id);
+    if (!p) return;
+
+    const title = prompt('Título do projeto:', p.title);            if (title === null) return;
+    const tag   = prompt('Etiqueta (ex.: Site, Sistema, Automação):', p.tag); if (tag === null) return;
+    const cat   = prompt('Categoria (sites | sistemas | automacoes):', p.category); if (cat === null) return;
+    const desc  = prompt('Descrição breve:', p.desc);               if (desc === null) return;
+    const stack = prompt('Tecnologias (separadas por vírgula):', p.stack.join(', ')); if (stack === null) return;
+    const image = prompt('Caminho da imagem (ex.: assets/projeto-1.jpg):', p.image);  if (image === null) return;
+    const link  = prompt('Link do projeto:', p.link);               if (link === null) return;
+
+    Object.assign(p, {
+      title: title.trim(),
+      tag: tag.trim(),
+      category: cat.trim().toLowerCase(),
+      desc: desc.trim(),
+      stack: stack.split(',').map(s => s.trim()).filter(Boolean),
+      image: image.trim(),
+      link: link.trim() || '#'
+    });
+
+    this.saveProjects(list);
+    toast('Projeto atualizado.');
+  },
+
+  deleteProject(id) {
+    if (!confirm('Excluir este projeto?')) return;
+    this.saveProjects(this.currentProjects().filter(p => p.id !== id));
+    toast('Projeto excluído.');
+  }
+};
+
+
+/* ==========================================================================
+   8. TOAST
+   ========================================================================== */
+
+let toastTimer;
+function toast(message) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.hidden = false;
+  requestAnimationFrame(() => el.classList.add('is-visible'));
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('is-visible');
+    setTimeout(() => { el.hidden = true; }, 300);
+  }, 3800);
+}
+
+
+/* ==========================================================================
+   9. BOOT
+   ========================================================================== */
+
+async function boot() {
+  Theme.init();          // antes de tudo, evita "flash" do tema errado
+
+  Store.captureDom();
+  await Store.load();
+  Store.apply();
+
+  renderSkills();
+  renderServices();
+  renderFilters();
+  renderProjects();
+
+  Scroll.init();         // fonte única de estado de rolagem
+  Nav.init();
+  Anim.init();
+  HScroll.init();        // depois dos renders: precisa medir os trilhos
+  Editor.init();
+
+  // A cena 3D carrega em paralelo, sem travar a primeira pintura
+  initScene();
+
+  $('#year').textContent = new Date().getFullYear();
+
+  // Esconde o preloader assim que tudo estiver pronto
+  const hide = () => {
+    $('#preloader').classList.add('is-done');
+    if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), 700);
+  };
+  if (document.readyState === 'complete') setTimeout(hide, 350);
+  else window.addEventListener('load', () => setTimeout(hide, 350));
+}
+
+boot();
