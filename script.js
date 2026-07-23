@@ -2287,7 +2287,18 @@ async function boot() {
   Scroll.init();         // fonte única de estado de rolagem
   Nav.init();
   Anim.init();
-  HScroll.init();        // depois dos renders: precisa medir os trilhos
+
+  /* Espera as fontes web terminarem antes de medir os trilhos pinados
+     (Serviços/Projetos). Trocar de fonte DEPOIS que o pin já foi medido
+     muda a altura do que vem antes dele — o "top top" do ScrollTrigger
+     fica desatualizado e a seção pinada gruda cedo demais, sobrepondo a
+     anterior. Timeout de segurança pro caso raro de fonts.ready não resolver. */
+  await Promise.race([
+    document.fonts?.ready?.catch(() => {}) ?? Promise.resolve(),
+    new Promise(resolve => setTimeout(resolve, 1200))
+  ]);
+
+  HScroll.init();        // depois dos renders (e das fontes): precisa medir os trilhos
   Editor.init();
 
   // A cena 3D carrega em paralelo, sem travar a primeira pintura
@@ -2298,35 +2309,23 @@ async function boot() {
   // Esconde o preloader assim que tudo estiver pronto
   const hide = () => {
     $('#preloader').classList.add('is-done');
-    if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), 700);
+
+    /* Rede de segurança final, só pro caso raro de algo ainda ter mudado de
+       altura depois que os trilhos foram medidos. NUNCA reancorar enquanto
+       o visitante já estiver dentro de uma seção pinada (Serviços/Projetos):
+       recalcular o pin em pleno scroll corrompe a medição (o trigger "pensa"
+       que a posição fixa atual É a posição natural) e deixa um vão em branco
+       na página. Como o pin já é medido depois das fontes carregarem, essa
+       chamada é só um reforço — por isso é seguro pular quando o risco existe. */
+    if (window.ScrollTrigger) {
+      setTimeout(() => {
+        const dentroDeAlgumPin = ScrollTrigger.getAll().some(st => st.pin && st.isActive);
+        if (!dentroDeAlgumPin) ScrollTrigger.refresh();
+      }, 700);
+    }
   };
   if (document.readyState === 'complete') setTimeout(hide, 350);
   else window.addEventListener('load', () => setTimeout(hide, 350));
-
-  /* Segurança contra seções pinadas (Serviços/Projetos) ficarem com o
-     início calculado errado — e por consequência sobrepostas à seção
-     anterior. Em vez de adivinhar QUAL recurso termina de carregar depois
-     (fonte web, ícones, fetch do Supabase, imagem de projeto...), observa
-     a altura real da página: qualquer mudança relevante recalcula os
-     triggers. Cobre também trocas de conteúdo feitas depois, no modo edição. */
-  if (window.ScrollTrigger) {
-    document.fonts?.ready?.then(() => ScrollTrigger.refresh()).catch(() => {});
-
-    if ('ResizeObserver' in window) {
-      let lastHeight = document.documentElement.scrollHeight;
-      let refreshTimer;
-      const ro = new ResizeObserver(() => {
-        const h = document.documentElement.scrollHeight;
-        if (Math.abs(h - lastHeight) < 2) return;   // ignora ruído de sub-pixel
-        lastHeight = h;
-        clearTimeout(refreshTimer);
-        refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 120);
-      });
-      ro.observe(document.body);
-    } else {
-      setTimeout(() => ScrollTrigger.refresh(), 2000);
-    }
-  }
 }
 
 boot();
