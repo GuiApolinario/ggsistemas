@@ -551,9 +551,9 @@ main,.footer{position:relative;z-index:3}
 .about__code-file{margin-left:6px;font-size:.72rem;color:#64748b;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
 
 .about__code-body{
-  position:relative;padding:22px 22px 28px;overflow-x:auto;
+  position:relative;padding:20px 22px 24px;overflow-x:auto;
   font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
-  font-size:.82rem;line-height:1.9;white-space:pre;
+  font-size:.82rem;line-height:1.55;white-space:pre;
 }
 /* Feixe de luz que "varre" o painel de cima a baixo — reforça o clima
    de terminal ativo. transform, não top/background-position, então
@@ -1121,7 +1121,7 @@ body.is-editing .admin-only{display:flex}
 
   /* Painel de código: fonte e entrelinha menores para caber sem rolagem
      horizontal nas linhas mais longas, e o painel não ficar gigante. */
-  .about__code-body{font-size:.68rem;line-height:1.65;padding:16px 16px 20px}
+  .about__code-body{font-size:.68rem;line-height:1.4;padding:14px 16px 18px}
   .about__code-line{padding-left:calc(var(--i,0) * 1.05em)}
 
   .hero{padding:calc(var(--nav-h) + 34px) 0 64px;min-height:92svh}
