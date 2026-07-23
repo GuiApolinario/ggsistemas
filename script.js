@@ -108,7 +108,7 @@ const DEFAULT_PROJECTS = [
     category: 'sistemas',
     desc: 'Painel completo para controle de clientes, propostas e faturamento, com dashboard em tempo real e relatórios exportáveis.',
     stack: ['Node.js', 'JavaScript', 'SQL'],
-    image: 'assets/projeto-1.jpg',
+    image: 'assets/projeto-1.svg',
     link: '#'
   },
   {
@@ -118,7 +118,7 @@ const DEFAULT_PROJECTS = [
     category: 'sites',
     desc: 'Página de captura com animações leves, formulário integrado ao WhatsApp e carregamento abaixo de 1 segundo.',
     stack: ['HTML5', 'CSS3', 'GSAP'],
-    image: 'assets/projeto-2.jpg',
+    image: 'assets/projeto-2.svg',
     link: '#'
   },
   {
@@ -128,7 +128,7 @@ const DEFAULT_PROJECTS = [
     category: 'automacoes',
     desc: 'Script que coleta dados de múltiplas fontes, gera planilhas consolidadas e envia por e-mail todos os dias automaticamente.',
     stack: ['Python', 'Pandas', 'API'],
-    image: 'assets/projeto-3.jpg',
+    image: 'assets/projeto-3.svg',
     link: '#'
   },
   {
@@ -138,7 +138,7 @@ const DEFAULT_PROJECTS = [
     category: 'sistemas',
     desc: 'API com autenticação JWT, controle de estoque e integração com gateway de pagamento, documentada e testada.',
     stack: ['Node.js', 'Express', 'MongoDB'],
-    image: 'assets/projeto-4.jpg',
+    image: 'assets/projeto-4.svg',
     link: '#'
   },
   {
@@ -148,7 +148,7 @@ const DEFAULT_PROJECTS = [
     category: 'sites',
     desc: 'Presença digital moderna com área de blog gerenciável, multi-idioma e nota máxima no PageSpeed Insights.',
     stack: ['JavaScript', 'CSS3', 'SEO'],
-    image: 'assets/projeto-5.jpg',
+    image: 'assets/projeto-5.svg',
     link: '#'
   },
   {
@@ -158,7 +158,7 @@ const DEFAULT_PROJECTS = [
     category: 'automacoes',
     desc: 'Atendimento automatizado com fluxo de qualificação de leads e repasse inteligente para o time comercial.',
     stack: ['Node.js', 'API', 'Webhooks'],
-    image: 'assets/projeto-6.jpg',
+    image: 'assets/projeto-6.svg',
     link: '#'
   }
 ];

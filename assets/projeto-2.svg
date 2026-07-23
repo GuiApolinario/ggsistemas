@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Landing page de alta conversão">
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1330"/>
+      <stop offset="1" stop-color="#04060d"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0047ff"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0047ff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#0047ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M 34 0 L 0 0 0 34" fill="none" stroke="#1e2b52" stroke-width="1" opacity="0.35"/>
+    </pattern>
+    <filter id="blur1"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <circle cx="650" cy="90" r="160" fill="url(#glow)" filter="url(#blur1)"/>
+  <circle cx="120" cy="430" r="140" fill="url(#glow)" filter="url(#blur1)" opacity="0.6"/>
+
+
+  <g transform="translate(150,90)">
+    <rect x="0" y="0" width="500" height="330" rx="16" fill="#0d1428" stroke="#22345f" stroke-width="2"/>
+    <rect x="0" y="0" width="500" height="40" rx="16" fill="#101a36"/>
+    <rect x="0" y="24" width="500" height="16" fill="#101a36"/>
+    <circle cx="26" cy="20" r="6" fill="#ff5f57"/>
+    <circle cx="46" cy="20" r="6" fill="#febc2e"/>
+    <circle cx="66" cy="20" r="6" fill="#28c840"/>
+    <rect x="120" y="12" width="260" height="16" rx="8" fill="#1c2a52"/>
+    <g transform="translate(0,40)">
+      <rect x="30" y="30" width="220" height="18" rx="4" fill="#324b8c"/>
+      <rect x="30" y="58" width="280" height="12" rx="4" fill="#22345f"/>
+      <rect x="30" y="78" width="260" height="12" rx="4" fill="#22345f"/>
+      <rect x="30" y="108" width="140" height="34" rx="17" fill="url(#line)"/>
+      <text x="55" y="130" font-family="Arial" font-size="14" font-weight="700" fill="#04060d">Solicitar orçamento</text>
+      <g transform="translate(320,20)">
+        <rect x="0" y="0" width="150" height="150" rx="14" fill="#131f42" stroke="#26386b"/>
+        <circle cx="75" cy="60" r="30" fill="none" stroke="url(#line)" stroke-width="4"/>
+        <path d="M60 60 L72 74 L96 44" fill="none" stroke="url(#line)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="25" y="105" width="100" height="10" rx="5" fill="#26386b"/>
+        <rect x="40" y="122" width="70" height="8" rx="4" fill="#1c2a52"/>
+      </g>
+      <rect x="30" y="170" width="130" height="70" rx="10" fill="#131f42" stroke="#26386b"/>
+      <text x="45" y="200" font-family="Arial" font-size="24" font-weight="700" fill="url(#line)">&lt;1s</text>
+      <text x="45" y="220" font-family="Arial" font-size="11" fill="#8ea3d6">carregamento</text>
+      <rect x="175" y="170" width="130" height="70" rx="10" fill="#131f42" stroke="#26386b"/>
+      <text x="188" y="200" font-family="Arial" font-size="24" font-weight="700" fill="url(#line)">98</text>
+      <text x="188" y="220" font-family="Arial" font-size="11" fill="#8ea3d6">PageSpeed</text>
+    </g>
+  </g>
+
+</svg>
