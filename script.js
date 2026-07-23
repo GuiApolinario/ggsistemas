@@ -108,7 +108,7 @@ const DEFAULT_PROJECTS = [
     category: 'sistemas',
     desc: 'Painel completo para controle de clientes, propostas e faturamento, com dashboard em tempo real e relatórios exportáveis.',
     stack: ['Node.js', 'JavaScript', 'SQL'],
-    image: 'assets/projeto-1.jpg',
+    image: 'assets/projeto-1.svg',
     link: '#'
   },
   {
@@ -118,7 +118,7 @@ const DEFAULT_PROJECTS = [
     category: 'sites',
     desc: 'Página de captura com animações leves, formulário integrado ao WhatsApp e carregamento abaixo de 1 segundo.',
     stack: ['HTML5', 'CSS3', 'GSAP'],
-    image: 'assets/projeto-2.jpg',
+    image: 'assets/projeto-2.svg',
     link: '#'
   },
   {
@@ -128,7 +128,7 @@ const DEFAULT_PROJECTS = [
     category: 'automacoes',
     desc: 'Script que coleta dados de múltiplas fontes, gera planilhas consolidadas e envia por e-mail todos os dias automaticamente.',
     stack: ['Python', 'Pandas', 'API'],
-    image: 'assets/projeto-3.jpg',
+    image: 'assets/projeto-3.svg',
     link: '#'
   },
   {
@@ -138,7 +138,7 @@ const DEFAULT_PROJECTS = [
     category: 'sistemas',
     desc: 'API com autenticação JWT, controle de estoque e integração com gateway de pagamento, documentada e testada.',
     stack: ['Node.js', 'Express', 'MongoDB'],
-    image: 'assets/projeto-4.jpg',
+    image: 'assets/projeto-4.svg',
     link: '#'
   },
   {
@@ -148,7 +148,7 @@ const DEFAULT_PROJECTS = [
     category: 'sites',
     desc: 'Presença digital moderna com área de blog gerenciável, multi-idioma e nota máxima no PageSpeed Insights.',
     stack: ['JavaScript', 'CSS3', 'SEO'],
-    image: 'assets/projeto-5.jpg',
+    image: 'assets/projeto-5.svg',
     link: '#'
   },
   {
@@ -158,7 +158,7 @@ const DEFAULT_PROJECTS = [
     category: 'automacoes',
     desc: 'Atendimento automatizado com fluxo de qualificação de leads e repasse inteligente para o time comercial.',
     stack: ['Node.js', 'API', 'Webhooks'],
-    image: 'assets/projeto-6.jpg',
+    image: 'assets/projeto-6.svg',
     link: '#'
   }
 ];
@@ -346,7 +346,11 @@ const Store = {
       catch { localData = {}; }
     }
 
-    this.data = { ...fileData, ...(remoteData || {}), ...localData };
+    // Object.assign sobre um objeto "limpo" (sem protótipo) em vez de
+    // spread: content.json/Supabase/localStorage passam por JSON.parse,
+    // e uma chave "__proto__" nesses dados, combinada com spread, é o
+    // padrão clássico de prototype pollution.
+    this.data = Object.assign(Object.create(null), fileData, remoteData || {}, localData);
   },
 
   get(key, fallback) {
@@ -355,6 +359,9 @@ const Store = {
 
   /** Grava. Com Supabase, publica para todos; senão, salva local. */
   set(key, value) {
+    // Nunca deixa uma chave vinda de fora (Supabase, content.json) mexer
+    // no protótipo do objeto — higiene contra prototype pollution.
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
     this.data[key] = value;
 
     if (Remote.enabled) {
@@ -450,6 +457,17 @@ function aplicarImagem(el, url) {
 const escapeHtml = str => String(str)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+
+/* Só deixa passar links que não conseguem executar JS quando clicados
+   (http/https/mailto/relativos). Bloqueia javascript:, data:, vbscript:
+   etc. — mesmo vindo de um campo preenchido pelo próprio admin, um link
+   assim vira XSS pra qualquer visitante que clicar. */
+function sanitizeUrl(url) {
+  const v = String(url ?? '').trim();
+  if (!v || v === '#') return '#';
+  if (/^(https?:|mailto:|tel:|\/|\.\/|#)/i.test(v)) return v;
+  return '#';
+}
 
 /* Limpa o HTML vindo do contenteditable antes de guardar/exibir.
    O conteúdo passa por innerHTML e pode vir de uma colagem do Word ou de
@@ -557,8 +575,8 @@ function renderProjects(filter = 'all') {
           <div class="project__stack">
             ${p.stack.map(t => `<span>${escapeHtml(t)}</span>`).join('')}
           </div>
-          <a href="${escapeHtml(p.link || '#')}" class="project__link"
-             ${p.link && p.link !== '#' ? 'target="_blank" rel="noopener"' : ''}>
+          <a href="${escapeHtml(sanitizeUrl(p.link))}" class="project__link"
+             ${p.link && sanitizeUrl(p.link) !== '#' ? 'target="_blank" rel="noopener noreferrer"' : ''}>
             Ver Projeto <i class="bx bx-right-arrow-alt"></i>
           </a>
         </div>
@@ -1900,6 +1918,11 @@ const Editor = {
     const image = prompt('Caminho da imagem (ex.: assets/projeto-1.jpg):', p.image);  if (image === null) return;
     const link  = prompt('Link do projeto:', p.link);               if (link === null) return;
 
+    const linkLimpo = sanitizeUrl(link.trim());
+    if (link.trim() && linkLimpo === '#' && link.trim() !== '#') {
+      toast('Link inválido — use um endereço http(s), mailto ou um caminho do site.');
+    }
+
     Object.assign(p, {
       title: title.trim(),
       tag: tag.trim(),
@@ -1907,7 +1930,7 @@ const Editor = {
       desc: desc.trim(),
       stack: stack.split(',').map(s => s.trim()).filter(Boolean),
       image: image.trim(),
-      link: link.trim() || '#'
+      link: linkLimpo
     });
 
     // O card também pode ter sido editado direto na página (prj_<id>_*).

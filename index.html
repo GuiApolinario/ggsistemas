@@ -30,22 +30,36 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- ===== Ícones (Boxicons) ===== -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css"
+        integrity="sha384-42kyIPf7HDYLkGffmxDhSx/3Z/53wGBs3nD6wEFxsbeDc7rMO6mkYbkAcpRsnMU2" crossorigin="anonymous" />
 
   <!-- ===== Estilos ===== -->
   <link rel="stylesheet" href="style.css" />
 
   <!-- Aplica o tema salvo ANTES de pintar a tela (evita o flash de tema errado).
-       Precisa ser inline e síncrono — o script.js é deferido e chegaria tarde. -->
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem('gag_theme');
-        var dark  = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light');
-      } catch (e) { document.documentElement.dataset.theme = 'dark'; }
-    })();
-  </script>
+       Precisa ser síncrono, sem defer/async — o script.js é módulo e chegaria tarde.
+       Externo (não inline) para a CSP abaixo não precisar de 'unsafe-inline' em script-src. -->
+  <script src="theme-init.js"></script>
+
+  <!-- ===== Segurança =====
+       CSP restringe scripts/estilos/conexões só ao que o site realmente usa.
+       frame-ancestors e alguns outros diretivos são ignorados quando entregues
+       via <meta> (só valem como cabeçalho HTTP real) — o GitHub Pages não deixa
+       configurar cabeçalhos customizados, então essa é a proteção possível aqui. -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' https://cdn.jsdelivr.net 'sha256-QUsXpDoX/1qAkLjZPA7ekWtUsc5dLrOE+ZwXdVOUqsc=';
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;
+    font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net;
+    img-src 'self' data: https:;
+    connect-src 'self' https://cdn.jsdelivr.net https://nhwjkaayifqjjohijrub.supabase.co;
+    object-src 'none';
+    base-uri 'self';
+    form-action 'self';
+    frame-ancestors 'none';
+    upgrade-insecure-requests;
+  " />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
 </head>
 
 <body>
@@ -524,17 +538,29 @@
   <!-- ============================================================
        BIBLIOTECAS
   ============================================================ -->
-  <!-- GSAP + ScrollTrigger (scroll reveal e timeline do hero) -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <!-- GSAP + ScrollTrigger (scroll reveal e timeline do hero)
+       integrity trava o arquivo exato dessa versão — se o CDN servir
+       qualquer coisa diferente (comprometido, ou versão trocada sem
+       atualizar o hash aqui), o navegador recusa executar. -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
+          integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
+          integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
   <!-- anime.js (stagger dos badges de skills) -->
-  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"
+          integrity="sha384-oLmuahJgYYR1aWgZwdMQQ2AClE6A2eEwV2x1Z7cbIHehfkkmommQLH3wX1NDEszb" crossorigin="anonymous"></script>
 
   <!-- Configuração do Supabase — precisa vir ANTES do script.js.
        Com as chaves preenchidas, as edições valem para todos os visitantes. -->
   <script src="supabase-config.js"></script>
 
-  <!-- Módulos ESM: Three.js (3D) e Motion One (micro-interações) -->
+  <!-- Módulos ESM: Three.js (3D) e Motion One (micro-interações).
+       Import map externo (src=) não é suportado em todo navegador ainda —
+       ficou inline de propósito; por isso a CSP libera esse bloco específico
+       por hash (em vez de 'unsafe-inline' geral pra todo script inline).
+       IMPORTANTE: se este bloco mudar (trocar versão do three/motion),
+       o hash 'sha256-...' no script-src da CSP acima também precisa mudar,
+       senão o navegador passa a bloquear o import map e o site quebra. -->
   <script type="importmap">
   {
     "imports": {
