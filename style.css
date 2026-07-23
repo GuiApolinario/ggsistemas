@@ -389,7 +389,12 @@ main,.footer{position:relative;z-index:3}
   border:1px solid var(--stroke);background:var(--surface);color:var(--text-dim);
   transition:all var(--t) var(--ease);
 }
-.icon-btn:hover{color:var(--blue-neon);border-color:var(--blue);box-shadow:var(--glow-blue)}
+/* (hover: hover) = só em telas com mouse de verdade. Sem isso, no toque o
+   celular "gruda" o :hover depois do tap (não existe cursor saindo de cima
+   pra desfazer) e o botão/ícone fica girado até tocar em outro lugar. */
+@media (hover: hover){
+  .icon-btn:hover{color:var(--blue-neon);border-color:var(--blue);box-shadow:var(--glow-blue)}
+}
 
 /* --- Alternador de tema: sol ⇄ lua --- */
 .theme-toggle{position:relative;overflow:hidden}
@@ -402,7 +407,9 @@ main,.footer{position:relative;z-index:3}
 .theme-toggle__moon{transform:translateY(0)    rotate(0);   opacity:1;color:var(--blue-soft)}
 :root[data-theme="light"] .theme-toggle__sun {transform:translateY(0)     rotate(0);   opacity:1;color:#f59e0b}
 :root[data-theme="light"] .theme-toggle__moon{transform:translateY(-140%) rotate(-90deg);opacity:0}
-.theme-toggle:hover{transform:rotate(12deg) scale(1.08)}
+@media (hover: hover){
+  .theme-toggle:hover{transform:rotate(12deg) scale(1.08)}
+}
 
 /* --------------------------------------------------------------- 7. NAVBAR */
 .navbar{
