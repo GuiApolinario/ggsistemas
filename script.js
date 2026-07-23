@@ -2281,6 +2281,17 @@ async function boot() {
   };
   if (document.readyState === 'complete') setTimeout(hide, 350);
   else window.addEventListener('load', () => setTimeout(hide, 350));
+
+  /* Segurança extra contra seções pinadas (Serviços/Projetos) ficarem com
+     o início calculado errado — e por consequência sobrepostas à seção
+     anterior. Fontes web (Inter, Boxicons) e o fetch do Supabase terminam
+     de carregar em momentos variáveis, cada um pode mudar a altura de algo
+     acima do trilho DEPOIS que o pin já foi medido; sem recalcular de novo
+     nesses instantes, o "top top" do ScrollTrigger fica com um valor stale. */
+  if (window.ScrollTrigger) {
+    document.fonts?.ready?.then(() => ScrollTrigger.refresh()).catch(() => {});
+    setTimeout(() => ScrollTrigger.refresh(), 2000);
+  }
 }
 
 boot();
