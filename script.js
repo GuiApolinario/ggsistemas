@@ -2303,15 +2303,29 @@ async function boot() {
   if (document.readyState === 'complete') setTimeout(hide, 350);
   else window.addEventListener('load', () => setTimeout(hide, 350));
 
-  /* Segurança extra contra seções pinadas (Serviços/Projetos) ficarem com
-     o início calculado errado — e por consequência sobrepostas à seção
-     anterior. Fontes web (Inter, Boxicons) e o fetch do Supabase terminam
-     de carregar em momentos variáveis, cada um pode mudar a altura de algo
-     acima do trilho DEPOIS que o pin já foi medido; sem recalcular de novo
-     nesses instantes, o "top top" do ScrollTrigger fica com um valor stale. */
+  /* Segurança contra seções pinadas (Serviços/Projetos) ficarem com o
+     início calculado errado — e por consequência sobrepostas à seção
+     anterior. Em vez de adivinhar QUAL recurso termina de carregar depois
+     (fonte web, ícones, fetch do Supabase, imagem de projeto...), observa
+     a altura real da página: qualquer mudança relevante recalcula os
+     triggers. Cobre também trocas de conteúdo feitas depois, no modo edição. */
   if (window.ScrollTrigger) {
     document.fonts?.ready?.then(() => ScrollTrigger.refresh()).catch(() => {});
-    setTimeout(() => ScrollTrigger.refresh(), 2000);
+
+    if ('ResizeObserver' in window) {
+      let lastHeight = document.documentElement.scrollHeight;
+      let refreshTimer;
+      const ro = new ResizeObserver(() => {
+        const h = document.documentElement.scrollHeight;
+        if (Math.abs(h - lastHeight) < 2) return;   // ignora ruído de sub-pixel
+        lastHeight = h;
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 120);
+      });
+      ro.observe(document.body);
+    } else {
+      setTimeout(() => ScrollTrigger.refresh(), 2000);
+    }
   }
 }
 
