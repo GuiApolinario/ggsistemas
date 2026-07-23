@@ -1167,7 +1167,7 @@ async function initScene() {
       a,
       b: a * (0.55 + Math.random() * 0.45),                 // achatamento da elipse
       theta: Math.random() * Math.PI * 2,
-      speed: (0.05 + Math.random() * 0.16) / Math.sqrt(a),  // longe = mais lento
+      speed: (0.08 + Math.random() * 0.26) / Math.sqrt(a),  // longe = mais lento
       plane: new THREE.Quaternion().setFromEuler(new THREE.Euler(
         Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI
       )),
@@ -1180,9 +1180,9 @@ async function initScene() {
         base * (0.72 + Math.random() * 0.56)
       ),
       spin: new THREE.Vector3(
-        (Math.random() - .5) * .5,
-        (Math.random() - .5) * .5,
-        (Math.random() - .5) * .5
+        (Math.random() - .5) * .85,
+        (Math.random() - .5) * .85,
+        (Math.random() - .5) * .85
       ),
       rot: new THREE.Euler(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28)
     };
@@ -1305,13 +1305,13 @@ async function initScene() {
     const p = s.progress;                 // 0 → 1 na página toda
 
     // No mobile a esfera sai menos do centro (tela estreita)
-    const side = isMobile ? 0.9 : 2.6;
+    const side = isMobile ? 1.2 : 3.4;
 
     sc.tx     =  e * side;                // desliza para a direita
-    sc.ty     =  e * (isMobile ? 0.5 : 1.1) + p * 0.8;   // sobe um pouco
-    sc.tz     = -e * (isMobile ? 1.4 : 2.4);             // recua no eixo Z
+    sc.ty     =  e * (isMobile ? 0.7 : 1.5) + p * 1.1;   // sobe um pouco
+    sc.tz     = -e * (isMobile ? 1.8 : 3.0);             // recua no eixo Z
     sc.tScale = 1 - e * (isMobile ? 0.42 : 0.35);        // encolhe
-    sc.tSpin  = p * Math.PI * 2.2;        // giro extra proporcional à página
+    sc.tSpin  = p * Math.PI * 3.0;        // giro extra proporcional à página
   });
 
   /* --- Loop --- */
@@ -1333,13 +1333,13 @@ async function initScene() {
     prevT = t;
 
     /* Rotação contínua dos corpos */
-    core.rotation.x  = t * 0.14;
-    core.rotation.y  = t * 0.19;
-    inner.rotation.x = -t * 0.22;
-    inner.rotation.z =  t * 0.16;
-    shell.rotation.x = -t * 0.09;
-    shell.rotation.y = -t * 0.12;
-    shell.scale.setScalar(1 + Math.sin(t * 0.8) * 0.05); // respiração
+    core.rotation.x  = t * 0.21;
+    core.rotation.y  = t * 0.29;
+    inner.rotation.x = -t * 0.33;
+    inner.rotation.z =  t * 0.25;
+    shell.rotation.x = -t * 0.15;
+    shell.rotation.y = -t * 0.20;
+    shell.scale.setScalar(1 + Math.sin(t * 0.9) * 0.08); // respiração
 
     /* Pulso de luminosidade */
     const beat = 0.75 + Math.sin(t * 1.1) * 0.25;
@@ -1359,7 +1359,7 @@ async function initScene() {
         // Elipse no plano XZ local, depois inclinada para o plano orbital
         _p.set(
           Math.cos(c.theta) * c.a,
-          Math.sin(t * 0.28 + c.bob) * 0.16,   // respiração vertical sutil
+          Math.sin(t * 0.34 + c.bob) * 0.24,   // respiração vertical sutil
           Math.sin(c.theta) * c.b
         ).applyQuaternion(c.plane);
 
@@ -1374,16 +1374,16 @@ async function initScene() {
     coreLight.intensity = 10 + Math.sin(t * 1.1) * 5;
 
     /* Poeira */
-    near.rotation.y = t * 0.045;
-    near.rotation.x = Math.sin(t * 0.2) * 0.12;
-    far.rotation.y  = -t * 0.018;
+    near.rotation.y = t * 0.07;
+    near.rotation.x = Math.sin(t * 0.24) * 0.18;
+    far.rotation.y  = -t * 0.03;
 
     /* Aplica a rolagem, suavizada — é isso que dá a sensação de inércia */
-    sc.x     = lerp(sc.x,     sc.tx,     0.06);
-    sc.y     = lerp(sc.y,     sc.ty,     0.06);
-    sc.z     = lerp(sc.z,     sc.tz,     0.06);
-    sc.scale = lerp(sc.scale, sc.tScale, 0.06);
-    sc.spin  = lerp(sc.spin,  sc.tSpin,  0.06);
+    sc.x     = lerp(sc.x,     sc.tx,     0.07);
+    sc.y     = lerp(sc.y,     sc.ty,     0.07);
+    sc.z     = lerp(sc.z,     sc.tz,     0.07);
+    sc.scale = lerp(sc.scale, sc.tScale, 0.07);
+    sc.spin  = lerp(sc.spin,  sc.tSpin,  0.07);
 
     world.position.set(sc.x, sc.y, sc.z);
     world.scale.setScalar(sc.scale);
@@ -1391,10 +1391,10 @@ async function initScene() {
     world.rotation.z = sc.spin * 0.12;
 
     /* Câmera acompanha o mouse com lerp */
-    mouse.x = lerp(mouse.x, target.x, 0.05);
-    mouse.y = lerp(mouse.y, target.y, 0.05);
-    camera.position.x = mouse.x * 0.85;
-    camera.position.y = -mouse.y * 0.55;
+    mouse.x = lerp(mouse.x, target.x, 0.07);
+    mouse.y = lerp(mouse.y, target.y, 0.07);
+    camera.position.x = mouse.x * 1.3;
+    camera.position.y = -mouse.y * 0.85;
     camera.lookAt(0, 0, 0);
 
     renderer.render(scene, camera);
@@ -1569,7 +1569,7 @@ const Anim = {
 
     inView(panel, () => {
       lines.forEach((line, i) => {
-        setTimeout(() => { line.style.opacity = 1; line.style.transform = 'none'; }, i * 110);
+        setTimeout(() => { line.style.opacity = 1; line.style.transform = 'none'; }, i * 90);
       });
     }, { amount: 0.4 });
   },

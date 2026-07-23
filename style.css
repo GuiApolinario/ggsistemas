@@ -523,7 +523,7 @@ main,.footer{position:relative;z-index:3}
 
 .about__code-wrap{
   position:relative;max-width:440px;margin-inline:auto;
-  animation:photoFloat 6s ease-in-out infinite;
+  animation:photoFloat 7s ease-in-out infinite;
 }
 .about__code-wrap::before{
   content:'';position:absolute;inset:-2px;border-radius:calc(var(--radius) + 6px);
@@ -531,7 +531,7 @@ main,.footer{position:relative;z-index:3}
 }
 /* Flutuação contínua e sutil no wrapper; o tilt 3D ao mouse (JS) fica
    no painel em si — em elementos separados para não brigar pelo transform. */
-@keyframes photoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes photoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 
 /* "Editor" de código — sempre escuro nos dois temas, como um terminal/IDE. */
 .about__code{
@@ -570,8 +570,8 @@ main,.footer{position:relative;z-index:3}
 }
 .about__code-line{
   padding-left:calc(var(--i,0) * 1.3em);color:#cbd5e1;
-  opacity:0;transform:translateX(-14px);
-  transition:opacity .45s var(--ease),transform .45s var(--ease);
+  opacity:0;transform:translateX(-7px);
+  transition:opacity .4s var(--ease),transform .4s var(--ease);
 }
 
 .tok-kw{color:#22d3ee}                 /* palavras-chave */
