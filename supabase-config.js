@@ -29,7 +29,7 @@
    ============================================================================ */
 
 window.GG_SUPABASE = {
-  url:      '',   // ex.: 'https://xxxxxxxxxxxx.supabase.co'
-  anonKey:  '',   // ex.: 'sb_publishable_...'
-  adminUid: ''    // ex.: 'c272362d-f5d6-4a01-b88c-70ffaf102084'
+  url:      'https://nhwjkaayifqjjohijrub.supabase.co',
+  anonKey:  'sb_publishable_mPVmjTjyl3N9eb62xBi0AQ_mHr-eevg',
+  adminUid: 'f797ed44-1611-4092-a084-17e6c0deb8c8'
 };

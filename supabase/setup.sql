@@ -66,17 +66,17 @@ drop policy if exists "content_insert_admin" on public.site_content;
 create policy "content_insert_admin"
   on public.site_content for insert
   to authenticated
-  with check ((select auth.uid()) = 'COLE-AQUI-O-UID-DO-ADMIN'::uuid);
+  with check ((select auth.uid()) = 'f797ed44-1611-4092-a084-17e6c0deb8c8'::uuid);
 
 drop policy if exists "content_update_admin" on public.site_content;
 create policy "content_update_admin"
   on public.site_content for update
   to authenticated
-  using      ((select auth.uid()) = 'COLE-AQUI-O-UID-DO-ADMIN'::uuid)
-  with check ((select auth.uid()) = 'COLE-AQUI-O-UID-DO-ADMIN'::uuid);
+  using      ((select auth.uid()) = 'f797ed44-1611-4092-a084-17e6c0deb8c8'::uuid)
+  with check ((select auth.uid()) = 'f797ed44-1611-4092-a084-17e6c0deb8c8'::uuid);
 
 drop policy if exists "content_delete_admin" on public.site_content;
 create policy "content_delete_admin"
   on public.site_content for delete
   to authenticated
-  using ((select auth.uid()) = 'COLE-AQUI-O-UID-DO-ADMIN'::uuid);
+  using ((select auth.uid()) = 'f797ed44-1611-4092-a084-17e6c0deb8c8'::uuid);
