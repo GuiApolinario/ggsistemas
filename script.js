@@ -403,6 +403,18 @@ const Store = {
 };
 
 
+/* Marca um contêiner de miniatura (ex.: .project__thumb) como vazio e
+   garante que o placeholder "clique para inserir" apareça — usado tanto
+   quando não há imagem definida quanto quando o arquivo falha ao carregar
+   (404) ou é removido pelo modo de edição. Sem isso, a caixa fica em
+   branco, sem nenhuma pista pro visitante/admin. */
+function marcarThumbVazio(el) {
+  el.classList.add('project__thumb--empty');
+  if (!el.querySelector('.thumb-ph')) {
+    el.insertAdjacentHTML('beforeend', '<i class="bx bx-image-alt thumb-ph"></i><span class="thumb-ph">clique para inserir</span>');
+  }
+}
+
 /* Aplica uma imagem tanto em <img> quanto num contêiner (miniatura de card).
    Valor vazio = volta ao estado original / placeholder. */
 function aplicarImagem(el, url) {
@@ -426,7 +438,7 @@ function aplicarImagem(el, url) {
     el.querySelectorAll('.thumb-ph').forEach(n => n.remove());
   } else {
     img?.remove();
-    el.classList.add('project__thumb--empty');
+    marcarThumbVazio(el);
   }
 }
 
@@ -526,8 +538,7 @@ function renderProjects(filter = 'all') {
   grid.innerHTML = projects.map((p, i) => {
     const visible = filter === 'all' || p.category === filter;
     const thumb = p.image
-      ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" loading="lazy"
-              onerror="this.parentElement.classList.add('project__thumb--empty');this.remove();" />`
+      ? `<img class="js-thumb-img" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" loading="lazy" />`
       : `<i class="bx bx-image-alt thumb-ph"></i><span class="thumb-ph">clique para inserir</span>`;
 
     return `
@@ -563,6 +574,16 @@ function renderProjects(filter = 'all') {
       </article>
     `;
   }).join('');
+
+  // Imagem que falha ao carregar (404, arquivo ainda não commitado etc.)
+  // vira o mesmo placeholder "clique para inserir" — antes ficava em branco.
+  $$('.js-thumb-img', grid).forEach(img => {
+    img.addEventListener('error', () => {
+      const container = img.closest('.project__thumb');
+      img.remove();
+      if (container) marcarThumbVazio(container);
+    }, { once: true });
+  });
 
   Store.apply();
   attachCardTilt();
