@@ -21,18 +21,20 @@
   <!-- Favicon: monograma "G" azul, no mesmo degradê da marca (troque por assets/favicon.png se tiver) -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%230047ff'/><stop offset='1' stop-color='%2322d3ee'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='70' font-family='Arial,Helvetica,sans-serif' font-size='62' font-weight='800' fill='%23fff' text-anchor='middle'>G</text></svg>" />
 
-  <!-- ===== Fontes ===== -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- ===== Fontes (Inter, auto-hospedada) =====
+       Servidas do próprio site, não do Google. Antes o texto "pulava" durante
+       a leitura porque a fonte chegava tarde (round-trip pro Google) e trocava
+       a fonte do sistema no meio da tela. Agora vem junto com a página.
+       Preload dos pesos mais visíveis (400 corpo, 700 títulos) pra chegarem
+       com prioridade alta; o resto carrega via fonts.css. crossorigin é
+       obrigatório em preload de fonte, mesmo sendo mesma origem. -->
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="fonts.css" />
+
   <!-- As bibliotecas vêm todas do jsDelivr — abrir a conexão cedo economiza ~150ms -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-  <!-- display=optional (não =swap): se a fonte não chegar rapidinho, o
-       navegador fica no fallback (system-ui) pro resto da visita em vez de
-       trocar mais tarde. "swap" garante a fonte certa mas troca a QUALQUER
-       momento em que chegar — reflui parágrafos inteiros (quebra de linha
-       muda), o que em conexão lenta parece "o texto ficando se mexendo". -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=optional" rel="stylesheet" />
 
   <!-- ===== Ícones (Boxicons) ===== -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css"
@@ -54,8 +56,8 @@
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
     script-src 'self' https://cdn.jsdelivr.net 'sha256-QUsXpDoX/1qAkLjZPA7ekWtUsc5dLrOE+ZwXdVOUqsc=';
-    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;
-    font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net;
+    style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+    font-src 'self' https://cdn.jsdelivr.net;
     img-src 'self' data: https:;
     connect-src 'self' https://cdn.jsdelivr.net https://nhwjkaayifqjjohijrub.supabase.co;
     object-src 'none';
