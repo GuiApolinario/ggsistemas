@@ -49,13 +49,16 @@
 
   /* Intensidade dos efeitos de fundo — ajuste tudo por aqui.
      0 = invisível · 1 = cheio. Suba/desça em passos de .05. */
-  --scene-op:.38;   /* cena 3D (esfera + detritos) */
+  --scene-op:.30;   /* cena 3D (esfera + detritos) — mais discreta atrás do texto */
   --glow-op:.34;    /* manchas de luz que flutuam */
   --beam-op:.19;    /* feixes laterais (aurora)   */
   --grid-op:.16;    /* malha quadriculada         */
   --rail-op:.34;    /* trilhos laterais           */
   --veil-1:rgba(4,6,13,.55);
   --veil-2:rgba(4,6,13,.35);
+  /* Halo atrás do texto — mantém a leitura nítida quando a cena 3D passa
+     por trás (as linhas do wireframe cruzavam as letras e atrapalhavam). */
+  --text-halo:rgba(4,6,13,.9);
   --nav-bg:rgba(6,9,18,.72);
   --panel-bg:rgba(8,12,24,.94);
 }
@@ -87,13 +90,15 @@
 
   /* No claro tudo precisa ser ainda mais discreto: sobre fundo branco
      o mesmo valor "pesa" muito mais do que sobre preto. */
-  --scene-op:.28;
+  --scene-op:.22;
   --glow-op:.18;
   --beam-op:.11;
   --grid-op:.26;
   --rail-op:.24;
   --veil-1:rgba(238,243,252,.35);
   --veil-2:rgba(238,243,252,.2);
+  /* No claro o halo é claro (fundo branco), pra não escurecer o texto */
+  --text-halo:rgba(248,250,255,.92);
   --nav-bg:rgba(255,255,255,.78);
   --panel-bg:rgba(255,255,255,.96);
 }
@@ -104,6 +109,20 @@
   transition:background-color .5s var(--ease),
              color .5s var(--ease),
              border-color .5s var(--ease)!important;
+}
+
+/* Halo de leitura: um brilho escuro (ou claro, no tema claro) atrás do texto
+   corrido, pra ele continuar nítido quando a cena 3D animada passa por trás.
+   Fica FORA dos títulos com degradê (.grad usa background-clip:text e o
+   text-shadow não aparece neles / poderia sujar a borda). */
+.hero__subtitle,
+.about__text p,
+.about__list li,
+.section__lead,
+.cta-band p,
+.footer__brand span,
+.project__desc{
+  text-shadow:0 1px 10px var(--text-halo), 0 0 3px var(--text-halo);
 }
 
 /* ---------------------------------------------------------------- 2. RESET */
