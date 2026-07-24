@@ -27,7 +27,12 @@
   <!-- As bibliotecas vêm todas do jsDelivr — abrir a conexão cedo economiza ~150ms -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- display=optional (não =swap): se a fonte não chegar rapidinho, o
+       navegador fica no fallback (system-ui) pro resto da visita em vez de
+       trocar mais tarde. "swap" garante a fonte certa mas troca a QUALQUER
+       momento em que chegar — reflui parágrafos inteiros (quebra de linha
+       muda), o que em conexão lenta parece "o texto ficando se mexendo". -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=optional" rel="stylesheet" />
 
   <!-- ===== Ícones (Boxicons) ===== -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css"
