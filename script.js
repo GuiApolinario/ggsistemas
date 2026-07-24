@@ -1560,7 +1560,11 @@ const Anim = {
         opacity: 1, x: 0, y: 0,
         duration: .95, ease: 'power3.out', delay,
         clearProps: 'transform',
-        scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+        // once:true é o que garante "só uma vez": toggleActions sozinho não
+        // impede o GSAP de tocar de novo ao re-entrar na área do trigger —
+        // rolar um pouco pra cima e descer de novo bastava pra disparar a
+        // animação outra vez, dando a impressão de texto se mexendo sozinho.
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true }
       });
     });
   },
