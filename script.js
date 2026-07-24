@@ -9,9 +9,14 @@
      • Motion One .............. micro-interações (spring nos botões/cards)
    ============================================================================ */
 
-// Three.js é carregado sob demanda (import dinâmico) — são ~600 KB que não
-// devem bloquear a primeira pintura. A cena entra com fade depois.
-import { inView } from 'motion';
+// 'motion' (assim como o Three.js) é resolvido via import map — recurso que
+// celulares/navegadores mais antigos (ex.: iOS < 16.4) não suportam. Uma
+// importação ESTÁTICA que falhasse aqui derrubaria o script.js INTEIRO: nada
+// mais funcionaria, nem o alternador de tema, nem a revelação de texto ao
+// rolar (que ficaria travada no estado inicial, parecendo texto fora do
+// lugar). Por isso vira import dinâmico com fallback — se falhar, o resto
+// do site continua funcionando normalmente, só sem essa micro-animação.
+let inView = (el, cb) => { cb(); return () => {}; };
 
 /* ==========================================================================
    0. CONFIGURAÇÃO
@@ -2293,6 +2298,15 @@ function toast(message) {
 
 async function boot() {
   Theme.init();          // antes de tudo, evita "flash" do tema errado
+
+  // Resolve 'motion' cedo, ANTES de qualquer coisa que use inView (Anim.init,
+  // HScroll.init). Import dinâmico: se o navegador não suportar import map
+  // (ou a rede falhar), cai no fallback já definido no topo do arquivo em
+  // vez de travar o boot inteiro.
+  try {
+    const m = await import('motion');
+    if (m?.inView) inView = m.inView;
+  } catch { /* segue com o fallback — perde a animação, não o site */ }
 
   Store.captureDom();
   await Remote.init();   // define se o site roda em modo global ou local
