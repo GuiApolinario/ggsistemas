@@ -26,11 +26,17 @@
        Servidas do próprio site, não do Google. Antes o texto "pulava" durante
        a leitura porque a fonte chegava tarde (round-trip pro Google) e trocava
        a fonte do sistema no meio da tela. Agora vem junto com a página.
-       Preload dos pesos mais visíveis (400 corpo, 700 títulos) pra chegarem
-       com prioridade alta; o resto carrega via fonts.css. crossorigin é
-       obrigatório em preload de fonte, mesmo sendo mesma origem. -->
+       Preload dos pesos usados ACIMA DA DOBRA (hero + primeiro parágrafo do
+       "Sobre", que tem <b> em negrito) pra chegarem com prioridade alta antes
+       do primeiro parágrafo pintar — sem preload, mesmo com font-display:
+       optional, o peso 600 (negrito) podia chegar um instante depois do
+       texto normal e ainda causar um pequeno reflow. Resto carrega via
+       fonts.css. crossorigin é obrigatório em preload de fonte, mesmo sendo
+       mesma origem. -->
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/inter-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts.css" />
 
   <!-- As bibliotecas vêm todas do jsDelivr — abrir a conexão cedo economiza ~150ms -->
