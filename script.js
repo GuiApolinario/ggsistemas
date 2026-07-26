@@ -74,34 +74,34 @@ const DEFAULT_SKILLS = [
 
 const DEFAULT_SERVICES = [
   {
-    icon: 'bx-desktop',
-    title: 'Sites e Landing Pages',
-    text: 'Páginas rápidas, otimizadas para SEO e desenhadas para converter visitante em cliente. Do institucional ao one-page de campanha.'
+    icon: 'bx-rocket',
+    title: 'Landing Pages de Alta Conversão',
+    text: 'Páginas de venda para lançamentos, infoprodutos e campanhas. Cada detalhe pensado para transformar o visitante em comprador.'
   },
   {
-    icon: 'bx-cog',
-    title: 'Sistemas Sob Medida',
-    text: 'Sistemas de gestão, painéis administrativos e ferramentas internas construídas exatamente para o processo da sua empresa.'
+    icon: 'bx-buildings',
+    title: 'Sites Institucionais',
+    text: 'A cara profissional da sua empresa, consultório ou escritório na internet. Elegante, confiável e fácil de achar no Google.'
+  },
+  {
+    icon: 'bx-cart-alt',
+    title: 'Lojas Virtuais (E-commerce)',
+    text: 'Venda online 24 horas por dia. Catálogo, carrinho, pagamento e controle de estoque, tudo integrado e simples de gerenciar.'
+  },
+  {
+    icon: 'bx-grid-alt',
+    title: 'Sistemas Web sob Medida',
+    text: 'Painéis, agendamentos, áreas de membros, ERPs e plataformas SaaS construídos exatamente para o jeito que a sua empresa trabalha.'
+  },
+  {
+    icon: 'bx-news',
+    title: 'Blogs e Portais de Conteúdo',
+    text: 'Blogs e portais que atraem visitantes todos os dias e constroem a sua autoridade — otimizados para aparecer no Google.'
   },
   {
     icon: 'bx-bot',
-    title: 'Automações',
-    text: 'Rotinas que eliminam trabalho manual: disparos, relatórios automáticos, integrações entre planilhas, WhatsApp e sistemas.'
-  },
-  {
-    icon: 'bx-target-lock',
-    title: 'Captação de Clientes',
-    text: 'Funis digitais, formulários inteligentes e integração com CRM/WhatsApp para transformar tráfego em oportunidade real de venda.'
-  },
-  {
-    icon: 'bx-plug',
-    title: 'Integrações e APIs',
-    text: 'Conecto sistemas que não conversam entre si. APIs REST, webhooks e integrações com serviços de pagamento e mensageria.'
-  },
-  {
-    icon: 'bx-rocket',
-    title: 'Performance e Manutenção',
-    text: 'Otimização de sites lentos, correção de bugs e suporte contínuo para manter tudo no ar e funcionando.'
+    title: 'Automações e Integrações',
+    text: 'WhatsApp, planilhas, CRM e pagamentos conversando entre si. Menos trabalho manual repetitivo e mais tempo para você vender.'
   }
 ];
 

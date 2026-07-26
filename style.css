@@ -510,7 +510,7 @@ main,.footer{position:relative;z-index:3}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
 
 .hero__title{
-  font-size:clamp(2.4rem,9vw,5.4rem);font-weight:900;line-height:1.02;letter-spacing:-.035em;
+  font-size:clamp(1.95rem,6vw,4.1rem);font-weight:900;line-height:1.06;letter-spacing:-.03em;
   margin-bottom:24px;
 }
 .hero__title .line{display:block;overflow:hidden;padding-bottom:.06em}
@@ -521,7 +521,15 @@ main,.footer{position:relative;z-index:3}
   font-size:clamp(1rem,2.4vw,1.16rem);color:var(--text-dim);font-weight:300;
 }
 
-.hero__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-bottom:64px}
+.hero__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-bottom:16px}
+
+/* Microcopy que ataca a objeção do preço logo abaixo do botão principal */
+.hero__microcopy{
+  display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  margin:0 auto 60px;font-size:.86rem;color:var(--text-mute);
+}
+.hero__microcopy i{color:var(--color-accent,#22c55e);font-size:1.05rem}
+.hero__microcopy b{color:var(--text-dim);font-weight:600}
 
 .hero__stats{
   display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
