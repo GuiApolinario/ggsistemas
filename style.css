@@ -127,7 +127,32 @@
 
 /* ---------------------------------------------------------------- 2. RESET */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px);-webkit-text-size-adjust:100%}
+html{
+  scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px);
+  -webkit-text-size-adjust:100%;
+
+  /* LARGURA DE LEITURA CONGELADA
+     ---------------------------
+     Medindo o vídeo de um celular real, quadro a quadro: com a página
+     PARADA, a borda esquerda do texto ficou fixa e a DIREITA saltou
+     ~15,6px de uma vez, re-quebrando as linhas no meio da leitura
+     (um "carrega" pulou da linha de baixo para a de cima). Fonte e
+     glifos idênticos antes e depois — não era troca de fonte.
+
+     ~15,6px é exatamente a largura de uma barra de rolagem clássica.
+     Quando ela aparece ou some, a coluna de texto muda de largura e o
+     parágrafo inteiro se reorganiza. Estas duas linhas eliminam isso:
+
+       overflow-y:scroll ..... a barra vertical existe SEMPRE, então
+                               nunca há o momento em que ela "some"
+       scrollbar-gutter ...... reserva a canaleta de forma estável,
+                               inclusive quando a barra é sobreposta
+
+     Juntas, a largura disponível para o texto passa a ser constante do
+     primeiro ao último segundo. */
+  overflow-y:scroll;
+  scrollbar-gutter:stable;
+}
 body{
   font-family:'Inter','Inter Fallback',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   background:var(--bg-900);
@@ -139,6 +164,12 @@ body{
 /* `clip` corta igual ao `hidden` mas NÃO cria um container de rolagem —
    sem isso o pin (scroll lateral) do ScrollTrigger quebra. */
 @supports (overflow:clip){ body{overflow-x:clip} }
+/* Trava de rolagem (menu mobile e modais). Agora que o <html> declara
+   `overflow-y:scroll`, é ELE quem rola: travar só o <body> deixaria de
+   segurar a página. O seletor :has cobre os navegadores atuais e a regra
+   no <body> segue valendo para os antigos, onde o overflow do body ainda
+   se propaga para a viewport. */
+html:has(body.is-locked){overflow:hidden}
 body.is-locked{overflow:hidden}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
@@ -585,7 +616,13 @@ main,.footer{position:relative;z-index:3}
 .about__code-file{margin-left:6px;font-size:.72rem;color:#64748b;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
 
 .about__code-body{
-  position:relative;padding:20px 22px 24px;overflow-x:auto;
+  /* overflow-y explícito: declarar só `overflow-x:auto` faz o navegador
+     promover o eixo Y para `auto` junto (regra do CSS), e o painel virava
+     um contêiner de rolagem vertical sem querer — no vídeo do celular ele
+     aparece com a primeira linha do código cortada ao meio e uma barra
+     lateral. Travando em `hidden`, o painel volta a mostrar o código
+     inteiro e deixa de poder exibir/esconder uma barra vertical. */
+  position:relative;padding:20px 22px 24px;overflow-x:auto;overflow-y:hidden;
   font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
   font-size:.82rem;line-height:1.55;white-space:pre;
 }
