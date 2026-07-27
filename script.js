@@ -49,6 +49,32 @@ const CONFIG = {
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (REDUCED) document.body.classList.add('no-motion');
 
+/* LEITURA ESTÁVEL — nenhuma animação pode DESLOCAR texto no celular.
+   -----------------------------------------------------------------
+   Num monitor grande, deslizar um bloco 56px ao entrar na tela é um efeito
+   discreto. Num celular é outra história:
+
+     • a tela é curta, e 56px representam ~6% dela;
+     • a coluna é estreita, então um deslocamento horizontal empurra a
+       linha inteira e a leitura "escorrega" de lado;
+     • os reveals disparam com o elemento JÁ VISÍVEL ('top 88%'), ou seja,
+       a animação acontece com o texto embaixo dos olhos de quem lê;
+     • o parallax do hero é preso à rolagem (scrub), então o título e o
+       subtítulo se mexem SEM PARAR enquanto o dedo arrasta.
+
+   Somado, é exatamente a queixa que chegou: "as letras ficam mudando de
+   lugar". Em tela de toque ou estreita, portanto, as entradas viram fade
+   puro (só opacidade) e o parallax do hero é desligado — o texto aparece
+   suavemente, mas nunca sai do lugar. No desktop nada muda.
+
+   Função (e não constante) porque o dispositivo pode ser girado: o HScroll
+   reconstrói as animações a cada mudança de largura e precisa da resposta
+   atualizada. */
+const leituraEstavel = () =>
+     REDUCED
+  || window.matchMedia('(pointer: coarse)').matches
+  || window.innerWidth < 1024;
+
 const $  = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
@@ -805,14 +831,18 @@ const HScroll = {
       return;
     }
 
-    gsap.set(items, { opacity: 0, y: 46, scale: .94 });
+    // No celular os cards apenas surgem. Deslizar 46px e ainda escalar de
+    // .94 a 1 muda o TAMANHO das letras durante a animação — é o efeito
+    // mais desconfortável de todos para quem já está lendo o card.
+    const estatico = leituraEstavel();
+
+    gsap.set(items, estatico ? { opacity: 0 } : { opacity: 0, y: 46, scale: .94 });
 
     const stop = inView(section, () => {
-      gsap.to(items, {
-        opacity: 1, y: 0, scale: 1,
-        duration: .8, ease: 'power3.out', stagger: .07,
-        clearProps: 'transform'
-      });
+      gsap.to(items, estatico
+        ? { opacity: 1, duration: .5, ease: 'power2.out', stagger: .05 }
+        : { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'power3.out', stagger: .07, clearProps: 'transform' }
+      );
     }, { amount: 0.1 });
 
     (this.watchers ??= new Map()).set(section.id, stop);
@@ -1505,21 +1535,28 @@ const Anim = {
   heroIntro() {
     if (REDUCED || !window.gsap) return;
 
+    const estatico = leituraEstavel();
+    // No celular o título e o subtítulo só surgem (fade); no desktop
+    // continuam subindo. `y: 0` mantém a mesma estrutura de timeline sem
+    // deslocar nada.
+    const sobe = px => (estatico ? 0 : px);
+
     const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
 
-    tl.from('#heroGreet', { y: 20, opacity: 0, duration: .8 })
+    tl.from('#heroGreet', { y: sobe(20), opacity: 0, duration: .8 })
       // As linhas do título sobem "de dentro" do overflow hidden
       .from('.hero__title .line__inner', {
-        yPercent: 115, opacity: 0, duration: 1.1, stagger: .12
+        yPercent: sobe(115), opacity: 0, duration: 1.1, stagger: .12
       }, '-=.45')
-      .from('.hero__subtitle', { y: 26, opacity: 0, duration: .9 }, '-=.7')
+      .from('.hero__subtitle', { y: sobe(26), opacity: 0, duration: .9 }, '-=.7')
       // clearProps: os botões têm transition:transform (hover + efeito
       // magnético) — sem limpar o transform inline que o GSAP deixa para
       // trás, essa transition "briga" com o tween da entrada e o botão
       // fica preso a meio caminho, deslocado do lugar certo.
-      .from('.hero__actions .btn', { y: 22, opacity: 0, duration: .7, stagger: .1, clearProps: 'transform' }, '-=.6')
-      .from('.hero__stats', { y: 30, opacity: 0, duration: .8 }, '-=.5')
+      .from('.hero__actions .btn', { y: sobe(22), opacity: 0, duration: .7, stagger: .1, clearProps: 'transform' }, '-=.6')
+      .from('.hero__stats', { y: sobe(30), opacity: 0, duration: .8 }, '-=.5')
       .from('.hero__scroll', { opacity: 0, duration: .6 }, '-=.3')
+      // A navbar não é texto de leitura corrida — pode continuar descendo.
       .from('.navbar', { y: -80, opacity: 0, duration: .9 }, 0);
 
     // Parallax sutil: só desloca, não desmaia mais o texto. Antes também
@@ -1527,7 +1564,12 @@ const Anim = {
     // ScrollTrigger e a posição real da rolagem (comum ao voltar pro topo
     // depois de descer) deixava o texto preso semitransparente, difícil
     // de ler, até recarregar a página.
-    if (window.ScrollTrigger) {
+    // No celular esse parallax é o pior ofensor: preso à rolagem (scrub),
+    // ele arrasta o título e o subtítulo 40px PARA SEMPRE enquanto o dedo
+    // desliza — o texto literalmente não para de se mexer durante a
+    // leitura da primeira tela. Fica só no desktop, onde o mouse rola em
+    // saltos e a tela é alta o bastante para o efeito passar despercebido.
+    if (window.ScrollTrigger && !estatico) {
       gsap.to('.hero__content', {
         y: -40, ease: 'none',
         scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
@@ -1545,6 +1587,10 @@ const Anim = {
       return;
     }
 
+    // No celular o texto não desliza: aparece no lugar definitivo (ver
+    // leituraEstavel, no topo do arquivo).
+    const estatico = leituraEstavel();
+
     items.forEach(el => {
       el.classList.add('is-revealed');
       const dir   = el.dataset.reveal || 'up';
@@ -1552,14 +1598,19 @@ const Anim = {
 
       // Estado inicial conforme a direção pedida em data-reveal
       const from = { opacity: 0 };
-      if (dir === 'up')    from.y = 56;
-      if (dir === 'left')  from.x = -56;
-      if (dir === 'right') from.x = 56;
+      if (!estatico) {
+        if (dir === 'up')    from.y = 56;
+        if (dir === 'left')  from.x = -56;
+        if (dir === 'right') from.x = 56;
+      }
+
+      // Sem x/y no destino quando estático: assim o GSAP nem chega a
+      // escrever um transform no elemento.
+      const to = estatico ? { opacity: 1 } : { opacity: 1, x: 0, y: 0, clearProps: 'transform' };
 
       gsap.fromTo(el, from, {
-        opacity: 1, x: 0, y: 0,
-        duration: .95, ease: 'power3.out', delay,
-        clearProps: 'transform',
+        ...to,
+        duration: estatico ? .5 : .95, ease: 'power3.out', delay,
         // once:true é o que garante "só uma vez": toggleActions sozinho não
         // impede o GSAP de tocar de novo ao re-entrar na área do trigger —
         // rolar um pouco pra cima e descer de novo bastava pra disparar a
@@ -1591,10 +1642,19 @@ const Anim = {
     const grid = $('#skillsGrid');
     if (!grid || REDUCED || !window.anime) return;
 
-    anime.set('.skill', { opacity: 0, translateY: 34, scale: .92 });
+    // Mesma regra dos demais: no celular, só opacidade (ver leituraEstavel).
+    const estatico = leituraEstavel();
+
+    anime.set('.skill', estatico ? { opacity: 0 } : { opacity: 0, translateY: 34, scale: .92 });
 
     inView(grid, () => {
-      anime({
+      anime(estatico ? {
+        targets: '.skill',
+        opacity: [0, 1],
+        duration: 500,
+        delay: anime.stagger(40, { grid: [4, 3], from: 'first' }),
+        easing: 'linear'
+      } : {
         targets: '.skill',
         opacity: [0, 1],
         translateY: [34, 0],
