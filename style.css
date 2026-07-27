@@ -1138,6 +1138,10 @@ body.is-editing .admin-only{display:flex}
 }
 @media (max-width:1023px){
   .h-track,.reveal{will-change:auto}
+  /* Leitura estável no celular: as linhas do painel de código também
+     surgem no lugar definitivo, sem deslizar de lado. É o complemento
+     em CSS do que o script.js faz com os textos (ver leituraEstavel). */
+  .about__code-line{transform:none}
 }
 
 /* -------------------------------------------------------------- MOBILE */
