@@ -967,6 +967,8 @@ body.is-editing .project__admin{display:flex}
   padding-top:28px;border-top:1px solid var(--stroke);
   font-size:.83rem;color:var(--text-mute);
 }
+.footer__bottom a{text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--stroke)}
+.footer__bottom a:hover{color:var(--text);text-decoration-color:currentColor}
 
 /* ------------------------------------------------- 15. WHATSAPP FLUTUANTE */
 .whatsapp-float{

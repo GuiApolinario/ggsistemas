@@ -62,10 +62,10 @@
        configurar cabeçalhos customizados, então essa é a proteção possível aqui. -->
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
-    script-src 'self' https://cdn.jsdelivr.net 'sha256-QUsXpDoX/1qAkLjZPA7ekWtUsc5dLrOE+ZwXdVOUqsc=';
+    script-src 'self' https://cdn.jsdelivr.net 'sha256-jb7q3u/Fiqr+FL7oQvq3xF46knFqN459G2B8YSMj448=';
     style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
     font-src 'self' https://cdn.jsdelivr.net;
-    img-src 'self' data: https:;
+    img-src 'self' data:;
     connect-src 'self' https://cdn.jsdelivr.net https://nhwjkaayifqjjohijrub.supabase.co;
     object-src 'none';
     base-uri 'self';
@@ -428,10 +428,16 @@
             </a>
           </li>
           <li class="reveal" data-reveal="up" data-delay=".1">
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=guilhermeapolinario1001@gmail.com&su=Contato%20via%20site"
+            <!-- E-mail montado em JS a partir de data-mail-user/domain (ver
+                 montarEmailContato() em script.js) em vez de texto puro aqui:
+                 dificulta a raspagem automatizada por regex de e-mail no
+                 HTML bruto, sem esconder nada de quem realmente visita o
+                 site. O WhatsApp continua em texto puro de propósito — é o
+                 canal principal e precisa abrir num toque só. -->
+            <a href="#" id="emailContactLink" data-mail-user="guilhermeapolinario1001" data-mail-domain="gmail.com"
                target="_blank" rel="noopener" class="contact-card" data-magnetic data-tilt>
               <i class="bx bx-envelope"></i>
-              <div><span>E-mail</span><strong data-edit="email">guilhermeapolinario1001@gmail.com</strong></div>
+              <div><span>E-mail</span><strong data-edit="email"></strong></div>
             </a>
           </li>
           <li class="reveal" data-reveal="up" data-delay=".2">
@@ -444,7 +450,7 @@
       </div>
 
       <div class="footer__bottom">
-        <p>© <span id="year"></span> GG Sistemas. Todos os direitos reservados.</p>
+        <p>© <span id="year"></span> GG Sistemas. Todos os direitos reservados. · <a href="privacidade.html">Política de Privacidade</a></p>
       </div>
 
     </div>
@@ -577,17 +583,25 @@
   <script src="supabase-config.js"></script>
 
   <!-- Módulos ESM: Three.js (3D) e Motion One (micro-interações).
+       Auto-hospedados em vendor/ — import map não tem mecanismo de
+       `integrity`, então essas duas libs dependiam só do HTTPS/reputação do
+       CDN, sem a trava criptográfica que protege GSAP/ScrollTrigger/anime.js
+       acima. Servindo do próprio domínio, ficam sob a mesma CSP (script-src
+       'self') e o navegador nem chega a fazer requisição pra fora pra buscá-
+       las. vendor/motion.js é o pacote 'motion' reduzido só à função
+       inView() (único export usado no script.js), empacotado com esbuild.
+
        Import map externo (src=) não é suportado em todo navegador ainda —
        ficou inline de propósito; por isso a CSP libera esse bloco específico
        por hash (em vez de 'unsafe-inline' geral pra todo script inline).
-       IMPORTANTE: se este bloco mudar (trocar versão do three/motion),
-       o hash 'sha256-...' no script-src da CSP acima também precisa mudar,
-       senão o navegador passa a bloquear o import map e o site quebra. -->
+       IMPORTANTE: se este bloco mudar, o hash 'sha256-...' no script-src da
+       CSP acima também precisa mudar, senão o navegador bloqueia o import
+       map e o site quebra. -->
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "motion": "https://cdn.jsdelivr.net/npm/motion@10.18.0/+esm"
+      "three": "./vendor/three.module.js",
+      "motion": "./vendor/motion.js"
     }
   }
   </script>
