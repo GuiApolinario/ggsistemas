@@ -26,22 +26,17 @@ const CONFIG = {
   whatsapp: '5515997365401',
   storageKey: 'gag_portfolio_content_v1',
   authKey:    'gag_portfolio_session',
-  /* Credenciais da área de edição.
-
-     COM Supabase configurado (ver supabase-config.js): o login é validado NO
-     SERVIDOR via Supabase Auth, e as edições valem para todos os visitantes.
-
-     SEM Supabase: cai no modo local — compara o hash SHA-256 abaixo e as
-     edições ficam só neste navegador. É uma trava de conveniência, NÃO é
-     segurança: o hash está visível no código e uma senha curta se quebra
-     rápido. Não reutilize essa senha em nada importante. */
+  /* Credenciais da área de edição. O login é sempre validado NO SERVIDOR via
+     Supabase Auth (ver supabase-config.js) — sem Supabase configurado, a
+     edição fica desativada, em vez de cair num modo local com senha fraca
+     fixa no código. Existiu um fallback assim, mas guardava o hash SHA-256
+     de uma senha de 4 caracteres direto no bundle público: qualquer um lendo
+     o JavaScript do site tinha o alvo pronto para quebrar offline, e com o
+     Supabase já em produção esse caminho nunca mais era usado de verdade —
+     só sobrava como risco sem benefício. */
   auth: {
-    // Qualquer um destes serve como usuário
-    logins: ['guilhermeapolinario1001@gmail.com', 'Z750'],
     // E-mail usado no Supabase Auth (precisa existir em Authentication → Users)
-    email: 'guilhermeapolinario1001@gmail.com',
-    // SHA-256 de "Z750" — usado apenas no modo local
-    passHash: '31d35419ac430d612dc8a9e93d188bad46eb75d7c76dbff92148b908f4373bae'
+    email: 'guilhermeapolinario1001@gmail.com'
   }
 };
 
@@ -1726,11 +1721,6 @@ function refreshTriggers() {
    7. AUTENTICAÇÃO + MODO EDIÇÃO
    ========================================================================== */
 
-async function sha256(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
 const Editor = {
   init() {
     const modal   = $('#loginModal');
@@ -1775,29 +1765,26 @@ const Editor = {
       const user = $('#loginEmail').value.trim().toLowerCase();
       const pass = $('#loginPass').value;
 
-      // Aceita o e-mail OU o usuário curto
-      const usuarioValido = CONFIG.auth.logins.some(l => l.toLowerCase() === user);
+      if (!Remote.enabled) {
+        recusar('Edição indisponível: Supabase não está configurado neste ambiente.');
+        return;
+      }
+
       let ok = false;
 
-      if (usuarioValido) {
-        if (Remote.enabled) {
-          // Validação REAL no servidor (Supabase Auth)
-          btn.disabled = true;
-          btn.textContent = 'Entrando…';
-          const r = await Remote.signIn(CONFIG.auth.email, pass);
-          btn.disabled = false;
-          btn.textContent = 'Entrar';
+      if (user === CONFIG.auth.email.toLowerCase()) {
+        // Validação REAL no servidor (Supabase Auth) — única via de login.
+        btn.disabled = true;
+        btn.textContent = 'Entrando…';
+        const r = await Remote.signIn(CONFIG.auth.email, pass);
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
 
-          if (r.reason === 'network') {
-            recusar('Sem conexão com o servidor. Tente novamente.');
-            return;
-          }
-          ok = r.ok;
-        } else {
-          // Modo local: compara o hash SHA-256
-          try { ok = (await sha256(pass)) === CONFIG.auth.passHash; }
-          catch { ok = false; }   // sem crypto.subtle (http://): nega
+        if (r.reason === 'network') {
+          recusar('Sem conexão com o servidor. Tente novamente.');
+          return;
         }
+        ok = r.ok;
       }
 
       if (ok) {
@@ -1805,12 +1792,7 @@ const Editor = {
         sessionStorage.setItem(CONFIG.authKey, '1');
         close();
         this.enable();
-
-        if (Remote.enabled) {
-          toast('Modo edição ativado — suas alterações valem para todos os visitantes.');
-        } else {
-          toast('Modo edição LOCAL — as alterações ficam só neste navegador.');
-        }
+        toast('Modo edição ativado — suas alterações valem para todos os visitantes.');
       } else {
         falhas++;
         if (falhas >= 5) {
@@ -2356,6 +2338,24 @@ function toast(message) {
 }
 
 
+/* Remonta o link de e-mail a partir de data-mail-user/data-mail-domain (ver
+   index.html) em vez de deixar o endereço como texto puro no HTML servido —
+   dificulta a raspagem automática por regex de e-mail sem afetar quem
+   realmente visita o site. Roda depois de Store.apply(): se o admin já
+   tiver sobrescrito o texto exibido, respeita a escolha dele e só completa
+   o href; sem override, preenche o texto padrão também. */
+function montarEmailContato() {
+  const link = $('#emailContactLink');
+  const { mailUser: user, mailDomain: domain } = link?.dataset || {};
+  if (!link || !user || !domain) return;
+
+  const endereco = `${user}@${domain}`;
+  link.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(endereco)}&su=Contato%20via%20site`;
+
+  const texto = $('[data-edit="email"]', link);
+  if (texto && !texto.textContent.trim()) texto.textContent = endereco;
+}
+
 /* ==========================================================================
    9. BOOT
    ========================================================================== */
@@ -2376,6 +2376,7 @@ async function boot() {
   await Remote.init();   // define se o site roda em modo global ou local
   await Store.load();
   Store.apply();
+  montarEmailContato();
 
   renderSkills();
   renderServices();
