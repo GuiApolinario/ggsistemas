@@ -397,6 +397,20 @@ main,.footer{position:relative;z-index:3}
   --btn-pad:13px 26px;
   position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;
   padding:var(--btn-pad);border-radius:999px;
+  /* Trava de segurança: nenhum botão pode ficar mais largo que o espaço que
+     tem. Sem isso, `white-space:nowrap` faz o botão exigir a largura inteira
+     do texto e transbordar o contêiner — e como a faixa de CTA tem
+     `overflow:hidden`, o transbordo era CORTADO (o texto sumia pela borda).
+     Acontecia em telas de 360px ou menos, que são muito comuns. */
+  max-width:100%;
+  /* E o inverso, que cortava o MESMO botão no desktop: como item de flex
+     (a faixa de CTA vira `flex-direction:row` em telas largas), um elemento
+     com `overflow` diferente de `visible` tem tamanho mínimo automático ZERO
+     — ou seja, o navegador pode espremê-lo abaixo do próprio texto. Com
+     `flex-shrink:0` ele passa a defender a largura do conteúdo; quando não
+     couber mesmo, o `max-width` acima é que limita, e no celular o texto
+     quebra em vez de sumir. */
+  flex-shrink:0;
   font-size:.94rem;font-weight:600;letter-spacing:.01em;white-space:nowrap;
   cursor:pointer;overflow:hidden;isolation:isolate;
   transition:transform var(--t) var(--ease),box-shadow var(--t) var(--ease),
@@ -585,6 +599,16 @@ main,.footer{position:relative;z-index:3}
 
 /* ---------------------------------------------------------------- 9. SOBRE */
 .about{display:grid;gap:48px;align-items:center}
+/* Itens de grid têm tamanho mínimo automático = min-content, ou seja, se
+   recusam a encolher abaixo do próprio conteúdo. O painel de código usa
+   `white-space:pre`, então as linhas mais longas empurravam a COLUNA INTEIRA
+   para ~373px — mais larga que a tela num celular de 320/360px. O resultado
+   não era barra de rolagem (o body tem `overflow-x:clip`), era conteúdo
+   cortado na borda direita: foi o que decepou o texto do botão do WhatsApp.
+   Com `min-width:0` a coluna volta a respeitar a tela, e o código passa a
+   rolar na horizontal dentro do próprio painel, que é o comportamento
+   pretendido (ele já tem `overflow-x:auto`). */
+.about > *{min-width:0}
 
 .about__code-wrap{
   position:relative;max-width:440px;margin-inline:auto;
@@ -938,10 +962,20 @@ body.is-editing .project__admin{display:flex}
 }
 .footer__top{display:grid;gap:36px;padding-bottom:36px}
 .footer__brand{display:flex;align-items:center;gap:14px}
+/* Mesmo motivo do `.about > *` (ver seção "Sobre"): itens de grid/flex não
+   encolhem abaixo do próprio min-content por padrão, e o nome da empresa
+   somado à linha "Sites, Lojas Virtuais e Sistemas sob medida" empurrava o
+   bloco para 314px numa tela de 320px — vazando pela borda direita. */
+.footer__top > *,
+.footer__brand > *{min-width:0}
 .footer__brand strong{display:block;font-size:1rem}
 .footer__brand span{font-size:.83rem;color:var(--text-mute)}
 
 .footer__contacts{display:grid;gap:12px}
+/* Os <li> também são itens de grid e herdam o mesmo tamanho mínimo
+   automático — sem isto, o cartão do e-mail (o texto mais comprido)
+   vazava a tela em telas de 320px. */
+.footer__contacts > *{min-width:0}
 .contact-card{
   display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:var(--radius-sm);
   border:1px solid var(--stroke);background:var(--surface);height:100%;box-sizing:border-box;
@@ -1237,6 +1271,17 @@ body.is-editing .admin-only{display:flex}
 
   .cta-band{padding-bottom:68px}
   .cta-band__inner{padding:34px 22px}
+
+  /* Botões grandes no celular: menos respiro lateral e, se ainda assim o
+     texto não couber numa linha, ele QUEBRA em vez de ser cortado. É o par
+     necessário do `max-width:100%` lá em cima — sem soltar o nowrap, o
+     texto só ficaria espremido contra a borda. */
+  .btn--lg{--btn-pad:14px 22px;font-size:.95rem}
+  .btn{white-space:normal;text-align:center}
+  /* O CTA principal ocupa a largura toda: alvo de toque maior e some a
+     chance de sobrar um botão desalinhado no meio da faixa. */
+  .cta-band .btn--lg,
+  .hero__actions .btn{width:100%}
 
   .contact-card{padding:14px 16px}
   .contact-card strong{font-size:.85rem;word-break:break-word}
