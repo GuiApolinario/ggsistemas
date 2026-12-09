@@ -1,38 +1,55 @@
 /* ============================================================================
-   Fonte Inter — AUTO-HOSPEDADA (mesmo domínio), em vez de Google Fonts.
+   Fontes — Geist (texto) e Geist Mono (código), AUTO-HOSPEDADAS.
    ----------------------------------------------------------------------------
-   Motivo: quando a fonte vinha do Google, ela chegava DEPOIS da primeira
-   pintura (round-trip pra fonts.googleapis.com + fonts.gstatic.com). Cada peso
-   (300–900) é um arquivo separado e chegava num momento diferente; a cada um
-   que chegava, o texto era re-renderizado e as linhas quebravam de outro jeito
-   — o texto "pulava" durante a leitura, principalmente no celular em 4G.
+   Arquivos variáveis (um só arquivo cobre todos os pesos), subset "latin" —
+   cobre todo o português (á à â ã ç é ê í ó ô õ ú…). Licença OFL em
+   fonts/LICENSE-Geist.txt.
 
-   Aqui os arquivos são servidos do próprio site (mesma origem, com preload no
-   <head>), então chegam junto com a página. E `font-display: optional` garante
-   que, se mesmo assim algum peso atrasar, o navegador NÃO troca a fonte no meio
-   da leitura: usa o fallback por toda a visita (sem pulo) e deixa a Inter no
-   cache pra próxima vez.
-
-   Subset "latin" = cobre todo o português (á à â ã ç é ê í ó ô õ ú...).
+   `font-display: optional` continua de propósito (decisão do site anterior,
+   motivada por bug real de texto "pulando" na leitura no celular): se a fonte
+   não chegar no primeiro instante, o navegador usa o fallback durante a visita
+   inteira, sem trocar no meio da leitura, e deixa a Geist no cache para a
+   próxima. Com preload no <head> e arquivos de ~25 KB, quase sempre chega.
    ============================================================================ */
 
-@font-face{font-family:'Inter';font-style:normal;font-weight:300;font-display:optional;src:url('fonts/inter-latin-300-normal.woff2') format('woff2')}
-@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:optional;src:url('fonts/inter-latin-400-normal.woff2') format('woff2')}
-@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:optional;src:url('fonts/inter-latin-500-normal.woff2') format('woff2')}
-@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:optional;src:url('fonts/inter-latin-600-normal.woff2') format('woff2')}
-@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:optional;src:url('fonts/inter-latin-700-normal.woff2') format('woff2')}
-@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:optional;src:url('fonts/inter-latin-800-normal.woff2') format('woff2')}
-@font-face{font-family:'Inter';font-style:normal;font-weight:900;font-display:optional;src:url('fonts/inter-latin-900-normal.woff2') format('woff2')}
-
-/* Fallback com MÉTRICAS ajustadas pra bater com a Inter. Se a Inter não
-   estiver pronta a tempo (conexão ruim + font-display:optional), o texto usa
-   este fallback — que ocupa quase exatamente o mesmo espaço da Inter, então
-   não há re-quebra de linha perceptível. É a mesma técnica do next/font. */
 @font-face{
-  font-family:'Inter Fallback';
-  src:local('Arial');
-  ascent-override:90.00%;
-  descent-override:22.43%;
-  line-gap-override:0.00%;
-  size-adjust:107.64%;
+  font-family:'Geist';
+  font-style:normal;
+  font-weight:100 900;
+  font-display:optional;
+  src:url('fonts/geist-latin-wght-normal.woff2') format('woff2-variations'),
+      url('fonts/geist-latin-wght-normal.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face{
+  font-family:'Geist Mono';
+  font-style:normal;
+  font-weight:100 900;
+  font-display:optional;
+  src:url('fonts/geist-mono-latin-wght-normal.woff2') format('woff2-variations'),
+      url('fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* Fallbacks com MÉTRICAS ajustadas para ocupar o mesmo espaço da Geist
+   (calculadas a partir dos próprios arquivos: largura média de um texto em
+   português e ascendente/descendente). Mesma técnica do next/font — se o
+   fallback for usado, as linhas quebram praticamente nos mesmos pontos. */
+@font-face{
+  font-family:'Geist Fallback';
+  src:local('Arial'),local('Helvetica'),local('Liberation Sans');
+  size-adjust:103.48%;
+  ascent-override:97.12%;
+  descent-override:28.51%;
+  line-gap-override:0%;
+}
+
+@font-face{
+  font-family:'Geist Mono Fallback';
+  src:local('Courier New'),local('Liberation Mono'),local('Menlo');
+  size-adjust:100%;
+  ascent-override:100.5%;
+  descent-override:29.5%;
+  line-gap-override:0%;
 }
