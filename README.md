@@ -19,7 +19,7 @@ tudo o que dá para criar e chama no WhatsApp.
 | 1 | **Hero** | Conversa no estilo WhatsApp: o cliente digita, envia (✓ → ✓✓ azul), a GG fica "digitando…" e responde "Deixa comigo! 🚀". Abaixo, título, subtítulo e o botão para o WhatsApp. | `css/hero.css`, `js/secoes/hero.js` |
 | 2 | **Por trás do código** | Transição cinematográfica sincronizada com a rolagem: a câmera atravessa um universo 3D de janelas de código sendo escritas (HTML, CSS, TypeScript, terminal, IA, API, SQL, Kotlin) até o site "ir ao ar". Só visual. | `css/codigo.css`, `js/secoes/codigo.js`, `js/dados/codigos.js` |
 | 3 | **Projetos** | Projetos reais com capturas reais, molduras de navegador/app, inclinação 3D, "passeio" pela página inteira e galeria. | `css/projetos.css`, `js/secoes/projetos.js`, `js/dados/projetos.js` |
-| 4 | **O que dá para criar** | Campo "Quero criar ___" + 12 exemplos clicáveis; a escolha (ou o texto digitado) vira a mensagem do WhatsApp. | `css/solucoes.css`, `js/secoes/solucoes.js` |
+| 4 | **O que dá para criar** | Campo "Quero criar ___" (fixo no alto durante a rolagem; no celular, embaixo) e 12 exemplos clicáveis em layout bento: IA personalizada em destaque com uma rede neural animada, cartões com miniaturas e chips. A escolha (ou o texto digitado) vira a mensagem do WhatsApp. | `css/solucoes.css`, `js/secoes/solucoes.js` |
 | 5 | **Contato** | Chamada final com globo em wireframe (canvas 2D) e os dois botões. | `css/contato.css`, `js/secoes/contato.js`, `js/fx/globo.js` |
 
 ---
@@ -32,7 +32,7 @@ tudo o que dá para criar e chama no WhatsApp.
 ├── privacidade.html      # Política de Privacidade (LGPD)
 ├── 404.html              # Página de endereço inexistente (GitHub Pages)
 ├── css/
-│   ├── base.css          # Cores, tipografia, botões, navegação, rodapé
+│   ├── base.css          # Cores, tipografia, botões, navegação, rodapé (meteoros)
 │   ├── hero.css · codigo.css · projetos.css · solucoes.css · contato.css
 │   └── admin.css         # Só carrega no modo de edição
 ├── js/
@@ -109,8 +109,10 @@ Coloque as imagens em `assets/projetos/` seguindo o padrão de
 - O `index.html` também traz os links completos (`wa.me/5515997365401?text=…`)
   para funcionarem **sem JavaScript** — ao trocar o número, procure e substitua
   `5515997365401` em todo o projeto.
-- Os 12 exemplos da seção 4 ficam no `index.html`, em `<ul class="possib">`.
-  Cada botão tem um `data-frase`, o trecho que entra em "Quero criar ___".
+- Os 12 exemplos da seção 4 ficam no `index.html`, dentro de `<div class="ideias">`:
+  o cartão da IA personalizada (`.ia`), os cartões (`.ideias__cartoes`) e os
+  chips (`.ideias__chips`). Cada botão tem um `data-frase`, o trecho que entra
+  em "Quero criar ___".
 
 ---
 
@@ -166,14 +168,15 @@ trocar imagens e adicionar, editar ou remover projetos. As alterações valem
 - Sem bibliotecas de animação: um único laço de `requestAnimationFrame` para a
   rolagem, `IntersectionObserver` para as entradas e CSS 3D (`transform`) para
   a profundidade — nada de WebGL.
-- Primeira visita ≈ 250 KB (antes da compressão do GitHub Pages), sem layout
+- Primeira visita ≈ 285 KB (antes da compressão do GitHub Pages), sem layout
   shift; o maior texto da primeira dobra é pintado já no primeiro quadro.
 - Imagens WebP em dois tamanhos (`srcset`), carregadas sob demanda.
 - O SDK do Supabase (~220 KB) só é baixado quando o admin faz login; visitantes
   leem o conteúdo com uma chamada REST simples e ganham uma cópia local para a
   próxima visita abrir mais rápido.
-- Efeitos pausam fora da tela (globo, universo de código) e na aba em segundo
-  plano.
+- Efeitos pausam fora da tela (globo, universo de código, rede da IA, meteoros
+  do rodapé) e na aba em segundo plano. A rede da IA e os meteoros animam só
+  `transform` e `opacity`, que a GPU compõe sem pesar na rolagem.
 
 ---
 

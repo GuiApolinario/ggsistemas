@@ -2,7 +2,8 @@
    Seção 4 — Sua imaginação é o limite
    ----------------------------------------------------------------------------
    O campo "Quero criar ___" mostra exemplos sendo digitados; escolher uma das
-   possibilidades preenche o campo, e qualquer texto vira a mensagem pronta do
+   possibilidades (o cartão da IA, os cartões ou os chips: todos .poss com
+   data-frase) preenche o campo, e qualquer texto vira a mensagem pronta do
    WhatsApp. Funciona sem JS (o botão leva ao WhatsApp com uma mensagem
    padrão; o formulário envia o texto digitado).
    ============================================================================ */
@@ -17,8 +18,8 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 const EXEMPLOS = [
   'um site institucional',
   'uma loja virtual',
+  'uma IA personalizada',
   'um aplicativo Android',
-  'uma inteligência artificial',
   'um agente de IA para atendimento',
   'um sistema de gestão',
   'um dashboard com meus números',
@@ -33,10 +34,24 @@ export function iniciarSolucoes() {
   const input = $('.prompt__input', secao);
   const fantasma = $('.prompt__fantasma', secao);
   const enviar = $('.prompt__enviar', secao);
-  const botoes = $$('.poss', secao);
+  const botoes = $$('.poss[data-frase]', secao);
+  const ia = $('.ia', secao);
   if (!form || !input || !enviar) return;
 
-  realce($('.possib', secao), '.poss');
+  realce($('.ideias__bento', secao), '.ia, .poss--cartao');
+
+  // A rede neural do cartão da IA só se mexe enquanto está na tela
+  if (ia && !reduzMovimento()) quandoVisivel(ia, v => ia.classList.toggle('is-ativo', v), '0px');
+
+  // Campo preso no alto (computador): acende a faixa escura atrás dele.
+  // O CSS prende a barra 1px acima da borda observada; preso = cortado em cima.
+  const barra = $('.criar__barra', secao);
+  if (barra && 'IntersectionObserver' in window) {
+    const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 68;
+    new IntersectionObserver(([e]) => {
+      barra.classList.toggle('is-preso', e.intersectionRatio < 1 && e.boundingClientRect.top < e.rootBounds.top + 1);
+    }, { rootMargin: `-${nav + 14}px 0px 0px 0px`, threshold: [0, 1] }).observe(barra);
+  }
 
   let digitacao = 0;                               // invalida digitações em andamento
 
@@ -87,6 +102,18 @@ export function iniciarSolucoes() {
     void enviar.offsetWidth;                       // reinicia a animação
     enviar.classList.add('is-pulso');
   }));
+
+  /* ---------- "Outra ideia? Escreva a sua" ---------- */
+  $('.poss-outra', secao)?.addEventListener('click', () => {
+    // Limpa uma escolha anterior (o texto dela veio do botão, não da pessoa)
+    if (botoes.some(b => b.getAttribute('aria-pressed') === 'true')) {
+      digitacao++;
+      botoes.forEach(o => o.setAttribute('aria-pressed', 'false'));
+      input.value = '';
+      atualizar();
+    }
+    input.focus();
+  });
 
   atualizar();
 

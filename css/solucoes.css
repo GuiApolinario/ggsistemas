@@ -1,7 +1,8 @@
 /* ============================================================================
    Seção 4 — Sua imaginação é o limite
    Um campo "Quero criar ___" (como o de um assistente de IA) + 12 exemplos
-   clicáveis. A escolha (ou o texto digitado) vira a mensagem do WhatsApp.
+   clicáveis em bento: IA personalizada em destaque, quatro cartões médios e
+   chips. A escolha (ou o texto digitado) vira a mensagem do WhatsApp.
    Comportamento em js/secoes/solucoes.js; brilho que segue o cursor em
    js/fx/realce.js.
    ============================================================================ */
@@ -18,10 +19,11 @@
 .solucoes .cabeca{margin-bottom:clamp(36px,5vw,56px)}
 
 /* ---------- O campo ---------- */
+.criar__barra{position:relative;margin-bottom:clamp(28px,4vw,44px)}
 .prompt{
   position:relative;
   max-width:880px;
-  margin:0 auto clamp(28px,4vw,44px);
+  margin:0 auto;
   padding:10px;
   border-radius:24px;
   background:linear-gradient(180deg,rgba(17,25,39,.92),rgba(10,15,25,.92));
@@ -122,29 +124,272 @@
 }
 @media (hover:none){.prompt__tecla{display:none}}
 
-/* ---------- As possibilidades ---------- */
-.possib{
+/* ---------- As possibilidades: composição em bento ----------
+   Em vez de uma grade de 12 cartões iguais, três níveis de destaque:
+   IA personalizada (cartão grande, com a rede neural), quatro cartões médios
+   e o resto como "chips". Todos são o mesmo botão .poss[data-frase]. */
+.ideias{display:grid;gap:clamp(18px,2.4vw,26px)}
+.ideias__bento{
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
   gap:12px;
 }
-.poss{
+.ideias__cartoes{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+/* ----- Cartão em destaque: IA personalizada ----- */
+.ia{
+  --mx:50%;--my:50%;
+  position:relative;
+  display:flex;flex-direction:column;align-items:flex-start;
+  padding:clamp(22px,2.4vw,30px);
+  border-radius:26px;
+  background:
+    radial-gradient(90% 70% at 88% 6%,rgba(51,102,255,.28),transparent 62%),
+    radial-gradient(70% 60% at 0% 100%,rgba(34,211,238,.12),transparent 62%),
+    linear-gradient(180deg,#0b1222,#080c16);
+  box-shadow:0 40px 100px -60px rgba(51,102,255,.9);
+  isolation:isolate;
+  overflow:hidden;
+  scroll-margin-top:calc(var(--nav-h) + 24px);
+}
+.ia::before{                           /* borda em degradê */
+  content:'';
+  position:absolute;inset:0;
+  z-index:-1;
+  padding:1px;
+  border-radius:inherit;
+  background:linear-gradient(140deg,rgba(106,161,255,.8),rgba(34,211,238,.3) 34%,rgba(148,163,184,.12) 62%,rgba(34,211,238,.55));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  transition:background .4s;
+}
+.ia::after{                            /* luz que segue o cursor */
+  content:'';
+  position:absolute;inset:0;
+  z-index:-1;
+  background:radial-gradient(420px circle at var(--mx) var(--my),rgba(51,102,255,.14),transparent 62%);
+  opacity:0;
+  transition:opacity .35s;
+  pointer-events:none;
+}
+.ideias__bento.is-realce .ia::after{opacity:1}
+.ia:has(.poss--ia[aria-pressed="true"])::before{
+  background:linear-gradient(140deg,#67e8f9,#3366ff 50%,#22d3ee);
+}
+.ia__selo{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 12px 6px 10px;
+  border-radius:999px;
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--cyan-2);
+  background:rgba(34,211,238,.08);
+  border:1px solid rgba(34,211,238,.26);
+}
+.ia__selo .ico{width:15px;height:15px}
+.ia__rede{
+  position:relative;
+  align-self:stretch;
+  height:clamp(120px,12.5vw,160px);
+  margin:16px 0 8px;
+}
+.ia__rede::before{                     /* malha de pontos ao fundo */
+  content:'';
+  position:absolute;inset:-12px -24px;
+  background-image:radial-gradient(rgba(148,163,184,.22) 1px,transparent 1.5px);
+  background-size:18px 18px;
+  -webkit-mask:radial-gradient(closest-side,#000 25%,transparent);
+  mask:radial-gradient(closest-side,#000 25%,transparent);
+}
+.ia__titulo{
+  margin-top:8px;
+  font-size:clamp(1.5rem,2.3vw,2rem);
+  font-weight:650;
+  line-height:1.1;
+  letter-spacing:-.03em;
+  text-wrap:balance;
+}
+.ia__texto{
+  margin-top:10px;
+  max-width:54ch;
+  color:var(--text-2);
+  font-size:clamp(.98rem,1.2vw,1.05rem);
+  line-height:1.6;
+  text-wrap:pretty;
+}
+.ia__exemplo{
+  align-self:stretch;
+  margin-top:auto;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+  font-size:.9rem;
+  line-height:1.55;
+  color:var(--text-3);
+  text-wrap:pretty;
+}
+.ia__exemplo strong{color:var(--text);font-weight:600}
+.ia__real{
+  display:inline-block;
+  margin-right:6px;
+  padding:2px 8px;
+  border-radius:6px;
+  font-family:var(--mono);
+  font-size:.66rem;
+  font-weight:500;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  vertical-align:1px;
+  color:#04121f;
+  background:var(--cyan-2);
+}
+.ia__link{
+  color:var(--cyan-2);
+  font-weight:500;
+  white-space:nowrap;
+  text-decoration:underline;
+  text-decoration-color:rgba(103,232,249,.4);
+  text-underline-offset:3px;
+  transition:color .2s,text-decoration-color .2s;
+}
+.ia__link:hover{color:#fff;text-decoration-color:currentColor}
+
+/* Botão principal do cartão (é uma das possibilidades) */
+.poss--ia{
+  margin:22px 0 24px;
+  display:inline-flex;align-items:center;gap:10px;
+  height:52px;
+  padding:0 24px 0 18px;
+  border-radius:999px;
+  font-size:1rem;
+  font-weight:600;
+  color:#fff;
+  background:var(--grad-btn);
+  box-shadow:
+    0 0 0 1px rgba(103,232,249,.3) inset,
+    0 1px 0 rgba(255,255,255,.22) inset,
+    0 16px 40px -14px rgba(51,102,255,.85);
+  transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out),color .25s;
+  -webkit-tap-highlight-color:transparent;
+}
+.poss--ia:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 0 1px rgba(103,232,249,.5) inset,0 1px 0 rgba(255,255,255,.3) inset,0 20px 50px -14px rgba(51,102,255,1),0 0 50px -12px rgba(34,211,238,.7);
+}
+.poss--ia:active{transform:scale(.98)}
+.poss--ia[aria-pressed="true"]{
+  color:#04121f;
+  background:linear-gradient(115deg,#67e8f9,#22d3ee 45%,#6aa1ff);
+  box-shadow:0 0 0 4px rgba(34,211,238,.16),0 18px 46px -14px rgba(34,211,238,.8);
+}
+
+/* Troca do ícone pelo "✓" quando a opção está escolhida (IA e chips) */
+.poss--ia .poss__ico,.poss--chip .poss__ico{display:grid;flex:none}
+.poss--ia .poss__ico .ico,.poss--chip .poss__ico .ico{
+  grid-area:1/1;
+  width:19px;height:19px;
+  transition:opacity .25s,transform .4s cubic-bezier(.2,1.5,.4,1);
+}
+.poss--chip .poss__ico .ico{width:18px;height:18px}
+.poss__ico .poss__ok{opacity:0;transform:scale(.3)}
+.poss--ia[aria-pressed="true"] .poss__ico .ico:first-child,
+.poss--chip[aria-pressed="true"] .poss__ico .ico:first-child{opacity:0;transform:scale(.3)}
+.poss--ia[aria-pressed="true"] .poss__ok,
+.poss--chip[aria-pressed="true"] .poss__ok{opacity:1;transform:none}
+.poss__ok{stroke-width:2.6}
+
+/* ----- Rede neural (decorativa) -----
+   O SVG é estático (pintado uma vez). O que se mexe são elementos HTML
+   animados só com transform/opacity, que o navegador compõe fora da thread
+   principal: os pulsos correm pelas rotas e a onda sai do resultado.
+   .neuro__caixa tem a proporção exata do viewBox (560×180), então 1cqw/1cqh
+   dentro dela equivalem a 5,6/1,8 unidades do desenho. */
+.ia__rede{container-type:size}
+.neuro__caixa{
+  position:absolute;left:0;top:0;
+  width:100%;height:100%;              /* reserva sem unidades de contêiner */
+}
+@supports (width:1cqw){
+  .neuro__caixa{
+    left:50%;top:50%;
+    width:min(100cqw,311.11cqh);
+    height:auto;
+    aspect-ratio:560/180;
+    translate:-50% -50%;
+    container-type:size;
+  }
+}
+.neuro{position:relative;display:block;width:100%;height:100%;overflow:visible}
+.neuro__ligacoes{fill:none;stroke:rgba(106,161,255,.2);stroke-width:1}
+.neuro__rotas{fill:none;stroke:rgba(103,232,249,.2);stroke-width:1.4}
+.neuro__nos circle{fill:#0b1526;stroke:rgba(106,161,255,.65);stroke-width:1.5}
+.neuro__rotulos text{font-family:var(--mono);font-size:11px;letter-spacing:.06em;fill:#8592a8}
+.neuro__rotulos .neuro__rotulo-saida{fill:var(--cyan-2)}
+.neuro__pulso,.neuro__onda{display:none;position:absolute;left:0;top:0;pointer-events:none}
+@supports (width:1cqw){
+  .neuro__pulso,.neuro__onda{display:block}
+}
+/* Cada pulso ocupa a caixa inteira e desenha o ponto no canto (::before):
+   assim o translate em % é relativo à caixa = coordenadas do desenho. */
+.neuro__pulso{
+  right:0;bottom:0;
+  opacity:0;
+  animation:var(--n) 3.6s linear var(--a,0s) infinite;
+}
+.neuro__pulso::before{
+  content:'';
+  position:absolute;left:-3.5px;top:-3.5px;
+  width:7px;height:7px;
+  border-radius:50%;
+  background:#d9fbff;
+  box-shadow:0 0 8px 2px rgba(34,211,238,.85),0 0 18px 4px rgba(51,102,255,.5);
+}
+.neuro__onda{
+  width:3.93cqw;height:3.93cqw;          /* o círculo de saída (r=11) */
+  left:80cqw;top:50cqh;
+  margin:-1.965cqw 0 0 -1.965cqw;
+  border-radius:50%;
+  border:1.5px solid #22d3ee;
+  animation:neuro-onda 1.8s var(--ease-out) infinite;
+}
+@keyframes neuro-onda{
+  0%{transform:scale(1);opacity:.85}
+  100%{transform:scale(2.9);opacity:0}
+}
+@keyframes neuro-pulso1{0%{transform:translate(12.5%,25.56%);opacity:0}5%,52%{opacity:1}20%{transform:translate(35.0%,31.11%)}40%{transform:translate(57.5%,21.67%)}60%,100%{transform:translate(80.0%,50.0%);opacity:0}}
+@keyframes neuro-pulso2{0%{transform:translate(12.5%,50.0%);opacity:0}5%,52%{opacity:1}20%{transform:translate(35.0%,50.0%)}40%{transform:translate(57.5%,59.44%)}60%,100%{transform:translate(80.0%,50.0%);opacity:0}}
+@keyframes neuro-pulso3{0%{transform:translate(12.5%,74.44%);opacity:0}5%,52%{opacity:1}20%{transform:translate(35.0%,68.89%)}40%{transform:translate(57.5%,78.33%)}60%,100%{transform:translate(80.0%,50.0%);opacity:0}}
+@keyframes neuro-pulso4{0%{transform:translate(12.5%,25.56%);opacity:0}5%,52%{opacity:1}20%{transform:translate(35.0%,12.22%)}40%{transform:translate(57.5%,40.56%)}60%,100%{transform:translate(80.0%,50.0%);opacity:0}}
+@keyframes neuro-pulso5{0%{transform:translate(12.5%,50.0%);opacity:0}5%,52%{opacity:1}20%{transform:translate(35.0%,87.78%)}40%{transform:translate(57.5%,59.44%)}60%,100%{transform:translate(80.0%,50.0%);opacity:0}}
+@keyframes neuro-pulso6{0%{transform:translate(12.5%,74.44%);opacity:0}5%,52%{opacity:1}20%{transform:translate(35.0%,50.0%)}40%{transform:translate(57.5%,40.56%)}60%,100%{transform:translate(80.0%,50.0%);opacity:0}}
+/* Fora da tela a rede para (js/secoes/solucoes.js liga .is-ativo) */
+.js .ia:not(.is-ativo) .neuro__caixa i{animation-play-state:paused}
+
+/* ----- Cartões médios ----- */
+.poss--cartao{
   --mx:50%;--my:50%;
   position:relative;
   width:100%;height:100%;
-  min-height:136px;
-  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:18px;
-  padding:20px 20px 18px;
-  border-radius:18px;
+  min-height:190px;
+  display:flex;flex-direction:column;align-items:flex-start;
+  padding:22px 22px 20px;
+  border-radius:22px;
   text-align:left;
-  background:rgba(255,255,255,.022);
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
   border:1px solid var(--line);
   isolation:isolate;
   overflow:hidden;
   transition:border-color .3s,background-color .3s,transform .45s var(--ease-out),box-shadow .45s var(--ease-out);
+  -webkit-tap-highlight-color:transparent;
 }
 /* Luz que acompanha o cursor (posição definida por js/fx/realce.js) */
-.poss::before{
+.poss--cartao::before{
   content:'';
   position:absolute;inset:0;
   z-index:-1;
@@ -152,7 +397,7 @@
   opacity:0;
   transition:opacity .35s;
 }
-.poss::after{                          /* borda iluminada pelo mesmo ponto */
+.poss--cartao::after{                  /* borda iluminada pelo mesmo ponto */
   content:'';
   position:absolute;inset:0;
   border-radius:inherit;
@@ -165,36 +410,128 @@
   transition:opacity .35s;
   pointer-events:none;
 }
-.possib.is-realce .poss::before,.possib.is-realce .poss::after{opacity:1}
-.poss:hover{transform:translateY(-3px)}
-.poss__ico{
-  width:44px;height:44px;border-radius:13px;
+.ideias__bento.is-realce .poss--cartao::before,.ideias__bento.is-realce .poss--cartao::after{opacity:1}
+.poss--cartao:hover{transform:translateY(-3px)}
+.poss--cartao .poss__ico{
+  width:46px;height:46px;border-radius:14px;
   display:grid;place-items:center;
   color:var(--blue-3);
   background:rgba(51,102,255,.10);
   border:1px solid rgba(106,161,255,.22);
-  transition:background .35s,color .35s,box-shadow .35s;
+  transition:background .35s,color .35s,box-shadow .35s,border-color .35s;
 }
-.poss__ico .ico{width:22px;height:22px}
-.poss__nome{font-size:1.02rem;font-weight:560;line-height:1.3;letter-spacing:-.01em;color:var(--text);text-wrap:balance}
-.poss__num{position:absolute;top:18px;right:18px;font-family:var(--mono);font-size:.72rem;color:var(--text-3);transition:color .3s}
-.poss__marca{
-  position:absolute;top:16px;right:16px;
-  width:22px;height:22px;border-radius:50%;
+.poss--cartao .poss__ico .ico{width:22px;height:22px}
+/* Em telas maiores a miniatura do que se entrega substitui o ícone */
+@media (min-width:761px){.poss--cartao .poss__ico{display:none}}
+
+/* Miniatura (wireframe) do que se entrega: site, loja, sistema, app */
+.poss__mock{
+  display:block;
+  align-self:stretch;
+  height:clamp(92px,8.4vw,112px);
+  transition:transform .5s var(--ease-out),opacity .35s;
+  opacity:.9;
+}
+.mini{width:100%;height:100%;overflow:visible}
+.mini__q{fill:rgba(255,255,255,.018);stroke:rgba(148,163,184,.26);stroke-width:1}
+.mini__q--forte{stroke:rgba(148,163,184,.42)}
+.mini__q--ativo{stroke:rgba(103,232,249,.5);fill:rgba(34,211,238,.04)}
+.mini__div{fill:none;stroke:rgba(148,163,184,.2);stroke-width:1}
+.mini__l{fill:rgba(148,163,184,.2)}
+.mini__b{fill:rgba(203,213,225,.5)}
+.mini__f{fill:rgba(51,102,255,.16)}
+.mini__s{fill:rgba(106,161,255,.3)}
+.mini__a{fill:#22d3ee;fill-opacity:.85}
+.mini__a2{fill:#67e8f9;fill-opacity:.7}
+.mini__t{fill:none;stroke:rgba(106,161,255,.65);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.mini__linha{fill:rgba(255,255,255,.022)}
+.mini__ok{fill:none;stroke:#67e8f9;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mini__cursor{fill:#f4f7fb;stroke:#05070c;stroke-width:1;stroke-linejoin:round}
+.poss--cartao:hover .poss__mock,.poss--cartao[aria-pressed="true"] .poss__mock{opacity:1;transform:translateY(-3px)}
+
+.poss__linha{
+  align-self:stretch;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding-top:20px;
+}
+.poss__acao{
+  flex:none;
+  width:32px;height:32px;border-radius:50%;
   display:grid;place-items:center;
-  color:#04121f;background:var(--cyan);
-  transform:scale(0);
-  transition:transform .4s cubic-bezier(.2,1.5,.4,1);
+  color:var(--text-2);
+  border:1px solid var(--line-2);
+  transition:background-color .3s,border-color .3s,color .3s;
 }
-.poss__marca .ico{width:13px;height:13px;stroke-width:3}
-.poss[aria-pressed="true"]{
+.poss__acao .ico{grid-area:1/1;width:16px;height:16px;transition:opacity .25s,transform .45s var(--ease-out)}
+.poss__ir{transform:rotate(-45deg)}
+.poss--cartao:hover .poss__acao{color:var(--cyan-2);border-color:rgba(103,232,249,.5);background:rgba(34,211,238,.08)}
+.poss--cartao:hover .poss__ir{transform:none}
+.poss--cartao .poss__nome{
+  padding-top:5px;
+  font-size:clamp(1rem,1.3vw,1.08rem);
+  font-weight:600;
+  line-height:1.25;
+  letter-spacing:-.015em;
+  color:var(--text);
+  text-wrap:balance;
+}
+.poss__desc{
+  margin-top:6px;
+  font-size:.9rem;
+  line-height:1.5;
+  color:var(--text-3);
+  text-wrap:pretty;
+}
+.poss--cartao[aria-pressed="true"]{
   border-color:rgba(34,211,238,.55);
   background:rgba(34,211,238,.06);
   box-shadow:0 24px 60px -36px rgba(34,211,238,.8);
 }
-.poss[aria-pressed="true"] .poss__ico{color:#04121f;background:var(--grad);border-color:transparent;box-shadow:0 0 26px -6px rgba(34,211,238,.8)}
-.poss[aria-pressed="true"] .poss__marca{transform:scale(1)}
-.poss[aria-pressed="true"] .poss__num{color:transparent}
+.poss--cartao[aria-pressed="true"] .poss__ico{color:#04121f;background:var(--grad);border-color:transparent;box-shadow:0 0 26px -6px rgba(34,211,238,.8)}
+.poss--cartao[aria-pressed="true"] .poss__acao{color:#04121f;background:var(--cyan);border-color:transparent}
+.poss--cartao[aria-pressed="true"] .poss__ir{opacity:0;transform:scale(.3)}
+.poss--cartao .poss__ok{opacity:0;transform:scale(.3)}
+.poss--cartao[aria-pressed="true"] .poss__ok{opacity:1;transform:none}
+
+/* ----- "E também": chips ----- */
+.ideias__mais{display:grid;gap:12px}
+.ideias__rotulo{
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--text-3);
+}
+.ideias__rotulo::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--line-2),transparent)}
+.ideias__chips{display:flex;flex-wrap:wrap;gap:8px}
+.poss--chip,.poss-outra{
+  display:inline-flex;align-items:center;gap:10px;
+  min-height:46px;
+  padding:8px 18px 8px 14px;
+  border-radius:999px;
+  border:1px solid var(--line-2);
+  background:rgba(255,255,255,.025);
+  color:var(--text);
+  font-size:.95rem;
+  font-weight:500;
+  line-height:1.25;
+  text-align:left;
+  transition:border-color .25s,background-color .25s,color .25s,transform .35s var(--ease-out),box-shadow .35s;
+  -webkit-tap-highlight-color:transparent;
+}
+.poss--chip .poss__ico{color:var(--blue-3)}
+.poss--chip:hover{border-color:rgba(103,232,249,.45);background:rgba(34,211,238,.06);transform:translateY(-2px)}
+.poss--chip[aria-pressed="true"]{
+  color:#fff;
+  border-color:rgba(34,211,238,.7);
+  background:rgba(34,211,238,.1);
+  box-shadow:0 0 0 3px rgba(34,211,238,.12);
+}
+.poss--chip[aria-pressed="true"] .poss__ico{color:var(--cyan)}
+.poss-outra{border-style:dashed;color:var(--text-2)}
+.poss-outra .ico{width:17px;height:17px;color:var(--cyan)}
+.poss-outra:hover{color:var(--text);border-color:rgba(103,232,249,.6);transform:translateY(-2px)}
 
 /* ---------- "Tem uma ideia diferente?" ---------- */
 .diferente{
@@ -236,22 +573,69 @@
 .diferente__texto{margin-top:6px;color:var(--text-2);font-size:clamp(1rem,1.4vw,1.1rem)}
 
 /* ---------- Responsivo ---------- */
+/* Telas médias e grandes: o campo fica preso no alto (logo abaixo do menu)
+   enquanto a pessoa percorre as possibilidades — escolheu, vê o campo
+   preencher e o botão do WhatsApp na hora, sem precisar voltar. */
+@media (min-width:761px){
+  .criar__barra{
+    position:sticky;
+    top:calc(var(--nav-h) + 13px);
+    z-index:6;
+  }
+  .criar__barra .prompt{background:linear-gradient(180deg,rgba(17,25,39,.97),rgba(10,15,25,.97))}
+  /* Faixa escura atrás do campo enquanto ele está preso: os cartões passam
+     por baixo sem aparecer dos lados (.is-preso vem de js/secoes/solucoes.js) */
+  .criar__barra::before{
+    content:'';
+    position:absolute;
+    left:50%;
+    width:100vw;
+    top:-14px;
+    bottom:-26px;
+    z-index:-1;
+    transform:translateX(-50%);
+    background:linear-gradient(180deg,rgba(5,7,12,.96),rgba(5,7,12,.9) 70%,rgba(5,7,12,0));
+    opacity:0;
+    transition:opacity .3s;
+    pointer-events:none;
+  }
+  .criar__barra.is-preso::before{opacity:1}
+}
+/* Tablet: o cartão da IA ocupa a largura toda, com o texto à esquerda e a
+   rede à direita (empilhado ficaria um vazio ao lado da rede). */
+@media (min-width:761px) and (max-width:1023px){
+  .ia{
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+    column-gap:clamp(20px,3vw,32px);
+    align-items:start;
+  }
+  .ia__selo{grid-column:1;grid-row:1;justify-self:start}
+  .ia__rede{grid-column:2;grid-row:1/5;align-self:center;height:190px;margin:0}
+  .ia__titulo{grid-column:1;grid-row:2;margin-top:18px}
+  .ia__texto{grid-column:1;grid-row:3}
+  .poss--ia{grid-column:1;grid-row:4;justify-self:start}
+  .ia__exemplo{grid-column:1/-1;grid-row:5}
+}
 @media (max-width:1023px){
-  .possib{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ideias__bento{grid-template-columns:1fr}
+  .neuro__rotulos{display:none}           /* pequenos demais para ler */
 }
 @media (max-width:760px){
   /* No celular o campo vem DEPOIS dos exemplos e fica preso à base da tela
      enquanto a pessoa rola por eles: tocou numa opção, vê o campo preencher
      e o botão do WhatsApp na hora, sem precisar voltar para cima. */
   .criar{display:flex;flex-direction:column}
-  .criar .possib{order:1}
-  .criar .prompt{
+  .criar .ideias{order:1}
+  .criar__barra{
     order:2;
     position:sticky;
     bottom:max(10px,env(safe-area-inset-bottom));
     z-index:5;
-    width:100%;
     margin:14px 0 0;
+  }
+  .criar__barra .prompt{
+    width:100%;
     /* opaco: os cartões passam por baixo enquanto ele está preso */
     background:linear-gradient(180deg,#121a29,#0b111c);
     box-shadow:0 -20px 50px -10px rgba(5,7,12,.95),0 30px 60px -30px rgba(51,102,255,.8);
@@ -265,16 +649,41 @@
   .prompt__input{height:46px}
   .prompt__enviar{width:100%;--b-h:50px;margin-top:4px}
   .prompt__nota{padding:10px 8px 4px}
-  .possib{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .poss{min-height:122px;padding:16px;gap:14px}
-  .poss__nome{font-size:.95rem}
+
+  .ia{padding:22px 20px 20px;border-radius:22px}
+  .ia__selo{font-size:.64rem;letter-spacing:.08em}
+  .ia__rede{height:112px;margin:12px 0 4px}
+  .poss--ia{width:100%;justify-content:center;margin:20px 0;height:auto;min-height:52px;padding-block:8px;line-height:1.25}
+  /* Celular: sem miniatura; ícone no alto e a seta no canto */
+  .ideias__cartoes{gap:10px}
+  .poss--cartao{min-height:0;padding:16px 16px 15px;border-radius:18px}
+  .poss__mock{display:none}
+  .poss--cartao .poss__ico{width:40px;height:40px;border-radius:12px}
+  .poss--cartao .poss__ico .ico{width:20px;height:20px}
+  .poss__linha{padding-top:16px}
+  .poss__acao{position:absolute;top:14px;right:14px;width:30px;height:30px}
+  .poss--cartao .poss__nome{padding-top:0;font-size:.98rem}
+  .poss__desc{font-size:.84rem}
+
   .diferente{grid-template-columns:1fr;text-align:left}
   .diferente__ico{width:52px;height:52px;border-radius:15px}
   .diferente .btn{width:100%}
 }
+@media (max-width:400px){
+  /* Mantém "Quero uma IA personalizada" numa linha nos celulares de 360–375 px */
+  .poss--ia{font-size:.92rem;gap:8px;padding-inline:14px 16px}
+}
+@media (max-width:560px){
+  .ideias__chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .poss--chip,.poss-outra{width:100%;height:100%;min-height:54px;padding:10px 12px;gap:9px;border-radius:16px;font-size:.88rem}
+}
 @media (hover:none){
-  .poss:hover{transform:none}
+  .poss--cartao:hover,.poss--chip:hover,.poss-outra:hover,.poss--ia:hover{transform:none}
 }
 @media (prefers-reduced-motion:reduce){
   .prompt__fantasma::after{animation:none}
+  /* Rede parada: as rotas aparecem acesas, sem pulsos correndo */
+  .neuro__rotas{stroke:rgba(103,232,249,.5)}
+  .neuro__pulso{display:none}
+  .neuro__onda{animation:none;opacity:.45;transform:scale(1.7)}
 }
