@@ -1,611 +1,442 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#04060d" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <!-- ===== SEO ===== -->
-  <title>GG Sistemas — Sites, Lojas Virtuais e Sistemas sob Medida</title>
-  <meta name="description" content="Landing pages, sites institucionais, e-commerce e sistemas web sob medida. Se envolve web, a GG Sistemas constrói. Peça um orçamento gratuito no WhatsApp e receba resposta em minutos." />
-  <meta name="author" content="GG Sistemas" />
-  <link rel="canonical" href="https://ggsistemas.dev.br/" />
+  <title>GG Sistemas — Sites, sistemas, aplicativos e IA sob medida</title>
+  <meta name="description" content="Desenvolvemos soluções digitais sob medida: sites, lojas virtuais, sistemas, aplicativos Android, automações e inteligência artificial personalizada. Conte sua ideia no WhatsApp.">
+  <meta name="author" content="GG Sistemas">
+  <link rel="canonical" href="https://ggsistemas.dev.br/">
+  <meta name="theme-color" content="#05070c">
+  <meta name="color-scheme" content="dark">
 
-  <!-- Open Graph (preview em WhatsApp / LinkedIn) -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://ggsistemas.dev.br/" />
-  <meta property="og:title" content="GG Sistemas — Sites, Lojas Virtuais e Sistemas sob Medida" />
-  <meta property="og:description" content="Landing pages, e-commerce, sites institucionais ou sistemas sob medida. Orçamento gratuito no WhatsApp, resposta em minutos." />
-  <meta property="og:image" content="assets/og-cover.jpg" />
-  <meta property="og:locale" content="pt_BR" />
+  <!-- Prévia em WhatsApp, LinkedIn, Instagram... -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GG Sistemas">
+  <meta property="og:url" content="https://ggsistemas.dev.br/">
+  <meta property="og:title" content="GG Sistemas — Sua ideia começa aqui. A tecnologia deixa com a gente.">
+  <meta property="og:description" content="Sites, sistemas, aplicativos, automações e inteligência artificial sob medida. Conte sua ideia no WhatsApp.">
+  <meta property="og:image" content="https://ggsistemas.dev.br/assets/marca/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GG Sistemas — Sua ideia começa aqui. A tecnologia deixa com a gente.">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
 
-  <!-- Favicon: monograma "G" azul, no mesmo degradê da marca (troque por assets/favicon.png se tiver) -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%230047ff'/><stop offset='1' stop-color='%2322d3ee'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='70' font-family='Arial,Helvetica,sans-serif' font-size='62' font-weight='800' fill='%23fff' text-anchor='middle'>G</text></svg>" />
-
-  <!-- ===== Fontes (Inter, auto-hospedada) =====
-       Servidas do próprio site, não do Google. Antes o texto "pulava" durante
-       a leitura porque a fonte chegava tarde (round-trip pro Google) e trocava
-       a fonte do sistema no meio da tela. Agora vem junto com a página.
-       Preload dos pesos usados ACIMA DA DOBRA (hero + primeiro parágrafo do
-       "Sobre", que tem <b> em negrito) pra chegarem com prioridade alta antes
-       do primeiro parágrafo pintar — sem preload, mesmo com font-display:
-       optional, o peso 600 (negrito) podia chegar um instante depois do
-       texto normal e ainda causar um pequeno reflow. Resto carrega via
-       fonts.css. crossorigin é obrigatório em preload de fonte, mesmo sendo
-       mesma origem. -->
-  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="fonts/inter-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="fonts.css" />
-
-  <!-- As bibliotecas vêm todas do jsDelivr — abrir a conexão cedo economiza ~150ms -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-
-  <!-- ===== Ícones (Boxicons) ===== -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css"
-        integrity="sha384-42kyIPf7HDYLkGffmxDhSx/3Z/53wGBs3nD6wEFxsbeDc7rMO6mkYbkAcpRsnMU2" crossorigin="anonymous" />
-
-  <!-- ===== Estilos ===== -->
-  <link rel="stylesheet" href="style.css" />
-
-  <!-- Aplica o tema salvo ANTES de pintar a tela (evita o flash de tema errado).
-       Precisa ser síncrono, sem defer/async — o script.js é módulo e chegaria tarde.
-       Externo (não inline) para a CSP abaixo não precisar de 'unsafe-inline' em script-src. -->
-  <script src="theme-init.js"></script>
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/marca/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
 
   <!-- ===== Segurança =====
-       CSP restringe scripts/estilos/conexões só ao que o site realmente usa.
-       frame-ancestors e alguns outros diretivos são ignorados quando entregues
-       via <meta> (só valem como cabeçalho HTTP real) — o GitHub Pages não deixa
-       configurar cabeçalhos customizados, então essa é a proteção possível aqui. -->
-  <meta http-equiv="Content-Security-Policy" content="
-    default-src 'self';
-    script-src 'self' https://cdn.jsdelivr.net 'sha256-jb7q3u/Fiqr+FL7oQvq3xF46knFqN459G2B8YSMj448=';
-    style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
-    font-src 'self' https://cdn.jsdelivr.net;
-    img-src 'self' data:;
-    connect-src 'self' https://cdn.jsdelivr.net https://nhwjkaayifqjjohijrub.supabase.co;
-    object-src 'none';
-    base-uri 'self';
-    form-action 'self';
-    frame-ancestors 'none';
-    upgrade-insecure-requests;
-  " />
-  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+       Tudo é servido pelo próprio domínio (fontes, ícones, scripts): nenhum
+       CDN de terceiros. A única conexão externa é a leitura do conteúdo
+       editável no Supabase. form-action libera o WhatsApp para o campo
+       "Quero criar" funcionar mesmo sem JavaScript.
+       (frame-ancestors não vale em <meta>; o GitHub Pages não permite
+       cabeçalhos HTTP próprios.) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://nhwjkaayifqjjohijrub.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me https://api.whatsapp.com; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <!-- ===== Fontes (Geist, auto-hospedada) e estilos ===== -->
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/codigo.css">
+  <link rel="stylesheet" href="css/projetos.css">
+  <link rel="stylesheet" href="css/solucoes.css">
+  <link rel="stylesheet" href="css/contato.css">
+
+  <!-- Marca "js" antes da primeira pintura (com rede de segurança) -->
+  <script src="js/inicio.js"></script>
+
+  <!-- Módulos baixados em paralelo, sem esperar um descobrir o outro -->
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/core/dom.js">
+  <link rel="modulepreload" href="js/core/movimento.js">
+  <link rel="modulepreload" href="js/core/whatsapp.js">
+  <link rel="modulepreload" href="js/secoes/nav.js">
+  <link rel="modulepreload" href="js/secoes/hero.js">
+  <link rel="modulepreload" href="js/secoes/codigo.js">
+  <link rel="modulepreload" href="js/dados/codigos.js">
+  <link rel="modulepreload" href="js/secoes/projetos.js">
+  <link rel="modulepreload" href="js/dados/projetos.js">
+  <link rel="modulepreload" href="js/secoes/solucoes.js">
+  <link rel="modulepreload" href="js/fx/realce.js">
+  <link rel="modulepreload" href="js/secoes/contato.js">
+  <link rel="modulepreload" href="js/admin/conteudo.js">
+  <link rel="modulepreload" href="js/admin/remoto.js">
+  <link rel="preconnect" href="https://nhwjkaayifqjjohijrub.supabase.co" crossorigin>
+
+  <!-- Dados estruturados para o Google -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "GG Sistemas",
+    "url": "https://ggsistemas.dev.br/",
+    "logo": "https://ggsistemas.dev.br/assets/marca/icon-512.png",
+    "image": "https://ggsistemas.dev.br/assets/marca/og-cover.jpg",
+    "description": "Desenvolvimento de soluções digitais sob medida: sites, lojas virtuais, sistemas, aplicativos Android, automações e inteligência artificial personalizada.",
+    "telephone": "+55-15-99736-5401",
+    "areaServed": "BR",
+    "sameAs": ["https://github.com/GuiApolinario"],
+    "knowsAbout": ["Sites institucionais", "Lojas virtuais", "Sistemas empresariais", "Aplicativos Android", "Inteligência artificial", "Agentes de IA", "Automações", "Integrações", "Sistemas de gestão", "Dashboards"]
+  }
+  </script>
 </head>
 
 <body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-  <!-- ============================================================
-       PRELOADER
-  ============================================================ -->
-  <div class="preloader" id="preloader" aria-hidden="true">
-    <div class="preloader__inner">
-      <div class="preloader__ring"></div>
-      <span class="preloader__text">GG<small>Sistemas</small></span>
-    </div>
-  </div>
+  <!-- ===== Ícones (sprite SVG inline: zero requisições) ===== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 2.8a9.2 9.2 0 0 0-7.9 13.9L2.9 21.1l4.5-1.2A9.2 9.2 0 1 0 12 2.8z"/><path fill="currentColor" stroke="none" d="M9.2 7.4c-.2-.5-.4-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.2 5 4.3 2.5 1 3 .8 3.5.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3l-2-1c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.1z"/></symbol>
+      <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-externo" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+      <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+      <symbol id="i-galeria" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></symbol>
+      <symbol id="i-chevron-esq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-chevron-dir" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+      <symbol id="i-lixeira" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+      <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+      <symbol id="i-desfazer" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+      <symbol id="i-email" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+      <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9c0 5-5 5-10.5 8.6"/></symbol>
+      <symbol id="i-raio" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+      <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></symbol>
+      <symbol id="i-fone" viewBox="0 0 24 24"><path d="M5 4h3.2l1.8 4.6-2.2 1.3a11 11 0 0 0 6.3 6.3l1.3-2.2 4.6 1.8V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+      <symbol id="i-pontos" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></symbol>
+      <symbol id="i-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.6 4.6 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></symbol>
+      <symbol id="i-clipe" viewBox="0 0 24 24"><path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15 7"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+      <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6l.01 6.5L15 12 3.41 13.9z"/></symbol>
+      <symbol id="i-faisca" viewBox="0 0 24 24"><path d="m11 3 1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+      <symbol id="i-lampada" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+      <!-- Possibilidades -->
+      <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+      <symbol id="i-sacola" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 13H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+      <symbol id="i-camadas" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol>
+      <symbol id="i-celular" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M11 18h2"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M10 8l-2 2 2 2M14 8l2 2-2 2"/></symbol>
+      <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21M10 10h4v4h-4z"/></symbol>
+      <symbol id="i-robo" viewBox="0 0 24 24"><rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4.5V8M9.5 12.5v1M14.5 12.5v1M9.5 16h5M2 12.5v3M22 12.5v3"/><circle cx="12" cy="3.5" r="1"/></symbol>
+      <symbol id="i-fluxo" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 6h5a3 3 0 0 1 3 3v6M14 12l3 3 3-3"/></symbol>
+      <symbol id="i-integracao" viewBox="0 0 24 24"><path d="m9 15 6-6M10.5 6.5l1.4-1.4a4 4 0 0 1 5.7 5.7L16.2 12M7.8 12l-1.4 1.4a4 4 0 0 0 5.7 5.7l1.4-1.4"/></symbol>
+      <symbol id="i-gestao" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></symbol>
+      <symbol id="i-grafico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M7.5 16.5v-4M12 16.5v-9M16.5 16.5v-6"/></symbol>
+      <symbol id="i-diamante" viewBox="0 0 24 24"><path d="M6.5 3.5h11L21.5 9 12 20.5 2.5 9zM2.5 9h19M10 3.5 8.5 9 12 20.5 15.5 9 14 3.5"/></symbol>
+    </defs>
+  </svg>
 
-  <!-- Barra de progresso de rolagem -->
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="progresso" aria-hidden="true"></div>
 
-  <!-- ============================================================
-       CENA 3D GLOBAL
-       Fica fixa atrás de TODO o site (não só do hero), então a animação
-       atravessa as seções sem corte. Reage à rolagem e volta ao estado
-       inicial quando a página sobe de volta ao topo.
-  ============================================================ -->
-  <canvas class="scene" id="scene" aria-hidden="true"></canvas>
-  <div class="scene__veil" aria-hidden="true"></div>
-
-  <!-- Brilhos e feixes decorativos de fundo -->
-  <div class="bg-glow bg-glow--1" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow--2" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow--3" aria-hidden="true"></div>
-  <div class="bg-grid" aria-hidden="true"><div class="bg-grid__pattern"></div></div>
-
-  <!-- Feixes laterais animados (aurora) -->
-  <div class="beams" aria-hidden="true">
-    <span class="beam beam--l1"></span>
-    <span class="beam beam--l2"></span>
-    <span class="beam beam--r1"></span>
-    <span class="beam beam--r2"></span>
-  </div>
-
-  <!-- Trilhos laterais com pulso de luz -->
-  <div class="rail rail--left"  aria-hidden="true"><span></span></div>
-  <div class="rail rail--right" aria-hidden="true"><span></span></div>
-
-
-  <!-- ============================================================
-       NAVBAR — fixa, glassmorphism escuro
-  ============================================================ -->
-  <header class="navbar" id="navbar">
-    <nav class="navbar__inner container" aria-label="Navegação principal">
-
-      <a href="#hero" class="navbar__logo" aria-label="Início">
-        <span class="navbar__logo-mark">G</span>
-        <span class="navbar__logo-text" data-edit="brand">GG<b>Sistemas</b></span>
+  <!-- ===== Navegação ===== -->
+  <header class="nav">
+    <div class="wrap nav__in">
+      <a class="nav__marca" href="#inicio" aria-label="GG Sistemas — voltar ao início">
+        <img src="assets/marca/gg-logo-nav.webp" alt="" width="74" height="36">
       </a>
-
-      <ul class="navbar__links" id="navLinks">
-        <li><a href="#sobre"    class="navbar__link">Sobre</a></li>
-        <li><a href="#skills"   class="navbar__link">Habilidades</a></li>
-        <li><a href="#servicos" class="navbar__link">Serviços</a></li>
-        <li><a href="#projetos" class="navbar__link">Projetos</a></li>
-        <li><a href="#contato"  class="navbar__link">Contato</a></li>
-        <li class="navbar__cta-mobile">
-          <a href="https://wa.me/5515997365401?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener" class="btn btn--primary btn--sm">
-            <i class="bx bxl-whatsapp"></i> Pedir Orçamento
-          </a>
-        </li>
-      </ul>
-
-      <div class="navbar__actions">
-        <a href="https://wa.me/5515997365401?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20quero%20um%20or%C3%A7amento."
-           target="_blank" rel="noopener" class="btn btn--primary btn--sm navbar__cta">
-          <i class="bx bxl-whatsapp"></i> Pedir Orçamento
+      <nav class="nav__links" id="menuPrincipal" aria-label="Principal">
+        <a href="#projetos">Projetos</a>
+        <a href="#solucoes">O que criamos</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <div class="nav__acoes">
+        <a class="btn btn--primario btn--sm nav__cta" href="https://wa.me/5515997365401?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+          <svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>Falar no WhatsApp</span>
         </a>
-
-        <!-- Alternância de tema claro / escuro -->
-        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">
-          <i class="bx bxs-sun  theme-toggle__sun"></i>
-          <i class="bx bxs-moon theme-toggle__moon"></i>
-        </button>
-
-        <!-- Acesso à área de edição -->
-        <button class="icon-btn" id="loginTrigger" aria-label="Área restrita" title="Área restrita">
-          <i class="bx bx-lock-alt"></i>
-        </button>
-
-        <button class="navbar__burger" id="burger" aria-label="Abrir menu" aria-expanded="false">
-          <span></span><span></span><span></span>
+        <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menuPrincipal" aria-label="Abrir menu">
+          <svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
       </div>
-
-    </nav>
+    </div>
   </header>
 
+  <main id="conteudo">
 
-  <main>
-
-    <!-- ============================================================
-         HERO — canvas 3D (Three.js) + animação de entrada (GSAP)
-    ============================================================ -->
-    <section class="hero" id="hero">
-      <div class="container hero__content">
-
-        <p class="hero__greet" id="heroGreet">
-          <span class="hero__greet-dot"></span>
-          <span data-edit="heroGreet">GG Sistemas • Sites, Lojas e Sistemas Web</span>
-        </p>
-
-        <h1 class="hero__title">
-          <span class="line"><span class="line__inner" data-edit="heroName1">O site que seu negócio precisa,</span></span>
-          <span class="line"><span class="line__inner grad" data-edit="heroName2">do jeito que você imaginou.</span></span>
-        </h1>
-
-        <p class="hero__subtitle" data-edit="heroSubtitle">
-          Landing page, loja virtual, site institucional ou sistema sob medida — se envolve web,
-          a gente constrói. Bonito, rápido e feito para gerar resultado.
-        </p>
-
-        <div class="hero__actions">
-          <a href="https://wa.me/5515997365401?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20quero%20um%20or%C3%A7amento%20gratuito%20para%20o%20meu%20projeto."
-             target="_blank" rel="noopener" class="btn btn--primary btn--lg" data-magnetic>
-            <i class="bx bxl-whatsapp"></i> Solicitar Orçamento Gratuito
-          </a>
-          <a href="#servicos" class="btn btn--ghost btn--lg" data-magnetic>
-            Ver o que eu construo <i class="bx bx-right-arrow-alt"></i>
-          </a>
-        </div>
-
-        <!-- Microcopy: quebra a objeção do preço logo de cara -->
-        <p class="hero__microcopy" data-edit="heroMicrocopy">
-          <i class="bx bx-check-circle"></i>
-          <span>Orçamento <b>sem compromisso</b> — resposta em menos de 15 minutos no WhatsApp.</span>
-        </p>
-
-        <!-- Métricas -->
-        <ul class="hero__stats">
-          <li><strong data-count="40" data-suffix="+">0</strong><span data-edit="stat1">Projetos entregues</span></li>
-          <li><strong data-count="5"  data-suffix=" anos">0</strong><span data-edit="stat2">De experiência</span></li>
-          <li><strong data-count="24" data-suffix="h">0</strong><span data-edit="stat3">Suporte via WhatsApp</span></li>
-        </ul>
-
+    <!-- ==================================================================
+         1 · HERO — uma conversa que começa tudo
+    ================================================================== -->
+    <section class="hero" id="inicio" aria-labelledby="heroTitulo">
+      <div class="hero__fundo" aria-hidden="true">
+        <div class="hero__aurora"></div>
+        <div class="hero__grade"></div>
       </div>
 
-      <a href="#sobre" class="hero__scroll" aria-label="Rolar para baixo">
-        <span class="hero__scroll-line"></span> role para explorar
-      </a>
-    </section>
+      <div class="wrap hero__in">
+        <p class="sr-only">Exemplo de conversa pelo WhatsApp. Cliente: “Olá! Gostaria de criar um site para minha empresa.” GG Sistemas: “Deixa comigo!”</p>
 
+        <div class="chat" data-pronto aria-hidden="true">
+          <div class="chat__brilho"></div>
+          <div class="chat__topo">
+            <span class="chat__voltar"><svg class="ico"><use href="#i-voltar"/></svg></span>
+            <span class="chat__avatar">
+              <img src="assets/marca/gg-avatar.webp" width="44" height="44" alt="" fetchpriority="high" data-edit-img="v2.img.avatar">
+              <span class="chat__online"></span>
+            </span>
+            <span class="chat__quem">
+              <strong>GG Sistemas</strong>
+              <span class="chat__status"><span>online</span></span>
+            </span>
+            <span class="chat__icones">
+              <svg class="ico i-video"><use href="#i-video"/></svg>
+              <svg class="ico"><use href="#i-fone"/></svg>
+              <svg class="ico ico--cheio"><use href="#i-pontos"/></svg>
+            </span>
+          </div>
 
-    <!-- ============================================================
-         SOBRE
-    ============================================================ -->
-    <section class="section" id="sobre">
-      <div class="container about">
-
-        <div class="about__media reveal" data-reveal="left">
-          <div class="about__code-wrap">
-            <div class="about__code" aria-hidden="true">
-              <div class="about__code-bar">
-                <span class="about__code-dot about__code-dot--r"></span>
-                <span class="about__code-dot about__code-dot--y"></span>
-                <span class="about__code-dot about__code-dot--g"></span>
-                <span class="about__code-file">solucao.js</span>
+          <div class="chat__corpo">
+            <span class="chat__dia">Hoje</span>
+            <div class="chat__msgs">
+              <div class="msg msg--enviada" data-msg="cliente" data-estado="lida">
+                <p>Olá! Gostaria de criar um site para minha empresa.</p>
+                <span class="msg__meta"><time>09:41</time>
+                  <svg class="msg__check" viewBox="0 0 17 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="ico-1" d="M1 6.2 4.3 9.5 10.6 1.6"/><path class="ico-2" d="m7.6 8.2 1.3 1.3 6.3-7.9"/></svg>
+                </span>
               </div>
-              <div class="about__code-body">
-                <div class="about__code-line"><span class="tok-kw">function</span> <span class="tok-fn">criarSolucao</span>(<span class="tok-var">ideia</span>) {</div>
-                <div class="about__code-line" style="--i:1"><span class="tok-kw">const</span> stack = [<span class="tok-str">'JavaScript'</span>, <span class="tok-str">'Node.js'</span>, <span class="tok-str">'Python'</span>];</div>
-                <div class="about__code-line" style="--i:1"><span class="tok-kw">const</span> foco = { performance: <span class="tok-num">100</span>, bugs: <span class="tok-num">0</span> };</div>
-                <div class="about__code-line" style="--i:1"><span class="tok-kw">while</span> (ideia.pendente) {</div>
-                <div class="about__code-line" style="--i:2">ideia.codificar({ limpo: <span class="tok-kw">true</span>, testado: <span class="tok-kw">true</span> });</div>
-                <div class="about__code-line" style="--i:1">}</div>
-                <div class="about__code-line" style="--i:1"><span class="tok-kw">return</span> <span class="tok-kw">new</span> <span class="tok-fn">Resultado</span>(<span class="tok-str">'cliente satisfeito'</span>);</div>
-                <div class="about__code-line">}<span class="about__code-cursor"></span></div>
+              <div class="msg msg--digitando"><span></span><span></span><span></span></div>
+              <div class="msg msg--recebida" data-msg="gg">
+                <p>Deixa comigo! <span class="foguete">🚀</span></p>
+                <span class="msg__meta"><time>09:41</time></span>
               </div>
             </div>
-            <div class="about__badge">
-              <i class="bx bx-code-alt"></i>
-              <div><strong>Full-Stack</strong><span>Web • Sistemas • Automação</span></div>
+          </div>
+
+          <div class="chat__rodape">
+            <div class="chat__campo">
+              <svg class="ico"><use href="#i-emoji"/></svg>
+              <span class="chat__texto">
+                <span class="chat__digitado"><span class="chat__letras"></span><span class="chat__cursor"></span></span>
+                <span class="chat__placeholder">Mensagem</span>
+              </span>
+              <svg class="ico i-clipe"><use href="#i-clipe"/></svg>
+              <svg class="ico"><use href="#i-camera"/></svg>
             </div>
+            <span class="chat__enviar">
+              <svg class="ico i-mic"><use href="#i-mic"/></svg>
+              <svg class="ico ico--cheio i-enviar"><use href="#i-enviar"/></svg>
+            </span>
           </div>
         </div>
 
-        <div class="about__text reveal" data-reveal="right">
-          <span class="eyebrow">A abordagem GG Sistemas</span>
-          <h2 class="section__title">A sua ideia vira um site<br /><span class="grad">que trabalha por você</span></h2>
+        <div class="hero__texto">
+          <h1 class="hero__titulo" id="heroTitulo">
+            <span class="revelar" data-edit="v2.hero.titulo1">Sua ideia começa aqui.</span>
+            <span class="revelar" data-atraso="1"><span class="grad" data-edit="v2.hero.titulo2">A tecnologia deixa com a gente.</span></span>
+          </h1>
+          <p class="lead hero__sub revelar" data-atraso="2" data-edit="v2.hero.sub">Desenvolvemos soluções digitais sob medida para transformar suas ideias em realidade.</p>
+          <div class="hero__acoes revelar" data-atraso="3">
+            <a class="btn btn--primario btn--lg btn--caps seta-mover" href="https://wa.me/5515997365401?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20quero%20tirar%20minha%20ideia%20do%20papel.%20%F0%9F%9A%80" target="_blank" rel="noopener">
+              <svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+              <span data-edit="v2.hero.cta">Quero tirar minha ideia do papel</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg>
+            </a>
+          </div>
+          <p class="hero__micro revelar" data-atraso="4">
+            <svg class="ico" aria-hidden="true"><use href="#i-raio"/></svg>
+            <span data-edit="v2.hero.micro">Orçamento sem compromisso, direto no WhatsApp.</span>
+          </p>
+        </div>
+      </div>
+    </section>
 
-          <p data-edit="about1">
-            Eu sou o Guilherme, fundador da <b>GG Sistemas</b>. Meu trabalho é simples de explicar:
-            você me conta o que o seu negócio precisa e eu transformo isso num site ou sistema
-            pronto para vender — sem você precisar entender nada de tecnologia.
-          </p>
-          <p data-edit="about2">
-            Cuido de tudo, do começo ao fim: o visual, os textos, a velocidade e a parte técnica
-            por baixo dos panos. Você acompanha de forma clara e recebe uma plataforma
-            <b>fácil de usar</b>, que carrega rápido e aparece no Google.
-          </p>
-          <p data-edit="about3">
-            Por trás da simplicidade tem tecnologia de verdade (<b>JavaScript</b>, <b>Node.js</b>
-            e <b>Python</b>) — mas o que importa pra você é o resultado: mais clientes, menos
-            trabalho manual e o seu tempo livre de volta.
-          </p>
+    <!-- ==================================================================
+         2 · POR TRÁS DO CÓDIGO — experiência só visual (js/secoes/codigo.js)
+    ================================================================== -->
+    <section class="codigo" aria-label="Por trás do código: animação ilustrativa de código sendo escrito">
+      <div class="codigo__palco" aria-hidden="true">
+        <div class="codigo__teto"></div>
+        <div class="codigo__piso"></div>
+        <div class="codigo__luz"></div>
+        <div class="codigo__cena"></div>
+        <div class="codigo__vinheta"></div>
+      </div>
+    </section>
 
-          <ul class="about__list">
-            <li class="reveal" data-reveal="left" data-delay="0"><i class="bx bx-check"></i> <span data-edit="aboutLi1">Você fala em português, não em código</span></li>
-            <li class="reveal" data-reveal="left" data-delay=".1"><i class="bx bx-check"></i> <span data-edit="aboutLi2">Site rápido, no celular e bem posicionado no Google</span></li>
-            <li class="reveal" data-reveal="left" data-delay=".2"><i class="bx bx-check"></i> <span data-edit="aboutLi3">Prazo combinado e suporte direto comigo depois de pronto</span></li>
+    <!-- ==================================================================
+         3 · PROJETOS — gerados de js/dados/projetos.js
+    ================================================================== -->
+    <section class="secao projetos" id="projetos" aria-labelledby="projetosTitulo">
+      <div class="wrap">
+        <header class="cabeca">
+          <span class="rotulo revelar" data-edit="v2.projetos.rotulo">Projetos reais</span>
+          <h2 class="titulo revelar" data-atraso="1" id="projetosTitulo" data-edit="v2.projetos.titulo">Ideias que já <span class="grad">saíram do papel.</span></h2>
+          <p class="lead revelar" data-atraso="2" data-edit="v2.projetos.sub">Conheça alguns projetos que mostram o que somos capazes de construir.</p>
+        </header>
+
+        <div class="projetos__lista" id="listaProjetos">
+          <!-- Conteúdo de reserva, substituído pelos cards assim que o JS roda -->
+          <ul class="projetos__reserva">
+            <li><strong>LeituraIA</strong> — inteligência artificial que lê fotos de hidrômetros e gera a planilha de consumo.</li>
+            <li><a href="https://esfihariajatai.ggsistemas.dev.br" target="_blank" rel="noopener"><strong>Esfiharia Jataí</strong></a> — cardápio digital com pedido pelo WhatsApp.</li>
+            <li><a href="https://renato.ggsistemas.dev.br" target="_blank" rel="noopener"><strong>Renato Embalagens</strong></a> — site de vendas com frete por CEP e pedido em 3 passos.</li>
+            <li><a href="https://projetopenochao.ggsistemas.dev.br" target="_blank" rel="noopener"><strong>Projeto Pé no Chão</strong></a> — site e sistema de prestação de contas.</li>
           </ul>
+        </div>
 
-          <a href="https://wa.me/5515997365401?text=Ol%C3%A1%20Guilherme!%20Tenho%20uma%20ideia%20e%20quero%20saber%20como%20voc%C3%AA%20pode%20me%20ajudar."
-             target="_blank" rel="noopener" class="btn btn--primary" data-magnetic>
-            <i class="bx bxl-whatsapp"></i> Me conte sua ideia no WhatsApp
+        <div class="projetos__fim revelar">
+          <p><strong data-edit="v2.projetos.fim1">O próximo pode ser o seu.</strong> <span data-edit="v2.projetos.fim2">Conte sua ideia e descubra como tirá-la do papel.</span></p>
+          <a class="btn btn--primario btn--sm seta-mover" href="https://wa.me/5515997365401?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">
+            <svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg> Contar minha ideia
+            <svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg>
           </a>
         </div>
-
       </div>
     </section>
 
-
-    <!-- ============================================================
-         SKILLS
-    ============================================================ -->
-    <section class="section" id="skills">
-      <div class="container">
-
-        <header class="section__head reveal">
-          <span class="eyebrow">Os bastidores</span>
-          <h2 class="section__title">A tecnologia por trás dos <span class="grad">seus resultados</span></h2>
-          <p class="section__lead" data-edit="skillsLead">
-            Você não precisa entender nada disto — eu cuido. Mas, se quiser saber, é com estas
-            ferramentas de ponta que o seu site fica rápido, seguro e pronto para crescer.
-          </p>
+    <!-- ==================================================================
+         4 · SUA IMAGINAÇÃO É O LIMITE
+    ================================================================== -->
+    <section class="secao solucoes" id="solucoes" aria-labelledby="solucoesTitulo">
+      <div class="wrap">
+        <header class="cabeca cabeca--centro">
+          <span class="rotulo revelar" data-edit="v2.solucoes.rotulo">O que dá para criar</span>
+          <h2 class="titulo revelar" data-atraso="1" id="solucoesTitulo"><span data-edit="v2.solucoes.titulo1">Sua imaginação é o limite.</span> <span class="grad" data-edit="v2.solucoes.titulo2">Nossa missão é desenvolver.</span></h2>
+          <p class="lead revelar" data-atraso="2" data-edit="v2.solucoes.sub">Alguns exemplos do que a GG Sistemas desenvolve. Escolha um, combine ideias ou descreva a sua com suas palavras: a lista não termina aqui.</p>
         </header>
 
-        <!-- Grade preenchida via JS (script.js → SKILLS) para permitir edição -->
-        <div class="skills" id="skillsGrid"></div>
+        <div class="criar revelar">
+          <form class="prompt" action="https://wa.me/5515997365401" method="get" target="_blank" rel="noopener">
+            <div class="prompt__linha">
+              <span class="prompt__ia" aria-hidden="true"><svg class="ico"><use href="#i-faisca"/></svg></span>
+              <label class="prompt__rotulo" for="ideia">Quero criar</label>
+              <div class="prompt__campo">
+                <input class="prompt__input" id="ideia" name="text" type="text" maxlength="160" autocomplete="off" enterkeyhint="send" placeholder="descreva sua ideia">
+                <span class="prompt__fantasma" aria-hidden="true">o que você imaginar</span>
+              </div>
+              <a class="btn btn--primario prompt__enviar" href="https://wa.me/5515997365401?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20quero%20tirar%20minha%20ideia%20do%20papel.%20%F0%9F%9A%80" target="_blank" rel="noopener">
+                <svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>Conversar no WhatsApp</span>
+              </a>
+            </div>
+            <p class="prompt__nota"><span>Escolha um exemplo abaixo ou escreva com suas palavras.</span><span class="prompt__tecla"><kbd>Enter</kbd> envia pelo WhatsApp</span></p>
+          </form>
 
-      </div>
-    </section>
-
-
-    <!-- ============================================================
-         SERVIÇOS — captação de clientes  |  SCROLL LATERAL
-         O trilho .h-track é deslocado no eixo X pelo GSAP enquanto a
-         seção fica presa (pin). No mobile vira swipe nativo.
-    ============================================================ -->
-    <section class="section section--alt h-scroll" id="servicos" data-hscroll>
-      <div class="container">
-        <header class="section__head reveal">
-          <span class="eyebrow">Qualquer demanda</span>
-          <h2 class="section__title">Uma única solução para <span class="grad">todo tipo de site</span></h2>
-          <p class="section__lead" data-edit="servicesLead">
-            Não importa o que o seu negócio precisa na internet: comece e termine aqui, sem sair
-            procurando outro profissional. Se é web, a GG Sistemas constrói.
-          </p>
-        </header>
-      </div>
-
-      <div class="h-scroll__viewport">
-        <div class="h-track services" id="servicesGrid"></div>
-      </div>
-
-      <div class="h-scroll__foot container">
-        <span class="h-hint"><i class="bx bx-mouse"></i> role para o lado</span>
-        <div class="h-bar"><span id="servicesProgress"></span></div>
-      </div>
-    </section>
-
-
-    <!-- ============================================================
-         PROJETOS  |  SCROLL LATERAL
-    ============================================================ -->
-    <section class="section h-scroll" id="projetos" data-hscroll>
-      <div class="container">
-        <header class="section__head reveal">
-          <span class="eyebrow">Portfólio</span>
-          <h2 class="section__title">Exemplos que saíram <span class="grad">do papel</span></h2>
-          <p class="section__lead" data-edit="projectsLead">
-            De páginas de venda a sistemas completos — trabalhos reais, feitos do zero.
-            O próximo projeto desta lista pode ser o seu.
-          </p>
-        </header>
-
-        <!-- Filtros -->
-        <div class="filters reveal" id="projectFilters"></div>
-      </div>
-
-      <div class="h-scroll__viewport">
-        <div class="h-track projects" id="projectsGrid"></div>
-      </div>
-
-      <div class="h-scroll__foot container">
-        <span class="h-hint"><i class="bx bx-mouse"></i> role para o lado</span>
-        <div class="h-bar"><span id="projectsProgress"></span></div>
-      </div>
-
-      <!-- Só aparece no modo edição -->
-      <div class="admin-only" data-admin>
-        <button class="btn btn--ghost" id="addProjectBtn"><i class="bx bx-plus"></i> Adicionar projeto</button>
-      </div>
-    </section>
-
-
-    <!-- ============================================================
-         CTA
-    ============================================================ -->
-    <section class="cta-band reveal">
-      <div class="container cta-band__inner">
-        <div>
-          <h2 data-edit="ctaTitle">O seu site novo pode começar hoje.</h2>
-          <p data-edit="ctaText">Me manda uma mensagem contando o que você tem em mente. O orçamento é gratuito, sem compromisso, e você recebe a resposta em minutos.</p>
+          <ul class="possib" aria-label="Exemplos do que podemos desenvolver">
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="um site institucional"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-globo"/></svg></span><span class="poss__nome">Sites institucionais</span><span class="poss__num" aria-hidden="true">01</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="uma loja virtual"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-sacola"/></svg></span><span class="poss__nome">Lojas virtuais e e-commerce</span><span class="poss__num" aria-hidden="true">02</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="um sistema personalizado para a minha empresa"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-camadas"/></svg></span><span class="poss__nome">Sistemas empresariais personalizados</span><span class="poss__num" aria-hidden="true">03</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="um aplicativo Android"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-celular"/></svg></span><span class="poss__nome">Aplicativos Android</span><span class="poss__num" aria-hidden="true">04</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="um programa sob medida"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-monitor"/></svg></span><span class="poss__nome">Programas e softwares sob medida</span><span class="poss__num" aria-hidden="true">05</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="uma inteligência artificial personalizada"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-chip"/></svg></span><span class="poss__nome">Inteligências artificiais personalizadas</span><span class="poss__num" aria-hidden="true">06</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="um agente de IA"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-robo"/></svg></span><span class="poss__nome">Agentes de IA</span><span class="poss__num" aria-hidden="true">07</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="uma automação inteligente"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-fluxo"/></svg></span><span class="poss__nome">Automações inteligentes</span><span class="poss__num" aria-hidden="true">08</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="uma integração entre plataformas"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-integracao"/></svg></span><span class="poss__nome">Integrações entre plataformas</span><span class="poss__num" aria-hidden="true">09</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="um sistema de gestão"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-gestao"/></svg></span><span class="poss__nome">Sistemas de gestão</span><span class="poss__num" aria-hidden="true">10</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="um dashboard com painel administrativo"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-grafico"/></svg></span><span class="poss__nome">Dashboards e painéis administrativos</span><span class="poss__num" aria-hidden="true">11</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+            <li><button class="poss" type="button" aria-pressed="false" data-frase="uma solução tecnológica exclusiva"><span class="poss__ico" aria-hidden="true"><svg class="ico"><use href="#i-diamante"/></svg></span><span class="poss__nome">Soluções tecnológicas exclusivas</span><span class="poss__num" aria-hidden="true">12</span><span class="poss__marca" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span></button></li>
+          </ul>
         </div>
-        <a href="https://wa.me/5515997365401?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20quero%20come%C3%A7ar%20meu%20projeto.%20Pode%20me%20passar%20um%20or%C3%A7amento%3F"
-           target="_blank" rel="noopener" class="btn btn--primary btn--lg" data-magnetic>
-          <i class="bx bxl-whatsapp"></i> Quero meu orçamento agora
-        </a>
+
+        <div class="diferente revelar">
+          <span class="diferente__ico" aria-hidden="true"><svg class="ico"><use href="#i-lampada"/></svg></span>
+          <div>
+            <p class="diferente__titulo" data-edit="v2.solucoes.diferente1">Tem uma ideia diferente? Melhor ainda.</p>
+            <p class="diferente__texto" data-edit="v2.solucoes.diferente2">Vamos descobrir como transformá-la em realidade.</p>
+          </div>
+          <a class="btn btn--wa seta-mover" href="https://wa.me/5515997365401?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GG%20Sistemas.%20Tenho%20uma%20ideia%20diferente%20e%20quero%20descobrir%20como%20transform%C3%A1-la%20em%20realidade." target="_blank" rel="noopener">
+            <svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg> Contar minha ideia
+            <svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg>
+          </a>
+        </div>
       </div>
     </section>
 
+    <!-- ==================================================================
+         5 · CHAMADA FINAL
+    ================================================================== -->
+    <section class="contato" id="contato" aria-labelledby="contatoTitulo">
+      <div class="contato__feixes" aria-hidden="true"></div>
+      <div class="contato__globo" aria-hidden="true"><canvas></canvas></div>
+      <div class="contato__piso" aria-hidden="true"></div>
+      <div class="contato__vinheta" aria-hidden="true"></div>
+
+      <div class="wrap">
+        <div class="contato__in">
+          <span class="rotulo revelar" data-edit="v2.contato.rotulo">Vamos conversar</span>
+          <h2 class="contato__titulo revelar" data-atraso="1" id="contatoTitulo">
+            <span data-edit="v2.contato.titulo1">Você tem uma ideia.</span>
+            <span><span class="grad" data-edit="v2.contato.titulo2">A GG Sistemas tem a tecnologia para realizá-la.</span></span>
+          </h2>
+          <p class="contato__texto revelar" data-atraso="2" data-edit="v2.contato.texto">Seja um site, um sistema, um aplicativo, um programa ou uma inteligência artificial personalizada, estamos prontos para desenvolver uma solução que faça sentido para o seu negócio.</p>
+          <div class="contato__acoes revelar" data-atraso="3">
+            <a class="btn btn--primario btn--lg btn--caps seta-mover" href="https://wa.me/5515997365401?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">
+              <svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+              <span data-edit="v2.contato.cta">Vamos conversar pelo WhatsApp</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg>
+            </a>
+            <a class="btn btn--fantasma btn--lg btn--caps" href="#projetos">
+              <span data-edit="v2.contato.cta2">Conhecer nossos projetos</span>
+            </a>
+          </div>
+          <ul class="contato__selos revelar" data-atraso="4">
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-edit="v2.contato.selo1">Orçamento sem compromisso</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-edit="v2.contato.selo2">Atendimento direto pelo WhatsApp</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span data-edit="v2.contato.selo3">Soluções sob medida</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </main>
 
-
-  <!-- ============================================================
-       CONTATO / RODAPÉ
-  ============================================================ -->
-  <footer class="footer" id="contato">
-
-    <!-- Chuva de meteoros: só decoração, feita em CSS puro -->
-    <div class="meteors" aria-hidden="true">
-      <span class="meteor"></span><span class="meteor"></span>
-      <span class="meteor"></span><span class="meteor"></span>
-      <span class="meteor"></span><span class="meteor"></span>
-      <span class="meteor"></span><span class="meteor"></span>
-      <span class="meteor"></span><span class="meteor"></span>
-    </div>
-
-    <div class="container">
-
-      <div class="footer__top reveal">
-        <div class="footer__brand">
-          <span class="navbar__logo-mark">G</span>
-          <div>
-            <strong data-edit="footerName">GG Sistemas</strong>
-            <span data-edit="footerRole">Sites, Lojas Virtuais e Sistemas sob medida</span>
-          </div>
+  <!-- ===== Rodapé ===== -->
+  <footer class="rodape">
+    <div class="wrap">
+      <div class="rodape__topo">
+        <div class="rodape__marca">
+          <img src="assets/marca/gg-logo.webp" alt="GG Sistemas" width="86" height="52" loading="lazy">
+          <p data-edit="v2.rodape.sobre">Sites, sistemas, aplicativos e inteligência artificial sob medida. Da ideia ao produto no ar.</p>
         </div>
-
-        <ul class="footer__contacts">
-          <li class="reveal" data-reveal="up" data-delay="0">
-            <a href="https://wa.me/5515997365401" target="_blank" rel="noopener" class="contact-card" data-magnetic data-tilt>
-              <i class="bx bxl-whatsapp"></i>
-              <div><span>WhatsApp</span><strong data-edit="phone">(15) 99736-5401</strong></div>
-            </a>
-          </li>
-          <li class="reveal" data-reveal="up" data-delay=".1">
-            <!-- E-mail montado em JS a partir de data-mail-user/domain (ver
-                 montarEmailContato() em script.js) em vez de texto puro aqui:
-                 dificulta a raspagem automatizada por regex de e-mail no
-                 HTML bruto, sem esconder nada de quem realmente visita o
-                 site. O WhatsApp continua em texto puro de propósito — é o
-                 canal principal e precisa abrir num toque só. -->
-            <a href="#" id="emailContactLink" data-mail-user="guilhermeapolinario1001" data-mail-domain="gmail.com"
-               target="_blank" rel="noopener" class="contact-card" data-magnetic data-tilt>
-              <i class="bx bx-envelope"></i>
-              <div><span>E-mail</span><strong data-edit="email"></strong></div>
-            </a>
-          </li>
-          <li class="reveal" data-reveal="up" data-delay=".2">
-            <a href="https://github.com/GuiApolinario" target="_blank" rel="noopener" class="contact-card" data-magnetic data-tilt>
-              <i class="bx bxl-github"></i>
-              <div><span>GitHub</span><strong data-edit="github">/GuiApolinario</strong></div>
-            </a>
-          </li>
-        </ul>
+        <div>
+          <h2>Contato</h2>
+          <ul class="rodape__lista">
+            <li><a href="https://wa.me/5515997365401?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg><span data-edit="v2.rodape.telefone">(15) 99736-5401</span></a></li>
+            <!-- E-mail montado em JS (js/secoes/nav.js) a partir de data-mail-*:
+                 dificulta a raspagem automática do endereço no HTML bruto. -->
+            <li><a href="#" id="emailContato" data-mail-user="guilhermeapolinario1001" data-mail-domain="gmail.com" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-email"/></svg><span data-email>E-mail</span></a></li>
+            <li><a href="https://github.com/GuiApolinario" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-git"/></svg><span>GitHub</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Navegue</h2>
+          <ul class="rodape__lista">
+            <li><a href="#projetos">Projetos</a></li>
+            <li><a href="#solucoes">O que criamos</a></li>
+            <li><a href="#contato">Vamos conversar</a></li>
+            <li><a href="privacidade.html">Política de Privacidade</a></li>
+          </ul>
+        </div>
       </div>
-
-      <div class="footer__bottom">
-        <p>© <span id="year"></span> GG Sistemas. Todos os direitos reservados. · <a href="privacidade.html">Política de Privacidade</a></p>
+      <div class="rodape__base">
+        <p>© <span id="ano">2026</span> GG Sistemas. Todos os direitos reservados.</p>
+        <button class="rodape__admin" id="abrirAdmin" type="button" aria-label="Área restrita">
+          <svg class="ico" aria-hidden="true"><use href="#i-cadeado"/></svg>
+        </button>
       </div>
-
     </div>
   </footer>
 
-  <!-- Botão flutuante WhatsApp -->
-  <a href="https://wa.me/5515997365401" target="_blank" rel="noopener"
-     class="whatsapp-float" aria-label="Falar no WhatsApp">
-    <i class="bx bxl-whatsapp"></i>
+  <!-- Botão flutuante do WhatsApp -->
+  <a class="wa-flutuante" href="https://wa.me/5515997365401?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+    <svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg>
   </a>
 
-
-  <!-- ============================================================
-       MODAL DE LOGIN (área de edição)
-  ============================================================ -->
-  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
-    <div class="modal__backdrop" data-close-modal></div>
-    <div class="modal__box">
-      <button class="modal__close" data-close-modal aria-label="Fechar"><i class="bx bx-x"></i></button>
-
-      <i class="bx bx-shield-quarter modal__icon"></i>
-      <h3 id="loginTitle">Área restrita</h3>
-      <p class="modal__lead">Entre para editar o conteúdo do site diretamente na página.</p>
-
-      <form id="loginForm" novalidate>
-        <label class="field">
-          <span>E-mail / Usuário</span>
-          <input type="text" id="loginEmail" autocomplete="username" required
-                 maxlength="60" spellcheck="false" placeholder="seu@email.com" />
-        </label>
-        <label class="field">
-          <span>Senha</span>
-          <input type="password" id="loginPass" autocomplete="current-password" required
-                 maxlength="60" placeholder="••••" />
-        </label>
-        <p class="form-error" id="loginError" role="alert" hidden></p>
-        <button type="submit" class="btn btn--primary btn--block">Entrar</button>
-      </form>
-    </div>
-  </div>
-
-
-  <!-- ============================================================
-       MODAL DE IMAGEM — busca o arquivo em /assets pelo nome
-  ============================================================ -->
-  <div class="modal" id="imgModal" role="dialog" aria-modal="true" aria-labelledby="imgTitle" hidden>
-    <div class="modal__backdrop" data-close-img></div>
-    <div class="modal__box">
-      <button class="modal__close" data-close-img aria-label="Fechar"><i class="bx bx-x"></i></button>
-
-      <i class="bx bx-image-add modal__icon"></i>
-      <h3 id="imgTitle">Trocar imagem</h3>
-      <p class="modal__lead">
-        Digite o nome do arquivo que está na pasta <code>assets/</code> do
-        repositório, <b>com a extensão</b>.
-      </p>
-
-      <form id="imgForm" novalidate>
-        <label class="field">
-          <span>Nome do arquivo</span>
-          <div class="field__prefixed">
-            <span class="field__prefix">assets/</span>
-            <input type="text" id="imgName" required maxlength="80" spellcheck="false"
-                   autocomplete="off" placeholder="imagem1.png" />
-          </div>
-        </label>
-
-        <p class="field__hint">Aceita: .png .jpg .jpeg .webp .gif .svg .avif</p>
-        <p class="form-error" id="imgError" role="alert" hidden></p>
-
-        <div class="img-preview" id="imgPreview" hidden>
-          <img alt="Pré-visualização" id="imgPreviewEl" />
-          <span>Imagem encontrada</span>
-        </div>
-
-        <div class="modal__actions">
-          <button type="submit" class="btn btn--primary btn--block" id="imgSave">
-            <i class="bx bx-check"></i> Salvar
-          </button>
-          <button type="button" class="btn btn--ghost btn--block" id="imgDelete">
-            <i class="bx bx-trash"></i> Excluir imagem
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-
-  <!-- ============================================================
-       BARRA DO MODO EDIÇÃO
-  ============================================================ -->
-  <div class="editbar" id="editbar" hidden>
-    <span class="editbar__tag"><i class="bx bx-edit-alt"></i> Modo edição</span>
-    <span class="editbar__hint">Clique nos textos · arraste <i class="bx bx-move"></i> para mover · <i class="bx bx-expand-alt"></i> para redimensionar</span>
-    <div class="editbar__actions">
-      <button class="btn btn--sm btn--ghost" id="layoutResetBtn" title="Devolver todas as caixas ao lugar original">
-        <i class="bx bx-layout"></i> Layout
-      </button>
-      <button class="btn btn--sm btn--ghost" id="exportBtn"  title="Baixar content.json para subir no repositório">
-        <i class="bx bx-download"></i> Exportar
-      </button>
-      <button class="btn btn--sm btn--ghost" id="resetBtn" title="Voltar ao conteúdo original">
-        <i class="bx bx-reset"></i> Restaurar
-      </button>
-      <button class="btn btn--sm btn--primary" id="logoutBtn"><i class="bx bx-log-out"></i> Sair</button>
-    </div>
-  </div>
-
-  <!-- Toast -->
-  <div class="toast" id="toast" hidden></div>
-
-
-  <!-- ============================================================
-       BIBLIOTECAS
-  ============================================================ -->
-  <!-- GSAP + ScrollTrigger (scroll reveal e timeline do hero)
-       integrity trava o arquivo exato dessa versão — se o CDN servir
-       qualquer coisa diferente (comprometido, ou versão trocada sem
-       atualizar o hash aqui), o navegador recusa executar. -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
-          integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
-          integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
-  <!-- anime.js (stagger dos badges de skills) -->
-  <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"
-          integrity="sha384-oLmuahJgYYR1aWgZwdMQQ2AClE6A2eEwV2x1Z7cbIHehfkkmommQLH3wX1NDEszb" crossorigin="anonymous"></script>
-
-  <!-- Configuração do Supabase — precisa vir ANTES do script.js.
-       Com as chaves preenchidas, as edições valem para todos os visitantes. -->
-  <script src="supabase-config.js"></script>
-
-  <!-- Módulos ESM: Three.js (3D) e Motion One (micro-interações).
-       Auto-hospedados em vendor/ — import map não tem mecanismo de
-       `integrity`, então essas duas libs dependiam só do HTTPS/reputação do
-       CDN, sem a trava criptográfica que protege GSAP/ScrollTrigger/anime.js
-       acima. Servindo do próprio domínio, ficam sob a mesma CSP (script-src
-       'self') e o navegador nem chega a fazer requisição pra fora pra buscá-
-       las. vendor/motion.js é o pacote 'motion' reduzido só à função
-       inView() (único export usado no script.js), empacotado com esbuild.
-
-       Import map externo (src=) não é suportado em todo navegador ainda —
-       ficou inline de propósito; por isso a CSP libera esse bloco específico
-       por hash (em vez de 'unsafe-inline' geral pra todo script inline).
-       IMPORTANTE: se este bloco mudar, o hash 'sha256-...' no script-src da
-       CSP acima também precisa mudar, senão o navegador bloqueia o import
-       map e o site quebra. -->
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "./vendor/three.module.js",
-      "motion": "./vendor/motion.js"
-    }
-  }
-  </script>
-
-  <script type="module" src="script.js"></script>
+  <!-- Configuração do Supabase (precisa vir antes do main.js) -->
+  <script src="supabase-config.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

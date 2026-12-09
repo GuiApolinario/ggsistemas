@@ -1,0 +1,372 @@
+/* ============================================================================
+   Seção 1 — Hero: "uma conversa que vende"
+   Conversa inspirada no WhatsApp (tema escuro) + chamada + CTA.
+   A sequência (digitação, envio, ✓✓, "digitando…", resposta) é dirigida por
+   js/secoes/hero.js. Sem JS, as mensagens aparecem prontas.
+   ============================================================================ */
+
+.hero{
+  --saida:0;                       /* 0 → 1 enquanto o hero sai da tela (JS) */
+  position:relative;
+  z-index:2;
+  min-height:100vh;
+  min-height:100svh;
+  display:flex;
+  align-items:center;
+  --pb:clamp(56px,9vh,96px);       /* respiro inferior = faixa do esfumado */
+  padding:calc(var(--nav-h) + clamp(12px,3vh,32px)) 0 var(--pb);
+  background:var(--bg);
+  /* Borda inferior macia: quando o hero sobe, o universo de código que está
+     atrás aparece sem um corte seco. O esfumado ocupa só o respiro inferior,
+     nunca o conteúdo. */
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - var(--pb)),transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - var(--pb)),transparent 100%);
+}
+
+/* ---------- Fundo ----------
+   Brilhos feitos só com degradês radiais de queda suave — sem filter:blur,
+   que obrigaria a GPU a refazer o desfoque a cada quadro da animação. */
+.hero__fundo{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero__aurora{
+  position:absolute;
+  left:50%;top:30%;
+  width:min(1100px,140vw);aspect-ratio:1.6;
+  transform:translate(-50%,-50%);
+  opacity:.75;
+}
+.hero__aurora::before,.hero__aurora::after{
+  content:'';
+  position:absolute;
+  border-radius:50%;
+}
+.hero__aurora::before{
+  inset:12% 38% 30% 6%;
+  background:radial-gradient(closest-side,rgba(51,102,255,.46) 0%,rgba(51,102,255,.24) 40%,rgba(51,102,255,.08) 70%,transparent 100%);
+  animation:aurora-a 16s ease-in-out infinite alternate;
+}
+.hero__aurora::after{
+  inset:20% 4% 18% 44%;
+  background:radial-gradient(closest-side,rgba(34,211,238,.32) 0%,rgba(34,211,238,.16) 40%,rgba(34,211,238,.05) 70%,transparent 100%);
+  animation:aurora-b 19s ease-in-out infinite alternate;
+}
+@keyframes aurora-a{to{transform:translate(18%,10%) scale(1.15)}}
+@keyframes aurora-b{to{transform:translate(-16%,-8%) scale(.9)}}
+
+.hero__grade{
+  position:absolute;inset:-1px;
+  background-image:
+    linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);
+  background-size:56px 56px;
+  background-position:center top;
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 38%,#000 0%,transparent 75%);
+  mask-image:radial-gradient(ellipse 70% 60% at 50% 38%,#000 0%,transparent 75%);
+}
+
+/* ---------- Composição ---------- */
+.hero__in{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  gap:clamp(24px,4.2vh,44px);
+  text-align:center;
+}
+.hero__texto{
+  display:flex;flex-direction:column;align-items:center;
+  gap:clamp(14px,2.2vh,22px);
+  transform:translate3d(0,calc(var(--saida) * -40px),0);
+  opacity:calc(1 - var(--saida) * 1.6);
+}
+.hero__titulo{
+  font-size:clamp(2.15rem,min(5.4vw,7.4vh),4.5rem);
+  line-height:1.04;
+  font-weight:650;
+  letter-spacing:-.04em;
+  text-wrap:balance;
+}
+.hero__titulo > span{display:block}
+/* O título é o maior elemento da primeira dobra — é ele que o Google mede
+   como LCP. Em vez de nascer invisível (opacity 0 só "conta" quando a
+   transição termina), ele já é pintado no primeiro quadro, desfocado, e
+   entra em foco deslizando. */
+.js .hero__titulo .revelar{opacity:1;filter:blur(10px);transition:transform .9s var(--ease-out),filter .8s var(--ease)}
+.js .hero__titulo .revelar[data-atraso="1"]{transition-delay:.08s}
+.js .hero__titulo .revelar.is-visivel{filter:none}
+@media (hover:none),(max-width:1023px){
+  .js .hero__titulo .revelar{transition:filter .7s var(--ease)}
+}
+.hero__sub{max-width:40ch}
+.hero__acoes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:clamp(4px,1vh,10px)}
+.hero__micro{
+  font-size:.88rem;color:var(--text-3);
+  text-wrap:balance;
+}
+.hero__micro .ico{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--wa);width:16px;height:16px}
+
+/* ============================================================================
+   O CHAT
+   ============================================================================ */
+.chat{
+  --c-fundo:#0b141a;
+  --c-barra:#1f2c34;
+  --c-recebida:#202c33;
+  --c-enviada:#005c4b;
+  --c-texto:#e9edef;
+  --c-meta:#8696a0;
+  --c-lido:#53bdeb;
+  --c-verde:#25d366;
+  position:relative;
+  width:min(560px,100%);
+  border-radius:24px;
+  background:var(--c-fundo);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:
+    0 50px 120px -40px rgba(0,0,0,.95),
+    0 0 0 1px rgba(34,211,238,.06),
+    0 0 80px -30px rgba(51,102,255,.55);
+  text-align:left;
+  transform:
+    perspective(1400px)
+    translate3d(0,calc(var(--saida) * -30px),0)
+    scale(calc(1 + var(--saida) * .1))
+    rotateX(var(--crx,0deg)) rotateY(var(--cry,0deg));
+  opacity:calc(1 - var(--saida) * 1.25);
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+/* Halo de luz atrás da janela */
+.chat::before{
+  content:'';
+  position:absolute;inset:-2px;
+  z-index:-1;
+  border-radius:26px;
+  background:linear-gradient(140deg,rgba(103,232,249,.55),rgba(51,102,255,.15) 30%,transparent 55%,rgba(51,102,255,.35));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  padding:1px;
+  pointer-events:none;
+}
+.chat__brilho{
+  position:absolute;inset:auto 10% -18% 10%;
+  height:60%;
+  z-index:-2;
+  background:radial-gradient(closest-side,rgba(51,102,255,.36) 0%,rgba(51,102,255,.16) 50%,rgba(51,102,255,.05) 78%,transparent 100%);
+  pointer-events:none;
+}
+
+/* Cabeçalho */
+.chat__topo{
+  display:flex;align-items:center;gap:12px;
+  height:66px;padding:0 14px 0 10px;
+  background:var(--c-barra);
+  border-radius:23px 23px 0 0;
+  border-bottom:1px solid rgba(255,255,255,.04);
+}
+.chat__voltar{color:var(--c-meta);display:grid;place-items:center;width:24px}
+.chat__voltar .ico{width:22px;height:22px}
+.chat__avatar{position:relative;flex:none;width:44px;height:44px}
+.chat__avatar img{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.chat__online{
+  position:absolute;right:-1px;bottom:1px;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--c-verde);
+  border:2.5px solid var(--c-barra);
+}
+.chat__online::after{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid var(--c-verde);
+  opacity:0;
+  animation:pulso-online 2.4s ease-out infinite;
+}
+@keyframes pulso-online{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+.chat__quem{flex:1;min-width:0;line-height:1.2}
+.chat__quem strong{display:block;font-size:1.02rem;font-weight:600;color:var(--c-texto);letter-spacing:-.005em}
+.chat__status{display:block;height:18px;font-size:.82rem;color:var(--c-meta);overflow:hidden}
+.chat__status span{display:inline-block;transition:opacity .25s,transform .25s var(--ease-out)}
+.chat__status.is-digitando{color:var(--c-verde)}
+.chat__status.is-trocando span{opacity:0;transform:translateY(6px)}
+.chat__icones{display:flex;gap:18px;color:var(--c-meta)}
+.chat__icones .ico{width:20px;height:20px}
+.chat__icones .ico--cheio{width:18px;height:18px}
+
+/* Corpo com papel de parede de "doodles" técnicos */
+.chat__corpo{
+  position:relative;
+  height:clamp(176px,25vh,236px);
+  padding:12px 16px 14px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  overflow:hidden;
+  background-color:var(--c-fundo);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 30l-10 10 10 10M42 30l10 10-10 10M36 26l-8 28'/%3E%3Crect x='112' y='18' width='38' height='26' rx='4'/%3E%3Cpath d='M112 26h38M118 22h.01M123 22h.01'/%3E%3Ccircle cx='60' cy='112' r='12'/%3E%3Cpath d='M60 100v24M48 112h24'/%3E%3Cpath d='M140 96c6 0 10 4 10 10s-4 10-10 10h-6l-6 6v-6c-4-2-6-6-6-10 0-6 4-10 10-10z'/%3E%3Cpath d='M20 150h18M20 158h30M20 166h12'/%3E%3Cpath d='M100 150l6 6 12-12'/%3E%3Cpath d='M160 150l-6 12h8l-6 12'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+}
+.chat__dia{
+  align-self:center;
+  margin-bottom:auto;
+  padding:5px 12px;border-radius:8px;
+  font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--c-meta);
+  background:#182229;
+  box-shadow:0 1px 1px rgba(0,0,0,.3);
+}
+.chat__msgs{display:flex;flex-direction:column;gap:6px}
+
+/* Bolhas */
+.msg{
+  position:relative;
+  max-width:82%;
+  padding:7px 10px 8px 11px;
+  border-radius:12px;
+  font-size:clamp(.96rem,1.3vw,1.04rem);
+  line-height:1.38;
+  color:var(--c-texto);
+  box-shadow:0 1px 1px rgba(0,0,0,.25);
+  transform-origin:var(--origem,100% 100%);
+}
+.msg p{display:inline}
+.msg::before{                         /* "rabinho" da bolha */
+  content:'';
+  position:absolute;top:0;
+  width:10px;height:13px;
+  background:inherit;
+}
+.msg--enviada{
+  align-self:flex-end;
+  background:var(--c-enviada);
+  border-top-right-radius:0;
+  --origem:100% 100%;
+}
+.msg--enviada::before{right:-8px;clip-path:polygon(0 0,100% 0,0 100%)}
+.msg--recebida,.msg--digitando{
+  align-self:flex-start;
+  background:var(--c-recebida);
+  border-top-left-radius:0;
+  --origem:0 100%;
+}
+.msg--recebida::before,.msg--digitando::before{left:-8px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.msg__meta{
+  float:right;
+  display:inline-flex;align-items:center;gap:3px;
+  margin:6px 0 -4px 12px;
+  font-size:.7rem;line-height:1;
+  color:rgba(233,237,239,.6);
+  font-variant-numeric:tabular-nums;
+}
+.msg__check{width:17px;height:11px;color:var(--c-meta);transition:color .35s}
+.msg__check .ico-2{opacity:0;transition:opacity .2s}
+.msg[data-estado="entregue"] .msg__check .ico-2,
+.msg[data-estado="lida"] .msg__check .ico-2{opacity:1}
+.msg[data-estado="lida"] .msg__check{color:var(--c-lido)}
+
+.foguete{display:inline-block;transform-origin:30% 70%}
+.foguete.is-decolando{animation:decolar 1.6s var(--ease) 1}
+@keyframes decolar{
+  0%{transform:none}
+  12%{transform:translate(-1px,1px) rotate(-6deg)}
+  24%{transform:translate(1px,-1px) rotate(4deg)}
+  55%{transform:translate(38px,-46px) rotate(0);opacity:0}
+  56%{transform:translate(-26px,26px);opacity:0}
+  100%{transform:none;opacity:1}
+}
+
+/* Indicador "digitando" */
+.msg--digitando{display:flex;gap:4px;align-items:center;padding:12px 14px;width:max-content}
+.msg--digitando span{width:7px;height:7px;border-radius:50%;background:var(--c-meta);animation:pontinhos 1.2s ease-in-out infinite}
+.msg--digitando span:nth-child(2){animation-delay:.15s}
+.msg--digitando span:nth-child(3){animation-delay:.3s}
+@keyframes pontinhos{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-4px);opacity:1}}
+
+/* Estados controlados pelo JS (sem JS tudo aparece pronto) */
+.js .chat[data-pronto] .msg{opacity:0;transform:translateY(14px) scale(.72)}
+.js .chat[data-pronto] .msg.is-visivel{opacity:1;transform:none;transition:opacity .25s ease,transform .55s cubic-bezier(.2,1.45,.4,1)}
+.js .chat[data-pronto] .msg--digitando{display:none}
+.js .chat[data-pronto] .msg--digitando.is-visivel{display:flex}
+html:not(.js) .msg--digitando{display:none}
+
+/* Barra de digitação */
+.chat__rodape{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 10px 11px;
+  background:var(--c-fundo);
+  border-radius:0 0 23px 23px;
+  border-top:1px solid rgba(255,255,255,.03);
+}
+.chat__campo{
+  flex:1;min-width:0;
+  display:flex;align-items:center;gap:10px;
+  height:46px;padding:0 14px;
+  border-radius:24px;
+  background:var(--c-recebida);
+  color:var(--c-meta);
+}
+.chat__campo .ico{width:21px;height:21px;flex:none}
+.chat__texto{
+  position:relative;
+  flex:1;min-width:0;
+  font-size:.95rem;color:var(--c-texto);
+  white-space:nowrap;overflow:hidden;
+}
+/* O JS desloca o texto para a esquerda quando ele passa da largura do campo,
+   mantendo sempre o FIM visível — como num campo de mensagem de verdade. */
+.chat__digitado{display:inline-block;will-change:transform}
+.chat__letras{white-space:pre}
+.chat__placeholder{position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--c-meta);pointer-events:none}
+.chat__texto.is-escrevendo .chat__placeholder{display:none}
+.chat__cursor{display:none;width:1.5px;height:1.1em;margin-left:1px;vertical-align:-.15em;background:var(--c-lido);animation:piscar 1s steps(1) infinite}
+.chat__texto.is-escrevendo .chat__cursor{display:inline-block}
+@keyframes piscar{50%{opacity:0}}
+.chat__enviar{
+  position:relative;flex:none;
+  width:46px;height:46px;border-radius:50%;
+  display:grid;place-items:center;
+  background:#00a884;color:#0b141a;
+  transition:transform .3s var(--ease-out);
+}
+.chat__enviar .ico{position:absolute;width:21px;height:21px;transition:opacity .2s,transform .3s var(--ease-out)}
+.chat__enviar .i-enviar{opacity:0;transform:scale(.5) rotate(-30deg)}
+.chat__enviar.is-texto .i-mic{opacity:0;transform:scale(.5)}
+.chat__enviar.is-texto .i-enviar{opacity:1;transform:none}
+.chat__enviar.is-enviando{transform:scale(.86)}
+
+/* Entrada da janela (JS adiciona .is-entrando no primeiro quadro) */
+.js .chat[data-pronto]{transition:opacity .9s var(--ease),filter .9s var(--ease)}
+.js .chat[data-pronto]:not(.is-no-ar){opacity:0;filter:blur(6px)}
+
+/* ---------- Telas largas e baixas (notebooks) ----------
+   Mantém conversa, título e botão na primeira dobra a partir de ~650px de
+   altura útil. */
+@media (min-width:761px) and (max-height:820px){
+  .hero{padding-top:calc(var(--nav-h) + 8px)}
+  .hero__in{gap:clamp(14px,2.6vh,24px)}
+  .hero__texto{gap:12px}
+  .hero__titulo{font-size:clamp(2rem,min(5.4vw,6.6vh),4.5rem)}
+  .hero__acoes{margin-top:0}
+  .chat__topo{height:58px}
+  .chat__avatar,.chat__avatar img{width:40px;height:40px}
+  .chat__corpo{height:clamp(148px,21vh,176px);padding-block:8px 10px}
+  .chat__dia{display:none}
+  .chat__rodape{padding-block:6px 8px}
+  .chat__campo,.chat__enviar{height:42px}
+  .chat__enviar{width:42px}
+}
+
+/* ---------- Telas menores ---------- */
+@media (max-width:600px){
+  .chat{border-radius:20px}
+  .chat__topo{height:60px;border-radius:19px 19px 0 0;gap:10px}
+  .chat__avatar,.chat__avatar img{width:40px;height:40px}
+  .chat__icones{gap:14px}
+  .chat__icones .i-video{display:none}
+  .chat__rodape{border-radius:0 0 19px 19px}
+  .chat__campo .i-clipe{display:none}
+  .msg{max-width:86%}
+  .hero__acoes .btn{width:100%;max-width:400px;white-space:normal;text-align:center;line-height:1.2;height:auto;min-height:60px;padding-block:12px}
+}
+
+/* Movimento reduzido: nada de digitação, a conversa aparece pronta */
+@media (prefers-reduced-motion:reduce){
+  .hero__aurora::before,.hero__aurora::after,.chat__online::after{animation:none}
+  .js .chat[data-pronto] .msg{opacity:1;transform:none}
+  .js .chat[data-pronto]:not(.is-no-ar){opacity:1;filter:none}
+  .js .hero__titulo .revelar{filter:none}
+}

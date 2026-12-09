@@ -1,0 +1,293 @@
+/* ============================================================================
+   Seção 2 — Por trás do código
+   Experiência exclusivamente visual: janelas de editor, terminal e um site
+   sendo montado, num espaço 3D que a rolagem atravessa (js/secoes/codigo.js).
+   A seção começa ATRÁS do hero (margin-top negativo) — quando o hero sobe,
+   funciona como uma cortina revelando o universo de código.
+   ============================================================================ */
+
+.codigo{
+  position:relative;
+  z-index:1;
+  height:470vh;
+  margin-top:-100vh;
+  margin-top:-100svh;
+  background:#03050a;
+}
+.codigo__palco{
+  position:sticky;top:0;
+  height:100vh;
+  overflow:hidden;
+  perspective:1100px;
+  perspective-origin:50% 46%;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 46%,rgba(17,32,64,.55),transparent 70%),
+    #03050a;
+}
+@supports (height:100lvh){ .codigo__palco{height:100lvh} }
+
+/* Piso em perspectiva: a grade "corre" conforme a câmera avança — o JS
+   desloca o plano (transform) em vez de mexer no fundo, sem repintura. */
+.codigo__piso{
+  position:absolute;
+  left:-60%;right:-60%;bottom:-2%;
+  height:72%;
+  transform-origin:50% 100%;
+  transform:rotateX(80deg);
+  background-image:
+    linear-gradient(rgba(103,232,249,.16) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(103,232,249,.12) 1px,transparent 1px);
+  background-size:80px 80px;
+  -webkit-mask-image:linear-gradient(0deg,#000 0%,rgba(0,0,0,.5) 40%,transparent 85%);
+  mask-image:linear-gradient(0deg,#000 0%,rgba(0,0,0,.5) 40%,transparent 85%);
+  opacity:.55;
+}
+.codigo__teto{
+  position:absolute;
+  left:-60%;right:-60%;top:-2%;
+  height:60%;
+  transform-origin:50% 0;
+  transform:rotateX(-80deg);
+  background-image:linear-gradient(90deg,rgba(51,102,255,.12) 1px,transparent 1px);
+  background-size:120px 120px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 80%);
+  mask-image:linear-gradient(180deg,#000 0%,transparent 80%);
+  opacity:.4;
+}
+/* Luz no ponto de fuga — cresce perto do fim (o produto) */
+.codigo__luz{
+  position:absolute;left:50%;top:46%;
+  width:70vmax;height:70vmax;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(34,211,238,.22) 0%,rgba(51,102,255,.12) 25%,transparent 60%);
+  opacity:.35;
+  pointer-events:none;
+}
+.codigo__vinheta{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(3,5,10,.9) 100%);
+  pointer-events:none;
+}
+.codigo__cena{
+  position:absolute;inset:0;
+  transform-style:preserve-3d;
+}
+
+/* ============================================================================
+   Janelas
+   ============================================================================ */
+.jan{
+  --acento:#6aa1ff;
+  position:absolute;left:50%;top:46%;
+  width:460px;
+  border-radius:14px;
+  background:rgba(10,15,25,.94);
+  border:1px solid rgba(148,163,184,.16);
+  box-shadow:
+    0 40px 90px -30px rgba(0,0,0,.95),
+    0 0 0 1px rgba(255,255,255,.02) inset,
+    0 0 50px -22px var(--acento);
+  font-family:var(--mono);
+  font-size:13.5px;
+  line-height:1.7;
+  color:#d8e1f0;
+  overflow:hidden;
+  backface-visibility:hidden;
+  transform:translate(-50%,-50%);
+  opacity:0;
+  contain:layout paint style;
+}
+.codigo.is-ativa .jan{will-change:transform,opacity}
+/* filete de luz no topo da janela */
+.jan::before{
+  content:'';position:absolute;inset:0 0 auto;height:1px;
+  background:linear-gradient(90deg,transparent,var(--acento),transparent);
+  opacity:.8;
+}
+.jan__barra{
+  display:flex;align-items:center;gap:12px;
+  height:38px;padding:0 14px;
+  background:rgba(255,255,255,.025);
+  border-bottom:1px solid rgba(148,163,184,.1);
+  font-size:12px;color:#8b98ad;
+}
+.jan__pontos{display:flex;gap:6px}
+.jan__pontos i{width:10px;height:10px;border-radius:50%;background:#2a3446}
+.jan__pontos i:nth-child(1){background:#ff5f57}
+.jan__pontos i:nth-child(2){background:#febc2e}
+.jan__pontos i:nth-child(3){background:#28c840}
+.jan__arquivo{display:flex;align-items:center;gap:8px;color:#c9d4e6}
+.jan__arquivo::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--acento);box-shadow:0 0 10px var(--acento)}
+.jan__extra{margin-left:auto;font-size:11px;letter-spacing:.08em;color:#7a869b}
+.jan__corpo{padding:14px 0 16px;min-height:120px}
+
+/* Linhas de código — reveladas caractere a caractere (fonte monoespaçada:
+   cada caractere ocupa exatamente 1ch, então a largura revela o texto). */
+.ln{display:flex;align-items:flex-start;min-height:1.7em;padding-right:16px;white-space:pre}
+.ln__num{flex:none;width:3.4ch;padding-right:1.4ch;text-align:right;color:#3d4a5f;user-select:none;transition:opacity .2s}
+.ln__txt{display:inline-block;overflow:hidden;vertical-align:top;max-width:calc(var(--c,0) * 1ch)}
+.ln.is-feita .ln__txt{max-width:none}
+.ln:not(.is-iniciada) .ln__num{opacity:0}
+.jan__cursor{
+  display:inline-block;
+  width:2px;height:1.25em;
+  margin-top:.22em;
+  background:var(--cyan);
+  box-shadow:0 0 8px var(--cyan);
+  animation:piscar 1s steps(1) infinite;
+}
+@keyframes piscar{50%{opacity:0}}
+
+/* Realce de sintaxe — tema "GG Night" */
+.t-com{color:#70809a;font-style:italic}
+.t-kw{color:#7c9cff}
+.t-str{color:#7ee2c8}
+.t-fn{color:#5ee1f5}
+.t-num{color:#f6c177}
+.t-tag{color:#7c9cff}
+.t-attr{color:#c4b5fd}
+.t-prop{color:#93c5fd}
+.t-type{color:#c4b5fd}
+.t-pun{color:#8b98ad}
+.t-var{color:#e2e8f3}
+.t-ok{color:#4ade80}
+.t-dim{color:#7a869b}
+.t-prompt{color:#22d3ee}
+
+/* Terminal */
+.jan--terminal{background:rgba(4,7,12,.96);--acento:#4ade80}
+.jan--terminal .ln__num{display:none}
+.jan--terminal .jan__corpo{padding:14px 16px 18px}
+
+/* IA: código + rede neural */
+.jan--ia{width:640px;--acento:#c4b5fd}
+.jan--ia .jan__duo{display:grid;grid-template-columns:1fr 200px}
+.jan--ia .rede{border-left:1px solid rgba(148,163,184,.1);padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.rede svg{width:100%;height:auto}
+.rede__aresta{stroke:rgba(196,181,253,.16);stroke-width:1;transition:stroke .4s}
+.rede__aresta.is-on{stroke:rgba(196,181,253,.55)}
+.rede__no{fill:#141b2b;stroke:rgba(196,181,253,.5);stroke-width:1.2;transition:fill .4s,filter .4s}
+.rede__no.is-on{fill:#c4b5fd;filter:drop-shadow(0 0 6px #c4b5fd)}
+.rede__grafico{height:56px;border-radius:8px;background:rgba(255,255,255,.025);border:1px solid rgba(148,163,184,.08);padding:6px}
+.rede__grafico svg{height:100%}
+.rede__curva{fill:none;stroke:#5ee1f5;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--treino,0));filter:drop-shadow(0 0 4px rgba(94,225,245,.6))}
+.rede__lado{display:flex;flex-direction:column;gap:10px}
+.rede__precisao{display:flex;align-items:baseline;justify-content:space-between;font-size:11px;color:#6b778c}
+.rede__precisao b{font-size:20px;font-weight:600;color:#e9e4ff;font-variant-numeric:tabular-nums}
+
+/* API: código + resposta */
+.jan--api{--acento:#5ee1f5}
+.resposta{
+  margin:4px 16px 0;padding:10px 12px;border-radius:10px;
+  background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.22);
+  font-size:12.5px;line-height:1.6;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .4s,transform .5s var(--ease-out);
+}
+.resposta.is-on{opacity:1;transform:none}
+.resposta__status{display:flex;align-items:center;gap:8px;color:#4ade80;margin-bottom:4px}
+.resposta__status::before{content:'';width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+
+/* SQL: mini tabela que vai sendo preenchida */
+.jan--sql{--acento:#f6c177}
+.tabela{margin:6px 16px 0;border-radius:8px;overflow:hidden;border:1px solid rgba(148,163,184,.12);font-size:11.5px}
+.tabela div{display:grid;grid-template-columns:.5fr 1.4fr 1fr;gap:8px;padding:5px 10px;opacity:0;transition:opacity .35s}
+.tabela div:first-child{background:rgba(246,193,119,.08);color:#f6c177;opacity:1}
+.tabela div.is-on{opacity:1}
+.tabela div + div{border-top:1px solid rgba(148,163,184,.08)}
+.tabela .barra{display:block;height:6px;margin-top:6px;border-radius:3px;background:rgba(226,232,243,.2)}
+
+/* ============================================================================
+   Preview — o site sendo montado
+   ============================================================================ */
+.jan--preview{width:800px;font-family:var(--font);--acento:#22d3ee;background:#0a0f19}
+.jan--preview .jan__barra{gap:14px}
+.preview__url{
+  flex:1;max-width:340px;margin:0 auto;
+  height:24px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,255,255,.05);
+  font-family:var(--mono);font-size:11.5px;color:#9aa7bb;
+}
+.preview__url::before{content:'';width:7px;height:9px;border:1.5px solid #4ade80;border-radius:2px;border-top-width:3px}
+.mock{position:relative;height:430px;overflow:hidden;background:linear-gradient(180deg,#0c1322,#070b14)}
+.mock > *{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .6s var(--ease-out)}
+.mock > .is-on{opacity:1;transform:none}
+.mock__nav{position:absolute;left:28px;right:28px;top:20px;display:flex;align-items:center;gap:14px}
+.mock__logo{width:30px;height:30px;border-radius:9px;background:var(--grad)}
+.mock__links{display:flex;gap:10px;margin-left:auto}
+.mock__links i{width:46px;height:8px;border-radius:4px;background:rgba(226,232,243,.22)}
+.mock__btn-s{width:84px;height:26px;border-radius:999px;background:#3366ff}
+.mock__hero{position:absolute;left:28px;right:300px;top:96px}
+.mock__h1{height:22px;border-radius:6px;background:rgba(244,247,251,.92);margin-bottom:12px}
+.mock__h1 + .mock__h1{width:72%;background:linear-gradient(90deg,#6aa1ff,#22d3ee)}
+.mock__p{height:9px;border-radius:5px;background:rgba(226,232,243,.25);margin-top:10px}
+.mock__p:last-of-type{width:80%}
+.mock__cta{display:inline-block;margin-top:22px;width:150px;height:38px;border-radius:999px;background:linear-gradient(115deg,#3d6dff,#1f4fe0);box-shadow:0 10px 30px -10px #3366ff}
+.mock__visual{position:absolute;right:28px;top:84px;width:240px;height:170px;border-radius:16px;background:radial-gradient(circle at 30% 30%,rgba(34,211,238,.6),transparent 60%),radial-gradient(circle at 70% 70%,rgba(51,102,255,.7),transparent 60%),#111a2c;border:1px solid rgba(255,255,255,.08)}
+.mock__cards{position:absolute;left:28px;right:28px;bottom:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mock__card{height:104px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.12);padding:14px}
+.mock__card i{display:block;width:26px;height:26px;border-radius:8px;background:rgba(51,102,255,.5);margin-bottom:12px}
+.mock__card b{display:block;height:8px;width:70%;border-radius:4px;background:rgba(244,247,251,.6);margin-bottom:8px}
+.mock__card u{display:block;height:6px;border-radius:3px;background:rgba(226,232,243,.2)}
+.mock__selo{
+  position:absolute;right:20px;top:18px;
+  display:flex;align-items:center;gap:8px;
+  padding:6px 12px;border-radius:999px;
+  background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.4);
+  color:#4ade80;font-family:var(--mono);font-size:12px;
+}
+.mock__selo::before{content:'';width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80}
+.mock > .mock__selo{transform:scale(.6)}
+.mock > .mock__selo.is-on{transform:none;transition:opacity .4s,transform .6s cubic-bezier(.2,1.5,.4,1)}
+/* Varredura de "build" passando sobre o mock */
+.mock__scan{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0%,rgba(34,211,238,.10) 48%,rgba(34,211,238,.35) 50%,transparent 52%);background-size:100% 220%;opacity:0}
+.mock__scan.is-on{opacity:1;transform:none;animation:scan 2.2s linear infinite}
+@keyframes scan{from{background-position:0 100%}to{background-position:0 -120%}}
+
+/* ============================================================================
+   Celular / tablet — mesmas janelas, mais estreitas
+   ============================================================================ */
+@media (max-width:760px){
+  .codigo{height:400vh}
+  .codigo__palco{perspective:820px}
+  .jan{width:min(86vw,360px);font-size:12px}
+  .jan--ia{width:min(90vw,380px)}
+  .jan--ia .jan__duo{grid-template-columns:1fr}
+  .jan--ia .rede{border-left:0;border-top:1px solid rgba(148,163,184,.1);flex-direction:row;align-items:center}
+  .jan--ia .rede svg{width:46%}
+  .jan--ia .rede__lado{flex:1;display:flex;flex-direction:column;gap:8px}
+  .jan--preview{width:min(92vw,380px)}
+  .mock{height:300px}
+  .mock__hero{right:28px;top:72px}
+  .mock__visual{display:none}
+  .mock__cards{grid-template-columns:repeat(3,1fr);gap:8px;bottom:18px;left:18px;right:18px}
+  .mock__card{height:76px;padding:10px}
+  .mock__links{display:none}
+  .preview__url{max-width:200px}
+}
+
+/* ============================================================================
+   Estático — movimento reduzido: as janelas viram uma composição parada,
+   com o código já escrito, numa seção de altura normal.
+   ============================================================================ */
+.codigo.is-estatico{height:auto;margin-top:0;padding:clamp(72px,10vw,120px) 0}
+.codigo.is-estatico .codigo__palco{position:relative;height:auto;overflow:visible;perspective:none;background:none}
+.codigo.is-estatico .codigo__piso,.codigo.is-estatico .codigo__teto,.codigo.is-estatico .codigo__luz{display:none}
+.codigo.is-estatico .codigo__cena{
+  position:relative;inset:auto;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px;
+  width:100%;max-width:calc(var(--wrap) + var(--gutter)*2);margin:0 auto;padding:0 var(--gutter);
+}
+.codigo.is-estatico .jan{position:relative;left:auto;top:auto;width:auto;transform:none!important;opacity:1!important}
+.codigo.is-estatico .jan--preview,.codigo.is-estatico .jan--ia{grid-column:1/-1}
+.codigo.is-estatico .jan[data-opcional]{display:none}
+.codigo.is-estatico .ln__txt{max-width:none}
+.codigo.is-estatico .ln__num{opacity:1}
+.codigo.is-estatico .mock > *{opacity:1;transform:none}
+.codigo.is-estatico .resposta,.codigo.is-estatico .tabela div{opacity:1;transform:none}
+.codigo.is-estatico .jan__cursor,.codigo.is-estatico .mock__scan{display:none}
+.codigo.is-estatico .codigo__vinheta{display:none}
+
+/* Sem JS a seção some (é puramente ilustrativa) */
+html:not(.js) .codigo{display:none}
