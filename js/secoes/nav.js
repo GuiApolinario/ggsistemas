@@ -2,7 +2,7 @@
    Navegação, barra de progresso, botão flutuante do WhatsApp e rodapé.
    ============================================================================ */
 import { $, $$ } from '../core/dom.js';
-import { aoRolar, aoMedir, quandoVisivel } from '../core/movimento.js';
+import { aoRolar, aoMedir, quandoVisivel, reduzMovimento } from '../core/movimento.js';
 
 export function iniciarNav() {
   const nav = $('.nav');
@@ -88,12 +88,16 @@ export function iniciarNav() {
   }
 }
 
-/* Ano corrente e e-mail montado em tempo de execução: o endereço não fica
-   como texto puro no HTML (dificulta a raspagem automática por robôs), sem
-   esconder nada de quem visita o site. */
+/* Ano corrente, meteoros do rodapé e e-mail montado em tempo de execução: o
+   endereço não fica como texto puro no HTML (dificulta a raspagem automática
+   por robôs), sem esconder nada de quem visita o site. */
 export function iniciarRodape() {
   const ano = $('#ano');
   if (ano) ano.textContent = String(new Date().getFullYear());
+
+  // Meteoros do rodapé: só caem enquanto o rodapé está na tela
+  const ceu = $('.rodape__ceu');
+  if (ceu && !reduzMovimento()) quandoVisivel(ceu, v => ceu.classList.toggle('is-ativo', v), '0px');
 
   const link = $('#emailContato');
   const { mailUser: usuario, mailDomain: dominio } = link?.dataset || {};

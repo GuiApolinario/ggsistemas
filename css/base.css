@@ -310,7 +310,10 @@ html:not(.js) .wa-flutuante{opacity:1;visibility:visible;transform:none}
   position:relative;
   padding:72px 0 36px;
   border-top:1px solid var(--line);
-  background:linear-gradient(180deg,var(--bg) 0%,#03050a 100%);
+  background:
+    radial-gradient(70% 90% at 50% 125%,rgba(51,102,255,.16),transparent 70%),
+    linear-gradient(180deg,var(--bg) 0%,#03050a 100%);
+  isolation:isolate;                   /* o céu (z-index:-1) fica entre o fundo e o conteúdo */
 }
 .rodape__topo{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px;align-items:start}
 .rodape__marca img{height:52px;width:auto}
@@ -339,6 +342,89 @@ html:not(.js) .wa-flutuante{opacity:1;visibility:visible;transform:none}
 .rodape__admin .ico{width:16px;height:16px}
 @media (max-width:860px){
   .rodape__topo{grid-template-columns:1fr;gap:36px}
+}
+/* Chuva de meteoros azuis (decorativa, só CSS: transform + opacity, que o
+   navegador anima fora da thread principal). Para enquanto o rodapé está
+   fora da tela (js/secoes/nav.js liga .is-ativo) e some com movimento
+   reduzido. No celular, menos meteoros. */
+.rodape__ceu{
+  position:absolute;inset:0;
+  z-index:-1;
+  overflow:hidden;
+  pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 33.1% 17.9%,rgba(226,240,255,0.25) 50%,transparent 100%),
+    radial-gradient(1px 1px at 80.8% 12.7%,rgba(226,240,255,0.35) 50%,transparent 100%),
+    radial-gradient(1px 1px at 5.6% 43.9%,rgba(226,240,255,0.35) 50%,transparent 100%),
+    radial-gradient(1px 1px at 10.7% 43.1%,rgba(226,240,255,0.35) 50%,transparent 100%),
+    radial-gradient(1px 1px at 62.5% 57.6%,rgba(226,240,255,0.55) 50%,transparent 100%),
+    radial-gradient(1px 1px at 6.8% 24.3%,rgba(226,240,255,0.45) 50%,transparent 100%),
+    radial-gradient(1px 1px at 42.2% 53.7%,rgba(226,240,255,0.35) 50%,transparent 100%),
+    radial-gradient(1px 1px at 11.9% 56.6%,rgba(226,240,255,0.45) 50%,transparent 100%),
+    radial-gradient(1px 1px at 11.4% 69.5%,rgba(226,240,255,0.35) 50%,transparent 100%),
+    radial-gradient(1px 1px at 49.7% 52.9%,rgba(226,240,255,0.55) 50%,transparent 100%),
+    radial-gradient(1px 1px at 58.2% 45.7%,rgba(226,240,255,0.35) 50%,transparent 100%),
+    radial-gradient(1px 1px at 78.3% 68.3%,rgba(226,240,255,0.25) 50%,transparent 100%),
+    radial-gradient(1px 1px at 57.1% 52.3%,rgba(226,240,255,0.55) 50%,transparent 100%),
+    radial-gradient(1px 1px at 29.6% 94.2%,rgba(226,240,255,0.55) 50%,transparent 100%),
+    radial-gradient(1.4px 1.4px at 17.8% 35.5%,rgba(226,240,255,0.55) 50%,transparent 100%),
+    radial-gradient(1px 1px at 5.8% 65.5%,rgba(226,240,255,0.45) 50%,transparent 100%),
+    radial-gradient(1.4px 1.4px at 68.7% 58.7%,rgba(226,240,255,0.25) 50%,transparent 100%),
+    radial-gradient(1.4px 1.4px at 82.6% 90.9%,rgba(226,240,255,0.25) 50%,transparent 100%),
+    radial-gradient(1.4px 1.4px at 7.8% 68.5%,rgba(226,240,255,0.45) 50%,transparent 100%),
+    radial-gradient(1px 1px at 70.8% 85.6%,rgba(226,240,255,0.25) 50%,transparent 100%),
+    radial-gradient(1px 1px at 92.3% 36.7%,rgba(226,240,255,0.55) 50%,transparent 100%),
+    radial-gradient(1px 1px at 7.7% 74.7%,rgba(226,240,255,0.35) 50%,transparent 100%);
+}
+.rodape__ceu i{
+  position:absolute;
+  left:var(--x);top:var(--y);
+  width:var(--l,180px);height:var(--e,1.5px);
+  border-radius:999px;
+  /* rastro: some no fim, azul no meio e quase branco na ponta */
+  background:linear-gradient(90deg,rgba(31,79,224,0),rgba(51,102,255,.55) 40%,rgba(106,161,255,.95) 82%,#eef7ff);
+  opacity:0;
+  transform:rotate(var(--ang,134deg));
+  animation:meteoro var(--d,6.5s) linear var(--a,0s) infinite;
+}
+.rodape__ceu i::after{                 /* a "cabeça" brilhante */
+  content:'';
+  position:absolute;right:-2px;top:50%;
+  width:5px;height:5px;
+  margin-top:-2.5px;
+  border-radius:50%;
+  background:#f4fbff;
+  box-shadow:0 0 8px 3px rgba(106,161,255,.9),0 0 22px 7px rgba(51,102,255,.6);
+}
+@keyframes meteoro{
+  0%{opacity:0;transform:rotate(var(--ang,134deg)) translateX(0)}
+  3%,20%{opacity:1}
+  28%,100%{opacity:0;transform:rotate(var(--ang,134deg)) translateX(var(--dist,720px))}
+}
+.rodape__ceu i:nth-child(1){--x:14%;--y:2%;--l:190px;--d:6.2s;--a:-.3s;--e:2px}
+.rodape__ceu i:nth-child(2){--x:28%;--y:-4%;--l:240px;--d:7.4s;--a:-2.6s;--ang:133deg;--e:2px}
+.rodape__ceu i:nth-child(3){--x:41%;--y:12%;--l:150px;--d:5.6s;--a:-4.1s;--ang:135deg}
+.rodape__ceu i:nth-child(4){--x:55%;--y:-2%;--l:220px;--d:6.8s;--a:-1.2s;--e:2px}
+.rodape__ceu i:nth-child(5){--x:68%;--y:6%;--l:170px;--d:5.9s;--a:-5s;--ang:136deg}
+.rodape__ceu i:nth-child(6){--x:82%;--y:-6%;--l:260px;--d:7.9s;--a:-3.4s;--ang:132deg;--e:2px}
+.rodape__ceu i:nth-child(7){--x:96%;--y:4%;--l:200px;--d:6.5s;--a:-.9s;--e:2px}
+.rodape__ceu i:nth-child(8){--x:110%;--y:16%;--l:230px;--d:7.1s;--a:-4.7s;--ang:133deg;--e:2px}
+.rodape__ceu i:nth-child(9){--x:120%;--y:30%;--l:180px;--d:6s;--a:-2s;--ang:135deg}
+.rodape__ceu i:nth-child(10){--x:35%;--y:28%;--l:120px;--d:5.2s;--a:-3s;--ang:136deg}
+.rodape__ceu i:nth-child(11){--x:74%;--y:34%;--l:140px;--d:5.8s;--a:-1.8s;--ang:135deg}
+.rodape__ceu i:nth-child(12){--x:104%;--y:42%;--l:160px;--d:6.6s;--a:-5.6s}
+.js .rodape__ceu:not(.is-ativo) i{animation-play-state:paused}
+@media (max-width:760px){
+  /* rodapé estreito e alto: menos meteoros, espalhados pela altura toda */
+  .rodape__ceu i{--dist:560px}
+  .rodape__ceu i:nth-child(n+11){display:none}
+  .rodape__ceu i:nth-child(3){--y:30%}
+  .rodape__ceu i:nth-child(5){--y:44%}
+  .rodape__ceu i:nth-child(9){--y:56%}
+  .rodape__ceu i:nth-child(10){--y:40%;--x:90%}
+}
+@media (prefers-reduced-motion:reduce){
+  .rodape__ceu i{display:none}
 }
 
 /* Página travada enquanto um diálogo (galeria, login) está aberto */
