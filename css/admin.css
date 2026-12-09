@@ -106,3 +106,7 @@
   .painel__grade{grid-template-columns:1fr}
   .editbar__dica{display:none}
 }
+
+/* Avisos acima da barra de edição (sem cobri-la) */
+.is-editando .toast{bottom:96px}
+@media (max-width:760px){.is-editando .toast{bottom:150px}}

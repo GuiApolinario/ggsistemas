@@ -11,6 +11,12 @@
 
 .projetos__lista{display:grid;gap:clamp(28px,4vw,48px)}
 
+/* Lista de reserva (só aparece se o JavaScript não rodar) */
+.projetos__reserva{display:grid;gap:12px;color:var(--text-2)}
+.projetos__reserva li{padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.projetos__reserva a{color:var(--cyan-2);text-decoration:underline;text-underline-offset:3px}
+.projetos__reserva strong{color:var(--text)}
+
 /* ---------- Card ---------- */
 .projeto{
   --acento:#3366ff;
@@ -38,13 +44,12 @@
   position:relative;
   aspect-ratio:16/11.6;
   perspective:1400px;
-  cursor:zoom-in;
 }
+.projeto__vitrine[data-abre-galeria]{cursor:zoom-in}
 .projeto__luz{
   position:absolute;inset:6% 4% 0;
   z-index:-1;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--acento) 55%,transparent),transparent);
-  filter:blur(50px);
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--acento) 42%,transparent) 0%,color-mix(in srgb,var(--acento) 18%,transparent) 45%,transparent 100%);
   opacity:.5;
   transition:opacity .5s;
 }
@@ -90,8 +95,9 @@
   padding:0 10px;
   background:rgba(255,255,255,.05);
   font-family:var(--mono);font-size:11px;color:#a9b4c6;
-  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  white-space:nowrap;
 }
+.moldura__url > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .moldura__url svg{width:10px;height:10px;flex:none;color:#4ade80}
 .moldura--app .moldura__barra{background:#0a2a6b;color:#dbe7ff;justify-content:space-between}
 .moldura__titulo{display:flex;align-items:center;gap:8px;font-family:var(--font);font-size:12px;font-weight:500}
@@ -164,6 +170,17 @@
   background:rgba(255,255,255,.04);border:1px solid var(--line);
 }
 .projeto__acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.projeto__wa{
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:-2px;
+  font-size:.9rem;font-weight:500;color:var(--text-2);
+  text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px;
+  transition:color .2s,text-decoration-color .2s;
+}
+.projeto__wa .ico{color:var(--wa)}
+.projeto__wa:hover{color:var(--text);text-decoration-color:var(--wa)}
+.moldura__vazia{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-3)}
+.moldura__vazia .ico{width:40px;height:40px}
 
 /* Admin (só no modo de edição) */
 .projeto__admin{display:none}
@@ -196,8 +213,15 @@
 .galeria__fechar,.galeria__nav{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line-2);background:rgba(255,255,255,.03);transition:background-color .2s}
 .galeria__fechar:hover,.galeria__nav:hover{background:rgba(255,255,255,.08)}
 .galeria__fechar .ico,.galeria__nav .ico{width:20px;height:20px}
-.galeria__corpo{position:relative;display:grid;place-items:center;background:#03050a;height:min(70vh,720px)}
-.galeria__corpo img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+/* flex (e não grid): a altura definida do corpo faz o max-height:100% da
+   imagem valer — a captura encolhe para caber, sem invadir a legenda. */
+.galeria__corpo{position:relative;display:flex;align-items:center;justify-content:center;background:#03050a;height:min(70vh,720px)}
+.galeria__corpo img{max-width:100%;max-height:100%;min-width:0;min-height:0;width:auto;height:auto;object-fit:contain}
+/* Captura da página inteira: rola dentro da galeria em vez de encolher */
+.galeria__corpo.is-rolavel{display:block;overflow:auto;overscroll-behavior:contain}
+.galeria__corpo.is-rolavel img{max-height:none;width:min(100%,1000px);margin:0 auto}
+.galeria__corpo.is-rolavel .galeria__nav{position:sticky;top:calc(50% - 21px);float:left;transform:none;margin-left:14px}
+.galeria__corpo.is-rolavel .galeria__nav--prox{float:right;margin:0 14px 0 0}
 .galeria__legenda{padding:14px 22px;color:var(--text-2);font-size:.92rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:center}
 .galeria__nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(7,10,17,.8)}
 .galeria__nav--ant{left:14px}
@@ -218,5 +242,5 @@
   .galeria__corpo{height:62vh}
 }
 @media (hover:none){
-  .projeto__vitrine{cursor:pointer}
+  .projeto__vitrine[data-abre-galeria]{cursor:pointer}
 }

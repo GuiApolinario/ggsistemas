@@ -48,6 +48,7 @@
 
 /* ---------- Reset ---------- */
 *,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
 html{
   -webkit-text-size-adjust:100%;
   text-size-adjust:100%;
@@ -215,6 +216,11 @@ body::after{
   -webkit-backdrop-filter:saturate(1.4) blur(14px);
   backdrop-filter:saturate(1.4) blur(14px);
 }
+/* Celular: fundo quase opaco no lugar do desfoque (mais leve para a GPU
+   durante a rolagem, mesmo efeito visual numa barra estreita). */
+@media (hover:none){
+  .nav.is-solida{background:rgba(5,7,12,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 .nav__in{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .nav__marca{display:flex;align-items:center;gap:10px;flex:none}
 .nav__marca img{height:36px;width:auto}
@@ -334,6 +340,9 @@ html:not(.js) .wa-flutuante{opacity:1;visibility:visible;transform:none}
 @media (max-width:860px){
   .rodape__topo{grid-template-columns:1fr;gap:36px}
 }
+
+/* Página travada enquanto um diálogo (galeria, login) está aberto */
+.trava{overflow:hidden}
 
 /* ---------- Toast (avisos curtos) ---------- */
 .toast{

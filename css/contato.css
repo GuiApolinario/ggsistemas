@@ -30,14 +30,14 @@
   transform:translate(-50%,-50%);
   pointer-events:none;
 }
-.contato__globo canvas{width:100%;height:100%}
+.contato__globo canvas{width:100%;height:100%;opacity:0;transition:opacity 1.6s var(--ease)}
+.contato__globo canvas.is-on{opacity:1}
 /* Halo atrás do globo */
 .contato__globo::before{
   content:'';
   position:absolute;inset:18%;
   border-radius:50%;
-  background:radial-gradient(circle,rgba(51,102,255,.30),rgba(34,211,238,.06) 45%,transparent 70%);
-  filter:blur(30px);
+  background:radial-gradient(closest-side,rgba(51,102,255,.26) 0%,rgba(51,102,255,.12) 42%,rgba(34,211,238,.05) 70%,transparent 100%);
 }
 .contato__piso{
   position:absolute;
@@ -60,7 +60,7 @@
   z-index:-1;
   background:
     linear-gradient(180deg,var(--bg) 0%,transparent 22%,transparent 78%,#03050a 100%),
-    radial-gradient(ellipse 60% 55% at 50% 52%,rgba(2,4,10,.72),transparent 72%);
+    radial-gradient(ellipse 58% 52% at 50% 52%,rgba(2,4,10,.84),rgba(2,4,10,.6) 42%,transparent 74%);
   pointer-events:none;
 }
 
@@ -79,7 +79,7 @@
   letter-spacing:-.04em;
   text-wrap:balance;
 }
-.contato__titulo span{display:block}
+.contato__titulo > span{display:block}
 .contato__texto{max-width:60ch;color:var(--text-2);font-size:clamp(1.02rem,1.5vw,1.18rem);line-height:1.65;text-wrap:pretty}
 .contato__acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
 .contato__selos{

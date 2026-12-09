@@ -7,8 +7,6 @@
    ============================================================================ */
 
 .codigo{
-  --p:0;                 /* progresso 0 → 1 (JS) */
-  --luz:.4;
   position:relative;
   z-index:1;
   height:470vh;
@@ -28,7 +26,8 @@
 }
 @supports (height:100lvh){ .codigo__palco{height:100lvh} }
 
-/* Piso em perspectiva: a grade "corre" conforme a câmera avança */
+/* Piso em perspectiva: a grade "corre" conforme a câmera avança — o JS
+   desloca o plano (transform) em vez de mexer no fundo, sem repintura. */
 .codigo__piso{
   position:absolute;
   left:-60%;right:-60%;bottom:-2%;
@@ -39,7 +38,6 @@
     linear-gradient(rgba(103,232,249,.16) 1px,transparent 1px),
     linear-gradient(90deg,rgba(103,232,249,.12) 1px,transparent 1px);
   background-size:80px 80px;
-  background-position:50% var(--piso-y,0px);
   -webkit-mask-image:linear-gradient(0deg,#000 0%,rgba(0,0,0,.5) 40%,transparent 85%);
   mask-image:linear-gradient(0deg,#000 0%,rgba(0,0,0,.5) 40%,transparent 85%);
   opacity:.55;
@@ -62,7 +60,7 @@
   width:70vmax;height:70vmax;
   transform:translate(-50%,-50%);
   background:radial-gradient(circle,rgba(34,211,238,.22) 0%,rgba(51,102,255,.12) 25%,transparent 60%);
-  opacity:var(--luz);
+  opacity:.35;
   pointer-events:none;
 }
 .codigo__vinheta{
@@ -99,6 +97,7 @@
   opacity:0;
   contain:layout paint style;
 }
+.codigo.is-ativa .jan{will-change:transform,opacity}
 /* filete de luz no topo da janela */
 .jan::before{
   content:'';position:absolute;inset:0 0 auto;height:1px;
@@ -119,7 +118,7 @@
 .jan__pontos i:nth-child(3){background:#28c840}
 .jan__arquivo{display:flex;align-items:center;gap:8px;color:#c9d4e6}
 .jan__arquivo::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--acento);box-shadow:0 0 10px var(--acento)}
-.jan__extra{margin-left:auto;font-size:11px;letter-spacing:.08em;color:#6b778c}
+.jan__extra{margin-left:auto;font-size:11px;letter-spacing:.08em;color:#7a869b}
 .jan__corpo{padding:14px 0 16px;min-height:120px}
 
 /* Linhas de código — reveladas caractere a caractere (fonte monoespaçada:
@@ -129,8 +128,6 @@
 .ln__txt{display:inline-block;overflow:hidden;vertical-align:top;max-width:calc(var(--c,0) * 1ch)}
 .ln.is-feita .ln__txt{max-width:none}
 .ln:not(.is-iniciada) .ln__num{opacity:0}
-.ln.is-saida .ln__txt{transition:opacity .25s}
-.ln.is-saida:not(.is-feita) .ln__txt{opacity:0}
 .jan__cursor{
   display:inline-block;
   width:2px;height:1.25em;
@@ -142,7 +139,7 @@
 @keyframes piscar{50%{opacity:0}}
 
 /* Realce de sintaxe — tema "GG Night" */
-.t-com{color:#5b6b84;font-style:italic}
+.t-com{color:#70809a;font-style:italic}
 .t-kw{color:#7c9cff}
 .t-str{color:#7ee2c8}
 .t-fn{color:#5ee1f5}
@@ -154,7 +151,7 @@
 .t-pun{color:#8b98ad}
 .t-var{color:#e2e8f3}
 .t-ok{color:#4ade80}
-.t-dim{color:#6b778c}
+.t-dim{color:#7a869b}
 .t-prompt{color:#22d3ee}
 
 /* Terminal */
@@ -174,6 +171,7 @@
 .rede__grafico{height:56px;border-radius:8px;background:rgba(255,255,255,.025);border:1px solid rgba(148,163,184,.08);padding:6px}
 .rede__grafico svg{height:100%}
 .rede__curva{fill:none;stroke:#5ee1f5;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--treino,0));filter:drop-shadow(0 0 4px rgba(94,225,245,.6))}
+.rede__lado{display:flex;flex-direction:column;gap:10px}
 .rede__precisao{display:flex;align-items:baseline;justify-content:space-between;font-size:11px;color:#6b778c}
 .rede__precisao b{font-size:20px;font-weight:600;color:#e9e4ff;font-variant-numeric:tabular-nums}
 
@@ -251,7 +249,7 @@
    Celular / tablet — mesmas janelas, mais estreitas
    ============================================================================ */
 @media (max-width:760px){
-  .codigo{height:360vh}
+  .codigo{height:400vh}
   .codigo__palco{perspective:820px}
   .jan{width:min(86vw,360px);font-size:12px}
   .jan--ia{width:min(90vw,380px)}
@@ -283,6 +281,7 @@
 }
 .codigo.is-estatico .jan{position:relative;left:auto;top:auto;width:auto;transform:none!important;opacity:1!important}
 .codigo.is-estatico .jan--preview,.codigo.is-estatico .jan--ia{grid-column:1/-1}
+.codigo.is-estatico .jan[data-opcional]{display:none}
 .codigo.is-estatico .ln__txt{max-width:none}
 .codigo.is-estatico .ln__num{opacity:1}
 .codigo.is-estatico .mock > *{opacity:1;transform:none}

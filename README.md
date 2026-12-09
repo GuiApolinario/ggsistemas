@@ -1,10 +1,26 @@
-# GG Sistemas — site institucional
+# GG Sistemas — site
 
-Sites, lojas virtuais e sistemas sob medida.
-Site em **HTML, CSS e JavaScript puro** (sem build, sem npm), publicado no
-**GitHub Pages** com domínio próprio.
+Sites, sistemas, aplicativos, automações e inteligência artificial sob medida.
+Site em **HTML, CSS e JavaScript puro** (sem build, sem npm, sem CDN),
+publicado no **GitHub Pages** com domínio próprio.
 
 🌐 **https://ggsistemas.dev.br**
+
+---
+
+## 🧭 A experiência
+
+O site é uma narrativa em cinco atos — o visitante chega com uma ideia, vê a
+GG Sistemas trabalhando por trás do código, conhece projetos reais, descobre
+tudo o que dá para criar e chama no WhatsApp.
+
+| # | Seção | O que acontece | Arquivos |
+|---|-------|----------------|----------|
+| 1 | **Hero** | Conversa no estilo WhatsApp: o cliente digita, envia (✓ → ✓✓ azul), a GG fica "digitando…" e responde "Deixa comigo! 🚀". Abaixo, título, subtítulo e o botão para o WhatsApp. | `css/hero.css`, `js/secoes/hero.js` |
+| 2 | **Por trás do código** | Transição cinematográfica sincronizada com a rolagem: a câmera atravessa um universo 3D de janelas de código sendo escritas (HTML, CSS, TypeScript, terminal, IA, API, SQL, Kotlin) até o site "ir ao ar". Só visual. | `css/codigo.css`, `js/secoes/codigo.js`, `js/dados/codigos.js` |
+| 3 | **Projetos** | Projetos reais com capturas reais, molduras de navegador/app, inclinação 3D, "passeio" pela página inteira e galeria. | `css/projetos.css`, `js/secoes/projetos.js`, `js/dados/projetos.js` |
+| 4 | **O que dá para criar** | Campo "Quero criar ___" + 12 exemplos clicáveis; a escolha (ou o texto digitado) vira a mensagem do WhatsApp. | `css/solucoes.css`, `js/secoes/solucoes.js` |
+| 5 | **Contato** | Chamada final com globo em wireframe (canvas 2D) e os dois botões. | `css/contato.css`, `js/secoes/contato.js`, `js/fx/globo.js` |
 
 ---
 
@@ -12,27 +28,40 @@ Site em **HTML, CSS e JavaScript puro** (sem build, sem npm), publicado no
 
 ```
 .
-├── index.html          # Estrutura e conteúdo do site
-├── privacidade.html    # Política de Privacidade (LGPD)
-├── style.css           # Estilos (preto + azul, mobile-first)
-├── script.js           # Animações, cena 3D, login e modo de edição (ES Module)
-├── theme-init.js       # Aplica o tema salvo antes da tela pintar
-├── fonts.css           # @font-face da Inter auto-hospedada
-├── fonts/              # Arquivos .woff2 da Inter
-├── vendor/             # three.js e motion auto-hospedados
-├── supabase-config.js  # URL e chave pública do backend
-├── supabase/setup.sql  # Tabela + regras de segurança (RLS) do Supabase
-├── content.json        # (opcional) conteúdo gerado pelo botão "Exportar"
-├── CNAME               # Domínio próprio para o GitHub Pages
-├── .nojekyll           # Evita o Jekyll do GitHub Pages interferir
-└── assets/             # Imagens e ilustrações dos projetos
+├── index.html            # Página principal (conteúdo, SEO, CSP)
+├── privacidade.html      # Política de Privacidade (LGPD)
+├── 404.html              # Página de endereço inexistente (GitHub Pages)
+├── css/
+│   ├── base.css          # Cores, tipografia, botões, navegação, rodapé
+│   ├── hero.css · codigo.css · projetos.css · solucoes.css · contato.css
+│   └── admin.css         # Só carrega no modo de edição
+├── js/
+│   ├── inicio.js         # Marca <html class="js"> antes da 1ª pintura
+│   ├── main.js           # Liga as seções (cada uma isolada em try/catch)
+│   ├── config.js         # Número e mensagens do WhatsApp
+│   ├── core/             # Utilitários: DOM, rolagem/animação, WhatsApp
+│   ├── secoes/           # Um módulo por seção
+│   ├── dados/            # projetos.js (portfólio) e codigos.js (seção 2)
+│   ├── fx/               # Efeitos: globo e brilho que segue o cursor
+│   └── admin/            # Modo de edição (carregado só ao clicar no cadeado)
+├── fonts.css · fonts/    # Geist e Geist Mono auto-hospedadas
+├── vendor/supabase.js    # SDK do Supabase (baixado só no login do admin)
+├── assets/marca/         # Logos, avatar, ícones e imagem de compartilhamento
+├── assets/projetos/      # Capturas dos projetos (WebP)
+├── supabase-config.js    # URL e chave pública do backend
+├── supabase/setup.sql    # Tabela + regras de segurança (RLS) do Supabase
+├── content.json          # (opcional) conteúdo gerado pelo botão "Exportar"
+├── robots.txt · sitemap.xml · site.webmanifest
+├── favicon-32.png · apple-touch-icon.png
+├── CNAME                 # Domínio próprio para o GitHub Pages
+└── .nojekyll             # Evita o Jekyll do GitHub Pages interferir
 ```
 
 ---
 
 ## 🖥️ Testando na sua máquina
 
-O `script.js` é um **ES Module**, então abrir o `index.html` com dois cliques
+Os scripts são **ES Modules**, então abrir o `index.html` com dois cliques
 (`file://`) **não funciona** — o navegador bloqueia módulos nesse protocolo.
 Suba um servidor local:
 
@@ -40,8 +69,8 @@ Suba um servidor local:
 python -m http.server 5500   # ou: npx serve .
 ```
 
-Depois acesse `http://localhost:5500`.
-No VS Code, a extensão **Live Server** também resolve.
+Depois acesse `http://localhost:5500`. No VS Code, a extensão **Live Server**
+também resolve.
 
 ---
 
@@ -58,19 +87,51 @@ No DNS (Registro.br), o domínio aponta para os quatro IPs do GitHub Pages:
 
 ---
 
+## ➕ Adicionando um projeto
+
+**Pelo site (sem código):** entre no modo de edição e clique em **+ Projeto**.
+As imagens precisam já estar na pasta `assets/` (envie pelo GitHub antes) —
+o formulário confere se o arquivo existe.
+
+**Pelo código:** copie um bloco em [`js/dados/projetos.js`](js/dados/projetos.js)
+e troque os dados (os campos estão documentados no topo do arquivo). A seção se
+monta sozinha: numeração, ordem alternada, galeria e botão "Quero algo assim".
+Coloque as imagens em `assets/projetos/` seguindo o padrão de
+[`assets/README.md`](assets/README.md).
+
+> Só entram projetos reais, com capturas reais.
+
+---
+
+## 📱 WhatsApp
+
+- Número e mensagens prontas: [`js/config.js`](js/config.js).
+- O `index.html` também traz os links completos (`wa.me/5515997365401?text=…`)
+  para funcionarem **sem JavaScript** — ao trocar o número, procure e substitua
+  `5515997365401` em todo o projeto.
+- Os 12 exemplos da seção 4 ficam no `index.html`, em `<ul class="possib">`.
+  Cada botão tem um `data-frase`, o trecho que entra em "Quero criar ___".
+
+---
+
 ## ✏️ Modo de edição
 
-Clique no **cadeado** no canto superior direito da navbar e entre com o e-mail
-e a senha cadastrados no Supabase Auth.
+Clique no **cadeado** no rodapé e entre com o e-mail e a senha cadastrados no
+Supabase Auth.
 
-Com o login ativo dá para reescrever textos direto na página, trocar imagens e
-adicionar/editar/excluir cards de projeto. As alterações valem **para todos os
-visitantes**, na hora.
+Com o login ativo dá para reescrever textos direto na página (Enter salva),
+trocar imagens e adicionar, editar ou remover projetos. As alterações valem
+**para todos os visitantes**, na hora.
 
-O login é validado **no servidor** (Supabase Auth) — não existe modo local com
-senha no código. Quem decide o que pode ser gravado são as políticas RLS do
-banco (`supabase/setup.sql`), que exigem o `auth.uid()` exato do admin: forçar
-o modo de edição pelo DevTools não permite gravar nada.
+- O login é validado **no servidor** (Supabase Auth) e confere o UID do admin;
+  não existe senha no código. Após 5 tentativas erradas, o formulário espera 30 s.
+- A sessão fica só na memória da aba: fechou ou recarregou, saiu.
+- **Restaurar** apaga apenas o conteúdo publicado por esta versão do site
+  (chaves `v2.`). Edições feitas na versão anterior continuam no banco, mas não
+  são aplicadas — os textos mudaram de lugar.
+- **Exportar** baixa um `content.json` com tudo o que foi editado (backup).
+- Quem decide o que pode ser gravado são as políticas RLS do banco
+  (`supabase/setup.sql`): forçar o modo de edição pelo DevTools não grava nada.
 
 ### Configurando o Supabase do zero
 
@@ -83,107 +144,72 @@ o modo de edição pelo DevTools não permite gravar nada.
 5. Cole os três valores em [`supabase-config.js`](supabase-config.js)
 6. **SQL Editor** → rode [`supabase/setup.sql`](supabase/setup.sql), trocando o
    UUID pelo UID do passo 4 (aparece três vezes)
+7. Se o endereço do projeto mudar, atualize o `connect-src` da CSP no `index.html`
 
 ---
 
 ## 🔒 Segurança
 
-- **CSP** restritiva via `<meta>`, sem `unsafe-inline` em `script-src`
-  (o import map é liberado por hash)
-- **SRI** (`integrity`) nas bibliotecas servidas por CDN
-- **three.js e motion auto-hospedados** — import map não suporta `integrity`
-- Conteúdo editável passa por sanitização (só tags de formatação sobrevivem) e
-  links por uma allowlist de esquemas, bloqueando `javascript:`/`data:`
-- Escrita no banco protegida por **RLS**, não pela interface
-
-Detalhes em [`supabase/setup.sql`](supabase/setup.sql) e nos comentários do
-[`script.js`](script.js).
+- **Nada de CDN**: fontes, ícones (sprite SVG embutido) e scripts são servidos
+  pelo próprio domínio.
+- **CSP** restritiva via `<meta>`: `script-src 'self'` (sem scripts inline), e a
+  única conexão externa é a leitura do conteúdo no Supabase.
+- Conteúdo editável passa por sanitização (só tags de formatação sobrevivem),
+  links por uma allowlist de esquemas (bloqueia `javascript:`/`data:`) e
+  caminhos de imagem por uma regra que só aceita arquivos dentro de `assets/`.
+- Escrita no banco protegida por **RLS**, não pela interface.
 
 ---
 
-## 🌗 Tema claro / escuro
+## ⚡ Performance
 
-O botão **sol ⇄ lua** fica na navbar. A escolha é gravada no `localStorage`;
-enquanto o visitante não escolher, o site segue o tema do sistema operacional.
-
-O [`theme-init.js`](theme-init.js) aplica o tema **antes** da tela pintar, então
-não há "flash" branco no carregamento. As cores da cena 3D trocam junto — no
-tema claro o blending aditivo é desligado, senão o azul sumiria no fundo branco.
-
----
-
-## ↔️ Scroll lateral
-
-Duas seções usam trilho horizontal: **Serviços** e **Projetos**.
-
-- **Desktop (≥1024px, mouse):** o GSAP prende a seção (`pin`) e desloca o trilho
-  no eixo X conforme você rola, com barra de progresso embaixo.
-- **Mobile / tablet / `prefers-reduced-motion`:** o pin não é criado. O trilho
-  vira swipe nativo com `scroll-snap`, a interação natural no toque.
-
-Para aplicar em outra seção, adicione `data-hscroll` nela com a estrutura
-`.h-scroll__viewport > .h-track`.
+- Sem bibliotecas de animação: um único laço de `requestAnimationFrame` para a
+  rolagem, `IntersectionObserver` para as entradas e CSS 3D (`transform`) para
+  a profundidade — nada de WebGL.
+- Primeira visita ≈ 250 KB (antes da compressão do GitHub Pages), sem layout
+  shift; o maior texto da primeira dobra é pintado já no primeiro quadro.
+- Imagens WebP em dois tamanhos (`srcset`), carregadas sob demanda.
+- O SDK do Supabase (~220 KB) só é baixado quando o admin faz login; visitantes
+  leem o conteúdo com uma chamada REST simples e ganham uma cópia local para a
+  próxima visita abrir mais rápido.
+- Efeitos pausam fora da tela (globo, universo de código) e na aba em segundo
+  plano.
 
 ---
 
-## 📖 Estabilidade de leitura no celular
+## ♿ Acessibilidade e compatibilidade
 
-Duas decisões de projeto que existem para o texto **nunca** se mexer durante a
-leitura — ambas vieram de bugs reais reportados por visitantes:
-
-- **Animações de entrada não deslocam texto em tela de toque.** Em telas
-  estreitas ou com `prefers-reduced-motion`, os *reveals* viram fade puro e o
-  parallax do hero é desligado (ver `leituraEstavel()` no `script.js`).
-  Deslizar um bloco 56px é discreto num monitor, mas num celular acontece
-  embaixo dos olhos de quem lê.
-- **A largura da coluna de texto é congelada** (`overflow-y: scroll` +
-  `scrollbar-gutter: stable` no `html`). Sem isso, a barra de rolagem aparecendo
-  ou sumindo mudava a largura em ~15px e re-quebrava o parágrafo inteiro no meio
-  da leitura.
-
----
-
-## 🧩 Bibliotecas
-
-| Biblioteca | Uso | Origem |
-|------------|-----|--------|
-| [GSAP + ScrollTrigger](https://gsap.com) | Timeline do hero, scroll reveal, contadores | CDN + SRI |
-| [anime.js](https://animejs.com) | Cascata dos badges de habilidades | CDN + SRI |
-| [Boxicons](https://boxicons.com) | Ícones | CDN + SRI |
-| [Three.js](https://threejs.org) | Cena 3D do topo | `vendor/` |
-| [Motion One](https://motion.dev) | `inView()` das animações de entrada | `vendor/` |
-| [Inter](https://rsms.me/inter/) | Tipografia | `fonts/` |
-
----
-
-## ⚡ Performance e acessibilidade
-
-- Cena 3D **pausa** quando sai da tela ou a aba perde o foco
-- `devicePixelRatio` limitado e menos partículas no mobile
-- Fonte auto-hospedada com `font-display: optional` e fallback com métricas
-  ajustadas — elimina reflow por troca de fonte
-- Imagens com `loading="lazy"` e fallback quando o arquivo não existe
-- Respeita `prefers-reduced-motion` (desliga animações e o canvas 3D)
-- HTML semântico, navegação por teclado e `:focus-visible` visível
+- Respeita **`prefers-reduced-motion`**: a conversa já aparece pronta, o
+  universo de código vira uma composição estática e nada se move sozinho.
+- **Leitura estável no celular** (decisão herdada da versão anterior, por bug
+  real): em telas de toque o texto não desliza ao aparecer, só surge; e a
+  largura da coluna é congelada com `scrollbar-gutter: stable`.
+- Funciona **sem JavaScript**: conversa pronta, lista de projetos, formulário
+  "Quero criar" enviando direto ao WhatsApp.
+- HTML semântico, link "pular para o conteúdo", foco visível, diálogos nativos
+  (`<dialog>`) com retorno do foco, textos alternativos e contraste AA
+  (auditoria axe-core sem violações).
+- Navegadores modernos (Chrome, Edge, Firefox, Safari 15.4+); recursos mais
+  novos (`overflow: clip`, `color-mix`) têm alternativa ou degradam com elegância.
 
 ---
 
 ## 🎨 Personalização rápida
 
-Todas as cores estão em variáveis CSS no topo do [`style.css`](style.css):
+Cores, fontes e espaçamentos estão em variáveis CSS no topo do
+[`css/base.css`](css/base.css):
 
 ```css
 :root{
-  --bg-900:#04060d;      /* preto de fundo   */
-  --blue-cobalt:#0047ff; /* azul cobalto     */
-  --blue-royal:#2563eb;  /* azul royal       */
-  --blue-neon:#22d3ee;   /* azul neon (hover)*/
+  --bg:   #05070c;   /* preto-grafite de fundo */
+  --blue: #3366ff;   /* azul elétrico          */
+  --cyan: #22d3ee;   /* ciano de destaque       */
+  --wa:   #25d366;   /* verde do WhatsApp       */
 }
 ```
 
-Skills, serviços e projetos ficam em arrays no topo do [`script.js`](script.js)
-(`DEFAULT_SKILLS`, `DEFAULT_SERVICES`, `DEFAULT_PROJECTS`) — edite lá se preferir
-mexer no código em vez de usar o modo de edição.
+O conteúdo das janelas de código da seção 2 fica em
+[`js/dados/codigos.js`](js/dados/codigos.js).
 
 ---
 

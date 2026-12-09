@@ -2,7 +2,7 @@
    Seção 1 — Hero: "uma conversa que vende"
    Conversa inspirada no WhatsApp (tema escuro) + chamada + CTA.
    A sequência (digitação, envio, ✓✓, "digitando…", resposta) é dirigida por
-   js/secoes/hero-chat.js. Sem JS, as mensagens aparecem prontas.
+   js/secoes/hero.js. Sem JS, as mensagens aparecem prontas.
    ============================================================================ */
 
 .hero{
@@ -13,22 +13,25 @@
   min-height:100svh;
   display:flex;
   align-items:center;
-  padding:calc(var(--nav-h) + clamp(12px,3vh,32px)) 0 clamp(56px,9vh,96px);
+  --pb:clamp(56px,9vh,96px);       /* respiro inferior = faixa do esfumado */
+  padding:calc(var(--nav-h) + clamp(12px,3vh,32px)) 0 var(--pb);
   background:var(--bg);
   /* Borda inferior macia: quando o hero sobe, o universo de código que está
-     atrás aparece sem um corte seco. */
-  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 120px),transparent 100%);
-  mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 120px),transparent 100%);
+     atrás aparece sem um corte seco. O esfumado ocupa só o respiro inferior,
+     nunca o conteúdo. */
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - var(--pb)),transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - var(--pb)),transparent 100%);
 }
 
-/* ---------- Fundo ---------- */
+/* ---------- Fundo ----------
+   Brilhos feitos só com degradês radiais de queda suave — sem filter:blur,
+   que obrigaria a GPU a refazer o desfoque a cada quadro da animação. */
 .hero__fundo{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .hero__aurora{
   position:absolute;
   left:50%;top:30%;
   width:min(1100px,140vw);aspect-ratio:1.6;
   transform:translate(-50%,-50%);
-  filter:blur(60px);
   opacity:.75;
 }
 .hero__aurora::before,.hero__aurora::after{
@@ -38,12 +41,12 @@
 }
 .hero__aurora::before{
   inset:12% 38% 30% 6%;
-  background:radial-gradient(circle,rgba(51,102,255,.55),transparent 65%);
+  background:radial-gradient(closest-side,rgba(51,102,255,.46) 0%,rgba(51,102,255,.24) 40%,rgba(51,102,255,.08) 70%,transparent 100%);
   animation:aurora-a 16s ease-in-out infinite alternate;
 }
 .hero__aurora::after{
   inset:20% 4% 18% 44%;
-  background:radial-gradient(circle,rgba(34,211,238,.38),transparent 65%);
+  background:radial-gradient(closest-side,rgba(34,211,238,.32) 0%,rgba(34,211,238,.16) 40%,rgba(34,211,238,.05) 70%,transparent 100%);
   animation:aurora-b 19s ease-in-out infinite alternate;
 }
 @keyframes aurora-a{to{transform:translate(18%,10%) scale(1.15)}}
@@ -80,32 +83,24 @@
   letter-spacing:-.04em;
   text-wrap:balance;
 }
-.hero__titulo span{display:block}
+.hero__titulo > span{display:block}
+/* O título é o maior elemento da primeira dobra — é ele que o Google mede
+   como LCP. Em vez de nascer invisível (opacity 0 só "conta" quando a
+   transição termina), ele já é pintado no primeiro quadro, desfocado, e
+   entra em foco deslizando. */
+.js .hero__titulo .revelar{opacity:1;filter:blur(10px);transition:transform .9s var(--ease-out),filter .8s var(--ease)}
+.js .hero__titulo .revelar[data-atraso="1"]{transition-delay:.08s}
+.js .hero__titulo .revelar.is-visivel{filter:none}
+@media (hover:none),(max-width:1023px){
+  .js .hero__titulo .revelar{transition:filter .7s var(--ease)}
+}
 .hero__sub{max-width:40ch}
 .hero__acoes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:clamp(4px,1vh,10px)}
 .hero__micro{
-  display:inline-flex;align-items:center;gap:8px;
   font-size:.88rem;color:var(--text-3);
+  text-wrap:balance;
 }
-.hero__micro .ico{color:var(--wa);width:16px;height:16px}
-
-.hero__rolar{
-  position:absolute;left:50%;bottom:clamp(14px,3vh,28px);
-  transform:translateX(-50%);
-  display:grid;place-items:center;
-  width:26px;height:40px;
-  border:1.5px solid var(--line-2);
-  border-radius:14px;
-  opacity:calc(1 - var(--saida) * 4);
-}
-.hero__rolar::before{
-  content:'';
-  width:3px;height:8px;border-radius:2px;
-  background:var(--cyan);
-  animation:rolar 1.8s var(--ease) infinite;
-}
-@keyframes rolar{0%{transform:translateY(-7px);opacity:0}40%{opacity:1}100%{transform:translateY(7px);opacity:0}}
-@media (max-height:700px){.hero__rolar{display:none}}
+.hero__micro .ico{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--wa);width:16px;height:16px}
 
 /* ============================================================================
    O CHAT
@@ -129,7 +124,11 @@
     0 0 0 1px rgba(34,211,238,.06),
     0 0 80px -30px rgba(51,102,255,.55);
   text-align:left;
-  transform:translate3d(0,calc(var(--saida) * -30px),0) scale(calc(1 + var(--saida) * .1));
+  transform:
+    perspective(1400px)
+    translate3d(0,calc(var(--saida) * -30px),0)
+    scale(calc(1 + var(--saida) * .1))
+    rotateX(var(--crx,0deg)) rotateY(var(--cry,0deg));
   opacity:calc(1 - var(--saida) * 1.25);
   transform-style:preserve-3d;
   will-change:transform;
@@ -151,8 +150,7 @@
   position:absolute;inset:auto 10% -18% 10%;
   height:60%;
   z-index:-2;
-  background:radial-gradient(ellipse at center,rgba(51,102,255,.45),transparent 70%);
-  filter:blur(40px);
+  background:radial-gradient(closest-side,rgba(51,102,255,.36) 0%,rgba(51,102,255,.16) 50%,rgba(51,102,255,.05) 78%,transparent 100%);
   pointer-events:none;
 }
 
@@ -311,6 +309,7 @@ html:not(.js) .msg--digitando{display:none}
 /* O JS desloca o texto para a esquerda quando ele passa da largura do campo,
    mantendo sempre o FIM visível — como num campo de mensagem de verdade. */
 .chat__digitado{display:inline-block;will-change:transform}
+.chat__letras{white-space:pre}
 .chat__placeholder{position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--c-meta);pointer-events:none}
 .chat__texto.is-escrevendo .chat__placeholder{display:none}
 .chat__cursor{display:none;width:1.5px;height:1.1em;margin-left:1px;vertical-align:-.15em;background:var(--c-lido);animation:piscar 1s steps(1) infinite}
@@ -333,6 +332,24 @@ html:not(.js) .msg--digitando{display:none}
 .js .chat[data-pronto]{transition:opacity .9s var(--ease),filter .9s var(--ease)}
 .js .chat[data-pronto]:not(.is-no-ar){opacity:0;filter:blur(6px)}
 
+/* ---------- Telas largas e baixas (notebooks) ----------
+   Mantém conversa, título e botão na primeira dobra a partir de ~650px de
+   altura útil. */
+@media (min-width:761px) and (max-height:820px){
+  .hero{padding-top:calc(var(--nav-h) + 8px)}
+  .hero__in{gap:clamp(14px,2.6vh,24px)}
+  .hero__texto{gap:12px}
+  .hero__titulo{font-size:clamp(2rem,min(5.4vw,6.6vh),4.5rem)}
+  .hero__acoes{margin-top:0}
+  .chat__topo{height:58px}
+  .chat__avatar,.chat__avatar img{width:40px;height:40px}
+  .chat__corpo{height:clamp(148px,21vh,176px);padding-block:8px 10px}
+  .chat__dia{display:none}
+  .chat__rodape{padding-block:6px 8px}
+  .chat__campo,.chat__enviar{height:42px}
+  .chat__enviar{width:42px}
+}
+
 /* ---------- Telas menores ---------- */
 @media (max-width:600px){
   .chat{border-radius:20px}
@@ -348,7 +365,8 @@ html:not(.js) .msg--digitando{display:none}
 
 /* Movimento reduzido: nada de digitação, a conversa aparece pronta */
 @media (prefers-reduced-motion:reduce){
-  .hero__aurora::before,.hero__aurora::after,.chat__online::after,.hero__rolar::before{animation:none}
+  .hero__aurora::before,.hero__aurora::after,.chat__online::after{animation:none}
   .js .chat[data-pronto] .msg{opacity:1;transform:none}
   .js .chat[data-pronto]:not(.is-no-ar){opacity:1;filter:none}
+  .js .hero__titulo .revelar{filter:none}
 }

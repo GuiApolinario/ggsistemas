@@ -1,0 +1,14 @@
+{
+  "name": "GG Sistemas",
+  "short_name": "GG Sistemas",
+  "description": "Sites, sistemas, aplicativos e inteligência artificial sob medida.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#05070c",
+  "theme_color": "#05070c",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/assets/marca/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/marca/icon-512-monograma.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

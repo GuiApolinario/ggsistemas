@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Página não encontrada — GG Sistemas</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#05070c">
+  <meta name="color-scheme" content="dark">
+
+  <!-- O GitHub Pages serve esta página em QUALQUER endereço inexistente
+       (ex.: /pasta/qualquer): por isso todos os caminhos são absolutos. -->
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <style>
+    body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+    .topo .wrap{height:var(--nav-h);display:flex;align-items:center}
+    .topo img{height:36px;width:auto}
+    .perdido{position:relative;isolation:isolate;flex:1;display:grid;place-items:center;padding:48px 22px 80px;text-align:center;overflow:hidden}
+    .perdido::before{content:'';position:absolute;inset:0;z-index:-1;
+      background:radial-gradient(520px 320px at 50% 38%,rgba(51,102,255,.22),transparent 70%);}
+    .perdido::after{content:'';position:absolute;inset:0;z-index:-1;
+      background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);
+      background-size:56px 56px;
+      -webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 40%,#000,transparent 75%);
+      mask-image:radial-gradient(ellipse 60% 55% at 50% 40%,#000,transparent 75%)}
+    .perdido .terminal{display:inline-block;margin:0 0 28px;padding:10px 16px;border:1px solid var(--line-2);border-radius:12px;background:rgba(10,15,25,.8);font-family:var(--mono);font-size:.9rem;color:var(--text-2);text-align:left}
+    .terminal b{color:#f87171;font-weight:500}
+    .terminal i{font-style:normal;color:var(--cyan)}
+    .perdido h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.03;letter-spacing:-.045em;font-weight:650;text-wrap:balance}
+    .perdido h1 span{display:block}
+    .perdido p{margin:18px auto 0;max-width:46ch;color:var(--text-2);font-size:1.08rem;line-height:1.65}
+    .acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <a href="/" aria-label="GG Sistemas — página inicial"><img src="/assets/marca/gg-logo-nav.webp" alt="" width="74" height="36"></a>
+    </div>
+  </header>
+
+  <main class="perdido">
+    <div>
+      <p class="terminal" aria-hidden="true"><i>$</i> GET ggsistemas.dev.br/…<br><b>404</b> Not Found</p>
+      <h1><span>Esta página não existe.</span><span class="grad">Mas a sua ideia pode existir.</span></h1>
+      <p>O endereço pode ter mudado ou sido digitado com algum erro. Volte para o início ou conte a sua ideia direto no WhatsApp.</p>
+      <div class="acoes">
+        <a class="btn btn--primario" href="/">Voltar ao início</a>
+        <a class="btn btn--fantasma" href="https://wa.me/5515997365401?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20GG%20Sistemas%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

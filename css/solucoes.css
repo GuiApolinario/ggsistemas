@@ -12,6 +12,9 @@
     var(--bg);
   overflow:hidden;
 }
+/* clip (e não hidden) para não criar uma caixa de rolagem: o campo "Quero
+   criar" precisa de position:sticky no celular. */
+@supports (overflow:clip){.solucoes{overflow:clip}}
 .solucoes .cabeca{margin-bottom:clamp(36px,5vw,56px)}
 
 /* ---------- O campo ---------- */
@@ -112,6 +115,12 @@
   color:var(--text-2);
 }
 @keyframes piscar{50%{opacity:0}}
+.prompt__enviar.is-pulso{animation:pulso-enviar .9s var(--ease-out)}
+@keyframes pulso-enviar{
+  0%{box-shadow:0 0 0 0 rgba(34,211,238,.55),0 14px 40px -12px rgba(51,102,255,.75)}
+  100%{box-shadow:0 0 0 14px rgba(34,211,238,0),0 14px 40px -12px rgba(51,102,255,.75)}
+}
+@media (hover:none){.prompt__tecla{display:none}}
 
 /* ---------- As possibilidades ---------- */
 .possib{
@@ -231,11 +240,30 @@
   .possib{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:760px){
+  /* No celular o campo vem DEPOIS dos exemplos e fica preso à base da tela
+     enquanto a pessoa rola por eles: tocou numa opção, vê o campo preencher
+     e o botão do WhatsApp na hora, sem precisar voltar para cima. */
+  .criar{display:flex;flex-direction:column}
+  .criar .possib{order:1}
+  .criar .prompt{
+    order:2;
+    position:sticky;
+    bottom:max(10px,env(safe-area-inset-bottom));
+    z-index:5;
+    width:100%;
+    margin:14px 0 0;
+    /* opaco: os cartões passam por baixo enquanto ele está preso */
+    background:linear-gradient(180deg,#121a29,#0b111c);
+    box-shadow:0 -20px 50px -10px rgba(5,7,12,.95),0 30px 60px -30px rgba(51,102,255,.8);
+  }
+  .prompt__nota{display:none}
   .prompt{padding:8px}
-  .prompt__linha{flex-wrap:wrap;padding:8px 8px 0 10px;gap:10px}
-  .prompt__campo{flex-basis:100%;order:3}
-  .prompt__input{height:50px}
-  .prompt__enviar{order:4;width:100%;--b-h:54px}
+  .prompt__linha{flex-wrap:wrap;padding:4px 4px 0 8px;gap:4px 10px}
+  .prompt__ia{width:30px;height:30px;border-radius:9px}
+  .prompt__campo{flex:1 1 60%}
+  .prompt__input,.prompt__fantasma{font-size:1.02rem}
+  .prompt__input{height:46px}
+  .prompt__enviar{width:100%;--b-h:50px;margin-top:4px}
   .prompt__nota{padding:10px 8px 4px}
   .possib{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .poss{min-height:122px;padding:16px;gap:14px}

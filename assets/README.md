@@ -1,25 +1,38 @@
 # Pasta de imagens
 
-Coloque aqui os arquivos abaixo. O site funciona sem eles (mostra um placeholder
-elegante), mas fica muito melhor com as imagens reais.
+Todas as imagens do site ficam aqui. O modo de edição só aceita caminhos dentro
+desta pasta (ex.: `projetos/meu-site-desktop-1280.webp`).
 
-| Arquivo             | Onde aparece            | Tamanho sugerido |
-|---------------------|-------------------------|------------------|
-| `perfil.jpg`        | Seção **Sobre Mim**     | 800 × 1000 px    |
-| `projeto-1.svg` … `projeto-6.svg` | Cards de projeto | já incluídas (ilustrações) |
-| `og-cover.jpg`      | Preview no WhatsApp/LinkedIn | 1200 × 630 px |
+## `marca/`
 
-## Sobre as ilustrações dos projetos
+| Arquivo | Onde aparece | Tamanho |
+|---------|--------------|---------|
+| `gg-logo.png` / `gg-logo.webp` | Rodapé; arquivo-mestre do logo completo | 235 × 142 |
+| `gg-logo-nav.webp` | Barra de navegação (logo sem o slogan, que ficaria ilegível) | 148 × 72 |
+| `gg-avatar.webp` | Foto de perfil da conversa no hero (monograma GG) | 132 × 132 |
+| `og-cover.jpg` | Prévia ao compartilhar o link (WhatsApp, LinkedIn…) | 1200 × 630 |
+| `icon-192.png`, `icon-512-monograma.png` | Ícones do `site.webmanifest` | 192 / 512 |
+| `icon-512.png` | Logo nos dados estruturados (Google) | 512 × 512 |
 
-Os 6 cards de projeto já vêm com uma capa ilustrada (SVG, no estilo azul/escuro
-do site) pra não ficar em branco. Quando tiver prints reais dos projetos:
+`favicon-32.png` e `apple-touch-icon.png` ficam na raiz do site.
 
-1. Suba a imagem real aqui (ex.: `projeto-1.jpg`)
-2. No card em modo de edição, clique na miniatura → digite o novo nome de
-   arquivo com a extensão certa — troca na hora, sem mexer em código.
+## `projetos/`
+
+Capturas **reais** dos projetos, em WebP. Para cada projeto (`nome` = id usado
+em `js/dados/projetos.js`):
+
+| Arquivo | Uso | Tamanho |
+|---------|-----|---------|
+| `nome-desktop-1280.webp` | Imagem principal (telas grandes e galeria) | 1280 × 800 (16:10) |
+| `nome-desktop-640.webp` | Mesma imagem para celular (`srcset`) | 640 × 400 |
+| `nome-mobile.webp` | Tela do celular sobreposta à moldura (opcional) | 360 px de largura, proporção 390 × 844 |
+| `nome-full.webp` | Página inteira: "passeio" no hover e na galeria (opcional) | 1000 px de largura |
 
 ## Dicas
 
-- Comprima antes de subir (use https://squoosh.app) — mire em **menos de 200 KB** por imagem.
-- Prefira `.webp` se puder; basta trocar a extensão no `script.js`.
-- Nomes de arquivo sempre em minúsculas e sem acentos.
+- Capture a tela a 1440 × 900 (desktop) e 390 × 844 (celular).
+- Comprima antes de subir (ex.: https://squoosh.app, WebP qualidade ~80) —
+  mire em **menos de 120 KB** por imagem.
+- Nomes de arquivo sempre em minúsculas, sem espaços nem acentos.
+- Dados sensíveis de clientes (nomes, endereços, QR codes) devem ser
+  desfocados antes — como na captura do LeituraIA.
